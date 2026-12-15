@@ -53,7 +53,7 @@ Add `expires: "2026-12-31"` under `owner`, then:
 $ halo validate
 OK: policy valid (0 warnings)
 $ halo toggle list
-format-hook                  client  default=false rules=1 owner=ai-platform expires=2026-11-30
+format-hook                  client  default=false rules=1 owner=ai-platform expires=2099-12-31
 github-mcp                   client  default=false rules=1 owner=ai-platform expires=2026-12-31
 linear-mcp                   client  default=false rules=1 owner=ai-platform expires=2026-12-31
 sonnet-next-route            traffic default=false rules=1 owner=ai-platform expires=2026-12-15

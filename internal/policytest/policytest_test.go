@@ -241,7 +241,7 @@ func TestStrictFailsOnWarnings(t *testing.T) {
 	wantFail(t, rep, SuiteRender, "ring3-ga", "--strict")
 	// A policy validation warning fails the validate check under --strict only.
 	d := slim(t)
-	edit(t, d, "toggles/format-hook.yaml", `expires: "2026-11-30"`, `expires: "2020-01-01"`)
+	edit(t, d, "toggles/format-hook.yaml", `expires: "2099-12-31"`, `expires: "2020-01-01"`)
 	if v := find(t, run(t, Options{Dir: d, Ring: "ring3-ga"}), SuiteValidate, "policy"); v.Status != Pass || len(v.Warnings) == 0 {
 		t.Fatalf("stale toggle should warn, not fail: %+v", v)
 	}

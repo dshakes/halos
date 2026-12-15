@@ -23,8 +23,8 @@ Edit a dependency and forget this page, and `go test ./internal/docgen` fails.
 
 | Piece | Version | Where it is pinned | Notes |
 | --- | --- | --- | --- |
-| Go language | `go 1.25.0` | [`go.mod:3`](https://github.com/dshakes/halos/blob/main/go.mod#L3) | Minimum language version. |
-| Go toolchain | `go1.26.10` | [`go.mod:5`](https://github.com/dshakes/halos/blob/main/go.mod#L5) | CI uses `go-version-file: go.mod` ([`ci.yml`](https://github.com/dshakes/halos/blob/main/.github/workflows/ci.yml)). |
+| Go language | `go 1.26.0` | [`go.mod:3`](https://github.com/dshakes/halos/blob/main/go.mod#L3) | Minimum language version. |
+| Go toolchain | `go1.26.12` | [`go.mod:5`](https://github.com/dshakes/halos/blob/main/go.mod#L5) | CI uses `go-version-file: go.mod` ([`ci.yml`](https://github.com/dshakes/halos/blob/main/.github/workflows/ci.yml)). |
 | Go build images | `golang:1.25` | [`deploy/compose/Dockerfile.svc:2`](https://github.com/dshakes/halos/blob/main/deploy/compose/Dockerfile.svc#L2) | Demo and compose builds. The eval images pin `golang:1.25-bookworm` by digest ([`evals/images/claude/Dockerfile:4`](https://github.com/dshakes/halos/blob/main/evals/images/claude/Dockerfile#L4)). |
 | Node.js | `22` | [`ci.yml`](https://github.com/dshakes/halos/blob/main/.github/workflows/ci.yml) (`setup-node` with `node-version: 22`), [`docs.yml`](https://github.com/dshakes/halos/blob/main/.github/workflows/docs.yml) | Builds the web console and the docs only. No Node runs in a Halos binary at run time. |
 | Binaries | `CGO_ENABLED=0`, `-trimpath` | [`.goreleaser.yaml:16-20`](https://github.com/dshakes/halos/blob/main/.goreleaser.yaml#L16-L20) | Static binaries for darwin, linux and windows, amd64 and arm64. `halo-kong` is linux only. |
@@ -77,11 +77,11 @@ Signing itself uses the standard library: ed25519 or ECDSA P-256 primary signatu
 | Module | Version | Used for | Used by |
 | --- | --- | --- | --- |
 | `github.com/coreos/go-oidc/v3` | `v3.21.0` | OIDC discovery and JWT / ID-token verification against the issuer's JWKS: gateway callers ([`internal/identity/oidc.go:158-194`](https://github.com/dshakes/halos/blob/main/internal/identity/oidc.go#L158-L194)) and console login. | `internal/identity`, `internal/server` |
-| `github.com/go-jose/go-jose/v4` | `v4.1.4` | Halos's own JWKS cache for OIDC verification ([`internal/identity/jwks.go`](https://github.com/dshakes/halos/blob/main/internal/identity/jwks.go)), which can verify from cached keys only, so a client IP blocked for failed token exchanges cannot make `halo-server` fetch the issuer's JWKS. Already required by go-oidc. | `internal/identity` |
+| `github.com/go-jose/go-jose/v4` | `v4.1.6` | Halos's own JWKS cache for OIDC verification ([`internal/identity/jwks.go`](https://github.com/dshakes/halos/blob/main/internal/identity/jwks.go)), which can verify from cached keys only, so a client IP blocked for failed token exchanges cannot make `halo-server` fetch the issuer's JWKS. Already required by go-oidc. | `internal/identity` |
 | `golang.org/x/oauth2` | `v0.36.0` | The console's OIDC authorization-code flow. | `internal/server` |
 | `golang.org/x/time` | `v0.15.0` | Per-IP rate limiting of failed token attempts. | `internal/server` |
-| `github.com/crewjam/saml` | `v0.5.1` | SAML 2.0 Service Provider: AuthnRequests, response and assertion signature checks, decryption (ADR-0039). | `internal/server` |
-| `github.com/beevik/etree` | `v1.7.0` | XML element tree for the SAML pre-parse screen and assertion handling. | `internal/server` |
+| `github.com/crewjam/saml` | `v0.5.2` | SAML 2.0 Service Provider: AuthnRequests, response and assertion signature checks, decryption (ADR-0039). | `internal/server` |
+| `github.com/beevik/etree` | `v1.8.1` | XML element tree for the SAML pre-parse screen and assertion handling. | `internal/server` |
 <!-- /check -->
 
 ### Gateway
@@ -133,7 +133,7 @@ The file backend (JSONL under `--data-dir`) needs no module; without `--database
 <!-- check: go.mod -->
 | Module | Version | Used for | Used by |
 | --- | --- | --- | --- |
-| `golang.org/x/sys` | `v0.47.0` | Windows ACL and ownership checks on halod's trusted files and private files (`windows` build tag only). | `cmd/halod`, `internal/fsutil` |
+| `golang.org/x/sys` | `v0.49.0` | Windows ACL and ownership checks on halod's trusted files and private files (`windows` build tag only). | `cmd/halod`, `internal/fsutil` |
 <!-- /check -->
 
 ## Web console

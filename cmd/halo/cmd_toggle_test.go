@@ -65,7 +65,7 @@ func TestToggleListEvalStale(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(p, []byte(strings.Replace(string(b), `expires: "2026-11-30"`, `expires: "2020-01-01"`, 1)), 0o644); err != nil {
+	if err := os.WriteFile(p, []byte(strings.Replace(string(b), `expires: "2099-12-31"`, `expires: "2020-01-01"`, 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	code, out, _ = halo(t, "toggle", "stale", "--policy-dir", dir, "--output", "json")

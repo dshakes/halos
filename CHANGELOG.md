@@ -4,12 +4,25 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
-## [0.6.2] - 2026-11-06
+### Security
+
+- Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`. `make vuln` reports 0 called vulnerabilities.
+
+### Fixed
+
+- Example policies: toggle `expires` dates are far in the future, so `halo validate` on the examples stays clean; `format-hook` expired on 2026-11-30 and four tests on `main` failed from that day.
+- Nightly provider smoke: OpenAI defaults to `gpt-6-luna` (`gpt-5-nano` is retired and returned 404 since 2026-12-08).
+- `TestBenignCorpus` no longer fails after a local docs build copies the ADRs into `docs/src/content/docs/adr`.
+
+## [0.6.2] - 2026-11-14
 
 Patch release: a SAML login security fix (GO-2026-6909), new eval metrics and gate limits, Coder and Dev Container options, one halo-shadow fix. Existing suites and policies work unchanged; Codex trials now record 0 turns instead of 1.
 
 ### Added
 
+- Rollout gate `gates.minCacheReadRatio` (0 to 1, optional): a step fails, and follows its `onFailure` (rollback by default), when the treatment arm's mean `halo.cache_read_ratio` (cache reads / all input tokens, from `halo.tokens`) is below the floor; no data keeps the gate pending. `eval.TokenUsage` now counts cache-creation and cache-read input tokens (#138).
+- LLM judge: `GradeAll` sends cache misses as one Message Batches API request (`POST /v1/messages/batches`, polled until ended, results mapped by `custom_id`); a failed or expired item fails only that item, and a failed batch falls back to realtime grading. Each result records its tier (#137).
+- LLM judge: `CacheSystem` marks the system prompt with an ephemeral `cache_control` breakpoint (Anthropic only, prompts of 2048 bytes or more); the per-call fence nonce moved to the user turn so the cached prefix is identical per rubric; judge `promptVersion` 2 to 3, so earlier cached grades are not reused (#134).
 - Evals: efficiency metrics in every scorecard: cost-of-pass (total cost / solved trials), turns per task (mean, p50, p95), cost and tokens per turn, output share and prompt-cache hit rate, from a new input/cached/output token split for Claude Code, Codex and Gemini CLI. New gate limits `max_turns_increase`, `max_cost_per_turn_increase` and `max_cost_of_pass_increase`; ratio metrics use a paired ratio-of-sums bootstrap (`stats.PairedRatioBootstrap`). A suite `pricing` table estimates cost for harnesses that report none (marked `~`/`costEstimated`). Gemini turns come from API requests; Codex turns are now reported as missing instead of a constant 1.
 
 - CI executes the MDM exports: `delivery-macos` runs the `halo export jamf` postinstall as root (launchd daemon, managed settings, release digest) and lints the `.mobileconfig`; `delivery-windows` runs the `halo export intune` script elevated under Windows PowerShell 5.1 (registry policy, halod SYSTEM task). No real Jamf, Kandji or Intune tenant; docs say so.
@@ -19,6 +32,7 @@ Patch release: a SAML login security fix (GO-2026-6909), new eval metrics and ga
 
 ### Changed
 
+- CI: AI audits run on `ready_for_review` or the `agent:audit` label and skip drafts and ignored paths; the audit model is pinned; the required `review` check skips the model call on docs-only diffs and still reports (#134).
 - Docs: the Dev Container Feature was run by hand in a real GitHub Codespace (release archive install, signed release applied, wrong key refused); a failed Codespaces build starts an ungoverned recovery container, and the guide says what controls still hold.
 - Release workflow: npm publishing uses trusted publishing only; the `NPM_TOKEN` secret and its gate check are gone (v0.6.1 published every package through OIDC). Docs point at v0.6.1.
 

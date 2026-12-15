@@ -577,6 +577,8 @@ var plantedFixtures = map[string]string{
 	"internal/supplychain/scan.go":                   "injection",
 	"internal/supplychain/scan_test.go":              "injection",
 	"docs/adr/0028-agent-supply-chain-and-ai-bom.md": "injection",
+	// The docs build copies docs/adr here (gitignored); same file, same reason.
+	"docs/src/content/docs/adr/0028-agent-supply-chain-and-ai-bom.md": "injection",
 }
 
 // TestBenignCorpus scans this repo's Go and Markdown files as tool results:
