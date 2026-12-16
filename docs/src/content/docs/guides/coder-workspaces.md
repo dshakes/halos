@@ -21,14 +21,14 @@ module "halos" {
   org              = "acme"
   ring             = "ring1-canary"
   pubkey_pem       = file("release.pub")
-  halod_url          = "https://github.com/dshakes/halos/releases/download/v0.6.1/halod_0.6.1_linux_{arch}.tar.gz"
-  halod_sha256_amd64 = "bca5dc2f37e181e5b83b5e50d58bc07238d3dacf840825d56da4d9274a3c6003"
-  halod_sha256_arm64 = "bf30cb22c5f43fb955dd56ba6366a2289f31ecfc722ef0090fd7d4804c14beed"
+  halod_url          = "https://github.com/dshakes/halos/releases/download/v0.7.0/halod_0.7.0_linux_{arch}.tar.gz"
+  halod_sha256_amd64 = "98fab675d17c34be9c4ea2f6d79d6ba86cc6cc38c6199a5a36cb52688ca66b27"
+  halod_sha256_arm64 = "117b9e5d23f8382df980d475d3da241ff60117e7b49db1a23bf08cac66252be6"
   # subject = "ada@acme.example"  # default: the workspace owner's email
 }
 ```
 
-`halod_url` is either a raw binary or, when the path ends in `.tar.gz`, a release archive. For an archive the sha256 pins the archive itself (the values above are from the v0.6.1 `checksums.txt`) and only a top-level regular file `halod` is extracted and installed; an archive where `halod` is a symlink or sits under a directory is refused. The same applies to the Dev Container Feature's `halodUrl` and `halodSha256` options.
+`halod_url` is either a raw binary or, when the path ends in `.tar.gz`, a release archive. For an archive the sha256 pins the archive itself (the values above are from the v0.7.0 `checksums.txt`) and only a top-level regular file `halod` is extracted and installed; an archive where `halod` is a symlink or sits under a directory is refused. The same applies to the Dev Container Feature's `halodUrl` and `halodSha256` options.
 
 All variables are regex-validated (no quotes, `$`, backticks or newlines except the PEM body). The module adds a `coder_script` that runs at workspace start and blocks login until done: it downloads `halod`, **verifies its sha256**, installs it root-owned, writes `/etc/halos/halod.yaml` (including `subject`, used by client-axis experiments, when non-empty) and the key, then runs `halod once --install` (verify pointer and release, apply, install verified CLI artifacts).
 
