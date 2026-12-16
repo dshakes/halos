@@ -143,7 +143,7 @@ Allow-rule refusal covers the shell tool names recorded in `internal/harness/FAC
 
 `halo run` starts the vendor's own binary, so that binary still reads the admin configuration Halos renders (for example `/etc/claude-code/managed-settings.json` or `/etc/grok/requirements.toml`). A run through `halo run` is governed by the same release as an interactive session. Halos does not proxy credentials and does not reimplement an agent loop.
 
-[ADR-0043](/halos/adr/0043-unified-agent-run-interface/) also states that the managed configuration governs vendor SDK runs where the SDK spawns the CLI, and names Claude Code and Copilot CLI as the vendors where this is documented. `internal/harness/FACTS.md` does not record that source, so treat the SDK claim as **UNVERIFIED** here; nothing is claimed for the other vendors.
+The same holds for vendor SDK runs where the vendor documents it. Anthropic's Agent SDK reference says endpoint-managed policy loads regardless of the SDK's `settingSources` option, and GitHub's Copilot CLI reference says managed settings apply across every session mode, including `-p`, `--acp` and `--server`. For Codex, Gemini CLI, Grok Build, Cursor CLI and OpenCode no vendor document says so: **UNVERIFIED**. Sources are in `internal/harness/FACTS.md`.
 
 ## Verification status
 

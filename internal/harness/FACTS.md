@@ -173,6 +173,14 @@ Sources: CS = https://code.claude.com/docs/en/sandboxing, CR = https://code.clau
 
 Common mapping: `plan` is read only, `ask` passes nothing (the agent's default; headless, what needs approval is denied or not asked), `edit` is workspace file edits without asking and nothing broader. Where an agent has no flag that expresses a mode without also granting more, the option is reported unsupported, never mapped to a yolo flag. A request for `plan` that the agent cannot express is refused outright (the fallback would be wider than read only); an unsupported `edit` only falls back to less access, so it is a warning.
 
+### Managed settings and vendor SDKs (docs read 2026-12-15, not UAT)
+
+Whether an agent started non-interactively or through its vendor SDK still reads the admin configuration Halos renders. Documented for two vendors only:
+
+- **Claude Code / Claude Agent SDK.** The TypeScript SDK reference, option `settingSources` (https://code.claude.com/docs/en/agent-sdk/typescript.md): "Control which filesystem settings to load. Pass `[]` to disable user, project, and local settings. Endpoint-managed policy loads regardless; server-managed settings are fetched when the session authenticates with an organization credential on an eligible configuration." The SDK's own `managedSettings` option is host-supplied policy: "On machines with admin-deployed managed settings, Claude Code ignores these unless the admin's highest-priority managed source sets `parentSettingsBehavior: 'merge'`".
+- **Copilot CLI.** `cli-config-dir-reference.md`, section "MDM managed settings" (https://github.com/github/docs/blob/main/content/copilot/reference/copilot-cli-reference/cli-config-dir-reference.md): "Managed settings apply uniformly across every session-hosting mode—interactive, `-p`, `--acp`, `--ahp-host`, and `--server`".
+- **Codex, Gemini CLI, Grok Build, Cursor CLI, OpenCode: not documented.** The Codex TypeScript SDK spawns the `codex` CLI, so `requirements.toml` probably applies, but no doc sentence says so. UNVERIFIED for all five.
+
 ### Environment and allow rules (halo run)
 The child starts with our environment minus the variables below, and one `warning` event names each one dropped (never its value). Only a variable that by itself switches on auto-approval is dropped.
 - `COPILOT_ALLOW_ALL`: "Set to `true` for full permissions" (https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-programmatic-reference.md, environment variables table). Status `docs`.
