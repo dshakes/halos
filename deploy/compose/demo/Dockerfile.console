@@ -10,7 +10,7 @@ COPY web/index.html web/tsconfig.json web/vite.config.ts ./
 COPY web/src ./src
 RUN npm run build
 
-FROM golang:1.25@sha256:699337d620559a59b4a2bb298ad59611e535d2ee755a34cf2d2a98f37578dc80 AS build
+FROM golang:1.26.12@sha256:5f240956f965ebed294243ca174e775f8357e25d3a7bce8923d69c0909b08f7f AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

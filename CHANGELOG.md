@@ -6,7 +6,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Security
 
-- Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`. `make vuln` reports 0 called vulnerabilities.
+- Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`, and the compose, demo and eval images build on `golang:1.26.12`. `make vuln` reports 0 called vulnerabilities.
 
 ### Fixed
 
