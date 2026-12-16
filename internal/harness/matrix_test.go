@@ -17,11 +17,12 @@ func TestMatrix(t *testing.T) {
 		"copilot-cli":  {harness.CapTelemetry, harness.CapMCPAllowlist, harness.CapPermissions, harness.CapExtensions, harness.CapSandbox, harness.CapEgress},
 		"cursor-agent": {},
 		"opencode":     {harness.CapModelLock, harness.CapPermissions, harness.CapGateway, harness.CapHeaders, harness.CapInstructions},
+		"grok-build":   {harness.CapVersionPin, harness.CapModelLock, harness.CapGateway, harness.CapHeaders, harness.CapTelemetry, harness.CapMCPAllowlist, harness.CapHooksLock, harness.CapPermissions, harness.CapInstructions, harness.CapExtensions, harness.CapSandbox},
 	}
 	if !reflect.DeepEqual(m, want) {
 		t.Errorf("matrix = %v", m)
 	}
-	if got := harness.Names(); len(got) != 6 {
+	if got := harness.Names(); len(got) != 7 {
 		t.Errorf("names = %v", got)
 	}
 }

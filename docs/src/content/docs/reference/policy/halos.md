@@ -14,7 +14,7 @@ Generated from `schemas/halos.schema.json`; do not edit. Nested fields use dotte
 | `agents.actors[]` | object |  |  |  |  |  |
 | `agents.actors[].groups` | array of string |  |  |  |  | The root must hold one of these groups; empty = any root. |
 | `agents.actors[].groups[]` | string |  |  |  | minLength 1 |  |
-| `agents.actors[].harnesses` | array of string |  |  |  |  | Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode); empty = any. |
+| `agents.actors[].harnesses` | array of string |  |  |  |  | Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode, grok-build); empty = any. |
 | `agents.actors[].harnesses[]` | string |  |  |  | minLength 1 |  |
 | `agents.actors[].models` | array of string |  |  |  |  | Narrows agents.allowedModels for this agent. |
 | `agents.actors[].models[]` | string |  |  |  | minLength 1 |  |

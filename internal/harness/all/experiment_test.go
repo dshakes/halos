@@ -30,6 +30,16 @@ func TestExperimentAttribution(t *testing.T) {
 			ad, _ := harness.Get(name)
 			p, g := hutiltest.Fixture()
 			p.Telemetry.Protocol = "http/protobuf" // copilot renders telemetry only over http
+			if name == "grok-build" {
+				// Grok Build exports OTLP but ignores OTEL_RESOURCE_ATTRIBUTES (its
+				// resource is a fixed set; FACTS.md), so no attribute can carry the
+				// variant: it must say so.
+				_, warns, err := ad.Render(p, harness.Context{Gateway: g, Ring: "ga", Release: "1.2.0", OS: harness.Linux, Experiment: "cli", Variant: "treatment"})
+				if err != nil || !strings.Contains(strings.Join(warns, "\n"), "no halo.ring or halo.release attributes") {
+					t.Fatalf("grok-build: no attribution warning: %v (err %v)", warns, err)
+				}
+				return
+			}
 			p.Telemetry.Attributes = map[string]string{"halo.experiment": "spoofed"}
 			c := harness.Context{Gateway: g, Ring: "ga", Release: "1.2.0-x-cli.treatment", OS: harness.Linux, Experiment: "cli", Variant: "treatment"}
 			render := func() string {

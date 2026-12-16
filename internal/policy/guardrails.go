@@ -594,10 +594,11 @@ func looksSecret(v string) bool {
 // harness with them: Claude Code bypassPermissions and
 // --(allow-)dangerously-skip-permissions; Codex danger-full-access,
 // --dangerously-bypass-approvals-and-sandbox and --yolo; Gemini CLI --yolo and
-// --approval-mode yolo; Copilot CLI --yolo and --allow-all(-tools|-paths|-urls).
+// --approval-mode yolo; Copilot CLI --yolo and --allow-all(-tools|-paths|-urls);
+// Grok Build --yolo, --always-approve and permission_mode = "always-approve".
 // ponytail: a substring scan, not a shell parser; obfuscated commands
 // (quotes split inside a token, variables) need a sandboxed launch to catch.
-var bypassTokenRe = regexp.MustCompile(`(?i)bypasspermissions|danger-full-access|dangerously-skip-permissions|dangerously-bypass-approvals-and-sandbox|--yolo|--allow-all|approval-?mode["'\s:=]+yolo`)
+var bypassTokenRe = regexp.MustCompile(`(?i)bypasspermissions|danger-full-access|dangerously-skip-permissions|dangerously-bypass-approvals-and-sandbox|--yolo|--allow-all|approval-?mode["'\s:=]+yolo|--always-approve|permission[-_]?mode["'\s:=]+always-approve`)
 
 // bypassSafeRe are the setting names that contain a token but turn bypass
 // off; they are blanked before matching (and nothing else is exempt).

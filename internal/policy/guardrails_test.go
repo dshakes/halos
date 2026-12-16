@@ -500,11 +500,14 @@ func TestBypassToken(t *testing.T) {
 		{"gemini --approval-mode  yolo", "approval-mode  yolo"},
 		{`{"defaultApprovalMode": "yolo"}`, `ApprovalMode": "yolo`},
 		{"copilot --allow-all-paths", "--allow-all"},
+		{"grok --always-approve -p x", "--always-approve"},
+		{`[ui]\npermission_mode = "always-approve"`, `permission_mode = "always-approve`},
 		{`{"disableBypassPermissionsMode": "disable", "mode": "bypassPermissions"}`, "bypassPermissions"},
 		// settings that turn bypass off are not tokens
 		{`{"disableBypassPermissionsMode": "disable"}`, ""},
 		{`{"security": {"disableYoloMode": true}}`, ""},
 		{"permissions.disableBypass", ""},
+		{"[ui]\ndisable_bypass_permissions_mode = true\nyolo = false\npermission_mode = \"auto\"", ""},
 		{"codex -s workspace-write", ""},
 		{"yolo", ""},
 	}

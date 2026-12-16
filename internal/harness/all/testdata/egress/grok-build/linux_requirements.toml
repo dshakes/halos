@@ -1,0 +1,12 @@
+[cli]
+auto_update = false
+required_maximum_version = '2.0.21'
+required_minimum_version = '2.0.21'
+
+[sandbox]
+auto_allow_bash = false
+profile = 'workspace'
+
+[ui]
+disable_bypass_permissions_mode = true
+yolo = false

@@ -1,0 +1,9 @@
+grok-build: profile field "egress.allowedDomains" is not supported and was not rendered
+grok-build: profile field "egress.default" is not supported and was not rendered
+grok-build: profile field "egress.deniedDomains" is not supported and was not rendered
+grok-build: profile field "egress.presets" is not supported and was not rendered
+grok-build: profile field "sandbox.writableRoots" is not supported and was not rendered
+grok-build: profile field "sandbox.protectedPaths" is not supported and was not rendered
+grok-build: Windows has no system-wide config directory (Grok Build reads /etc/grok on Unix only); nothing is rendered, so no part of this profile, including the always-approve lock, applies there
+grok-build: permissions.sandboxRequired cannot be enforced: Grok Build logs a warning and runs unsandboxed when a built-in sandbox profile cannot be applied
+grok-build: no gateway configured; traffic is not routed through Halos

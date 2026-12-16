@@ -413,7 +413,8 @@
           "gemini-cli",
           "copilot-cli",
           "cursor-agent",
-          "opencode"
+          "opencode",
+          "grok-build"
         ]
       },
       "additionalProperties": {
@@ -815,7 +816,7 @@
                   "minLength": 1
                 },
                 "uniqueItems": true,
-                "description": "Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode); empty = any."
+                "description": "Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode, grok-build); empty = any."
               },
               "groups": {
                 "type": "array",
