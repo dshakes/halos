@@ -247,6 +247,7 @@
         "internal/harness/copilot",
         "internal/harness/cursor",
         "internal/harness/gemini",
+        "internal/harness/grok",
         "internal/harness/opencode"
       ]
     },
@@ -284,6 +285,14 @@
     },
     {
       "path": "internal/harness/gemini",
+      "imports": [
+        "internal/harness",
+        "internal/harness/hutil",
+        "internal/policy"
+      ]
+    },
+    {
+      "path": "internal/harness/grok",
       "imports": [
         "internal/harness",
         "internal/harness/hutil",

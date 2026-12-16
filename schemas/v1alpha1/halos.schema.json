@@ -184,7 +184,8 @@
           "gemini-cli",
           "copilot-cli",
           "cursor-agent",
-          "opencode"
+          "opencode",
+          "grok-build"
         ]
       },
       "additionalProperties": {

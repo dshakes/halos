@@ -135,6 +135,7 @@ var harnessEnvs = map[string][]string{
 	"copilot-cli":  {"COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"},
 	"cursor-agent": {"CURSOR_API_KEY"},
 	"opencode":     {"HALO_GATEWAY_TOKEN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"},
+	"grok-build":   {"HALO_GATEWAY_TOKEN", "XAI_API_KEY", "GROK_CODE_XAI_API_KEY"},
 }
 
 // Credentials lists every known credential variable and whether it is set.

@@ -93,7 +93,7 @@ func Doctor(ctx context.Context, e Env, dir string) Report {
 		}
 	}
 	if installed == 0 {
-		add(Check{"harnesses", StatusWarn, "no AI coding CLI found on PATH (claude, codex, gemini, copilot, cursor-agent, opencode)",
+		add(Check{"harnesses", StatusWarn, "no AI coding CLI found on PATH (claude, codex, gemini, copilot, cursor-agent, opencode, grok)",
 			installFix("claude-code", "", e.GOOS) + "   # or: " + installFix("codex", "", e.GOOS)})
 	}
 

@@ -41,6 +41,7 @@ var userMCPConfigs = []userMCPConfig{
 	{harness: "copilot-cli", rel: ".copilot/mcp-config.json", keys: []string{"mcpServers"}},
 	{harness: "cursor", rel: ".cursor/mcp.json", keys: []string{"mcpServers"}},
 	{harness: "opencode", rel: ".config/opencode/opencode.json", keys: []string{"mcp"}},
+	{harness: "grok-build", rel: ".grok/config.toml", toml: true, keys: []string{"mcp_servers"}},
 }
 
 // maxUserConfig bounds what halod reads from a user-owned file.

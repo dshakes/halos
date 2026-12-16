@@ -17,7 +17,7 @@ import (
 // strictHarnesses are the adapters whose rendered JSON/TOML must parse; for
 // any other adapter unparseable files skip the parsed checks (the raw
 // invariant 1 scan still runs on every byte).
-var strictHarnesses = []string{"claude-code", "codex", "gemini-cli", "cursor-agent", "opencode"}
+var strictHarnesses = []string{"claude-code", "codex", "gemini-cli", "cursor-agent", "opencode", "grok-build"}
 
 // CheckRendered asserts security invariants on the files an adapter rendered,
 // by parsing the output rather than trusting how it was produced. It is the
@@ -74,6 +74,8 @@ func CheckRendered(harnessName string, os harness.OS, files []harness.File, p *p
 			err = checkOpenCode(doc, g, fail)
 		case harnessName == "cursor-agent":
 			err = checkCursor(doc, fail)
+		case harnessName == "grok-build":
+			err = checkGrok(doc, g, strings.HasSuffix(f.Path, "requirements.toml"), fail)
 		}
 		if err != nil {
 			return err
@@ -281,6 +283,39 @@ func checkOpenCode(d map[string]any, g *policy.Gateway, fail func(string, ...any
 	if m, ok := d["model"].(string); ok {
 		if id, _, _ := strings.Cut(m, "/"); provs[id] == nil {
 			return fail("model = %q does not name a gateway provider", m)
+		}
+	}
+	return nil
+}
+
+// checkGrok: always-approve is never rendered (ui.permission_mode, ui.yolo), nor
+// an unsandboxed or devbox sandbox profile, and requirements.toml always carries
+// the lock (ui.disable_bypass_permissions_mode = true). With a gateway, every
+// [model.<id>] must point under it. Keys per the Grok Build user guide
+// (26-config-reference.md, 22-permissions-and-safety.md).
+func checkGrok(d map[string]any, g *policy.Gateway, requirements bool, fail func(string, ...any) error) error {
+	ui, _ := d["ui"].(map[string]any)
+	if m := ui["permission_mode"]; m == "always-approve" || m == "bypassPermissions" {
+		return fail("ui.permission_mode = %v approves every tool call and is never allowed", m)
+	}
+	if ui["yolo"] == true {
+		return fail("ui.yolo = true approves every tool call and is never allowed")
+	}
+	if requirements && ui["disable_bypass_permissions_mode"] != true {
+		return fail("ui.disable_bypass_permissions_mode = %v, want true (the always-approve lock)", ui["disable_bypass_permissions_mode"])
+	}
+	if sb, _ := d["sandbox"].(map[string]any); sb["profile"] == "off" || sb["profile"] == "devbox" {
+		return fail("sandbox.profile = %v leaves the filesystem writable and is never allowed", sb["profile"])
+	}
+	if g == nil {
+		return nil
+	}
+	base := strings.TrimRight(g.BaseURL, "/")
+	models, _ := d["model"].(map[string]any)
+	for _, id := range sortedKeys(models) {
+		mm, _ := models[id].(map[string]any)
+		if u, _ := mm["base_url"].(string); u != base && !strings.HasPrefix(u, base+"/") {
+			return fail("model.%s.base_url = %q is not under gateway %q", id, u, g.BaseURL)
 		}
 	}
 	return nil
