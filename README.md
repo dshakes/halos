@@ -173,6 +173,8 @@ halo run --agent grok --json "fix the failing test"             # same options, 
 halo run --agent claude --print-command "fix the failing test"  # show the command, start nothing
 ```
 
+<img src="assets/run.gif" alt="The same halo run --permission plan --print-command line prints a different command for Claude Code, Codex, Gemini CLI and Cursor CLI, and starts none of them" width="880">
+
 `halo run` takes one option set for all seven agents and prints one JSON event stream. It has no bypass mode and no passthrough arguments, and the agent still reads the managed settings Halos renders. No driver has been run against a real agent with a prompt yet (see [Status](#status)). [Guide](https://dshakes.github.io/halos/guides/run-any-agent/).
 
 | | Claude Code | Codex | Gemini CLI | Grok Build | Copilot CLI | Cursor CLI | OpenCode |
