@@ -71,6 +71,7 @@ var routeScopes = map[string]scopeRule{
 	"GET /api/v1/requests":           inHandler("own requests always; others' where an approve grant covers the request"),
 
 	"GET /api/v1/fleet":              filtered(),
+	"GET /api/v1/agents":             self(),
 	"GET /api/v1/budgets":            global("spend is aggregated per user, group, ring and org; a per-scope view would leak through the totals"),
 	"GET /api/v1/devices":            filtered(),
 	"GET /api/v1/devices/{id}":       byPath((*Server).deviceResourceByID),

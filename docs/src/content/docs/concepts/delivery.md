@@ -56,6 +56,7 @@ Copilot CLI is in `halod`'s write allowlist too (from its adapter's `harness.Met
 ## Version enforcement
 
 - Claude Code: the release sets `requiredMinimumVersion` and `requiredMaximumVersion`; the CLI refuses to start outside that range.
+- Grok Build: the release sets `cli.required_minimum_version` and `cli.required_maximum_version` in `/etc/grok/requirements.toml` and `cli.auto_update = false` (read from the vendor's docs, never run).
 - Codex, Gemini CLI, Copilot CLI and OpenCode: no CLI-side pin. `halod` and the Feature install the exact version and report drift (for OpenCode the release also renders `autoupdate: false`).
 - Cursor CLI: its installer cannot pin a version, so `halod` cannot install it and warns.
 - **The gateway checks the version on every model call.** With `versionGate: enforce` on a ring, `halo-proxy` and `halo-kong` parse the CLI version from the User-Agent and refuse (403) a version the ring does not pin, and a missing or unrecognised User-Agent. For Claude Code this is defence in depth. Copilot CLI's User-Agent is not known, so it counts as unrecognised. Default `warn`: logged and counted, not refused. See [gateway gates](#gateway-gates).

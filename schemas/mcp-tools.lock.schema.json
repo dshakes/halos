@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://halos.dev/schemas/mcp-tools.lock.schema.json",
+  "title": "MCP tool lock (ADR-0044)",
+  "description": "mcp-tools.lock.json: the tool definitions each pinned MCP server reported at lock time. Written by `halo mcp tools lock --apply`; review it in the pull request.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "servers"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "servers": {
+      "type": "object",
+      "description": "By registry server id.",
+      "additionalProperties": {
+        "$ref": "#/$defs/server"
+      }
+    }
+  },
+  "$defs": {
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serverName",
+        "serverVersion",
+        "protocolVersion",
+        "transport",
+        "toolsDigest",
+        "tools"
+      ],
+      "properties": {
+        "serverName": {
+          "type": "string"
+        },
+        "serverVersion": {
+          "type": "string"
+        },
+        "protocolVersion": {
+          "type": "string"
+        },
+        "toolsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Digest over the sorted tool names and digests: adding or removing a tool changes it."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "transport": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Digest of the url or resolved command the listing was taken from; policy that names another one needs a new lock."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "The initialize result's instructions, which clients may give to the model."
+        },
+        "instructionsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Digest of the instructions."
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "digest",
+        "definition"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "SHA-256 over the RFC 8785 canonical JSON of the definition."
+        },
+        "definition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "description",
+            "inputSchema"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "inputSchema": {},
+            "outputSchema": {},
+            "annotations": {}
+          }
+        }
+      }
+    }
+  }
+}

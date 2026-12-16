@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -217,5 +218,72 @@ func TestEvalHarvestAndSteps(t *testing.T) {
 	}
 	if code, _, e = halo(t, "eval", "harvest", "--pairs", filepath.Join(dir, "pairs.jsonl"), "--out", suite); code == 0 {
 		t.Fatalf("encrypted store read without a key: %s", e)
+	}
+}
+
+func TestEvalCalibrate(t *testing.T) {
+	dir := t.TempDir()
+	// 50 base tasks: the judge passes t00-t17 and t20-t23 and t40-t49 (raw 32/50);
+	// humans label t00-t19 pass and t20-t39 fail, so se = 18/20 and sp = 16/20.
+	var trials []eval.Trial
+	for i := range 50 {
+		pass := i <= 17 || (i >= 20 && i <= 23) || i >= 40
+		s := 0.0
+		if pass {
+			s = 1
+		}
+		trials = append(trials, eval.Trial{Task: fmt.Sprintf("t%02d", i), Variant: "base", Pass: pass,
+			Grades: []eval.Grade{{Grader: "judge:q@1", Pass: pass, Score: &s, Rubric: "q@1"}}})
+	}
+	sc := eval.Scorecard{Suite: "s", Control: "base", Variants: []eval.VariantScore{{Name: "base", Trials: 50, Pass1: 0.64}}, Trials: trials}
+	b, err := json.Marshal(sc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	card, labels, out := filepath.Join(dir, "sc.json"), filepath.Join(dir, "labels.jsonl"), filepath.Join(dir, "cal.json")
+	var lb strings.Builder
+	for i := range 40 {
+		fmt.Fprintf(&lb, "{\"task\":\"t%02d\",\"variant\":\"base\",\"repeat\":0,\"pass\":%v,\"rubric\":\"q@1\"}\n", i, i < 20)
+	}
+	for f, body := range map[string]string{card: string(b), labels: lb.String()} {
+		if err := os.WriteFile(f, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	code, o, e := halo(t, "eval", "calibrate", "--scorecard", card, "--labels", labels, "--out", out)
+	if code != 0 || !strings.Contains(o, "Judge calibration") || !strings.Contains(o, "q@1") || !strings.Contains(o, "| 64.0% | 62.9% (") {
+		t.Fatalf("code %d\nstdout %s\nstderr %s", code, o, e)
+	}
+	written, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got eval.Scorecard
+	if err := json.Unmarshal(written, &got); err != nil {
+		t.Fatal(err)
+	}
+	if c := got.Variants[0].JudgeCalibration; c == nil || c.Rubric != "q@1" || c.N != 50 || c.M1 != 20 || c.M0 != 20 || got.Variants[0].Pass1 != 0.64 {
+		t.Fatalf("written scorecard: %+v", got.Variants[0])
+	}
+
+	code, o, e = halo(t, "eval", "calibrate", "--scorecard", card, "--labels", labels, "--output", "json")
+	var rows []map[string]any
+	if code != 0 || json.Unmarshal([]byte(o), &rows) != nil || len(rows) != 1 || rows[0]["variant"] != "base" || rows[0]["raw"] != 0.64 || rows[0]["m1"] != 20.0 {
+		t.Fatalf("json: code %d out %s err %s", code, o, e)
+	}
+
+	// A label for a trial the scorecard does not have is refused, and nothing is written.
+	bad := filepath.Join(dir, "bad.jsonl")
+	_ = os.WriteFile(bad, []byte(lb.String()+"{\"task\":\"zz\",\"variant\":\"base\",\"pass\":true,\"rubric\":\"q@1\"}\n"), 0o644)
+	out2 := filepath.Join(dir, "none.json")
+	if code, _, e = halo(t, "eval", "calibrate", "--scorecard", card, "--labels", bad, "--out", out2); code != 1 || !strings.Contains(e, "not in the scorecard") {
+		t.Fatalf("code %d stderr %q", code, e)
+	}
+	if _, err := os.Stat(out2); err == nil {
+		t.Error("a refused calibration wrote a scorecard")
+	}
+	if code, _, e = halo(t, "eval", "calibrate", "--scorecard", card); code != 1 || !strings.Contains(e, "labels") {
+		t.Fatalf("missing --labels: code %d stderr %q", code, e)
 	}
 }

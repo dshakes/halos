@@ -51,12 +51,13 @@ func TestNoSilentDrop(t *testing.T) {
 	// field already forces the same result. Each entry is a reviewed reason,
 	// not a way to make the test pass.
 	implied := map[string]string{
-		"claude-code/mcp.managedOnly":     "listing mcp.servers already renders allowManagedMcpServersOnly (the list is the allowlist)",
-		"copilot-cli/mcp.managedOnly":     "listing mcp.servers already renders allowedMcpServers (the list is the allowlist)",
-		"gemini-cli/mcp.managedOnly":      "listing mcp.servers already renders mcp.allowed (the list is the allowlist)",
-		"codex/permissions.disableBypass": "with permissions.sandbox set, requirements.toml allowed_sandbox_modes already excludes danger-full-access; disableBypass adds that list only when sandbox is unset",
-		"gemini-cli/login":                "with a gateway, auth is already pinned to gemini-api-key (login: api is the same result)",
-		"*/egress.default":                "with an allowlist the unset default is already deny (policy.Egress.Rules)",
+		"claude-code/mcp.managedOnly":          "listing mcp.servers already renders allowManagedMcpServersOnly (the list is the allowlist)",
+		"copilot-cli/mcp.managedOnly":          "listing mcp.servers already renders allowedMcpServers (the list is the allowlist)",
+		"gemini-cli/mcp.managedOnly":           "listing mcp.servers already renders mcp.allowed (the list is the allowlist)",
+		"codex/permissions.disableBypass":      "with permissions.sandbox set, requirements.toml allowed_sandbox_modes already excludes danger-full-access; disableBypass adds that list only when sandbox is unset",
+		"grok-build/permissions.disableBypass": "the always-approve lock (ui.disable_bypass_permissions_mode, ui.yolo = false) is rendered for every profile, whatever disableBypass says",
+		"gemini-cli/login":                     "with a gateway, auth is already pinned to gemini-api-key (login: api is the same result)",
+		"*/egress.default":                     "with an allowlist the unset default is already deny (policy.Egress.Rules)",
 	}
 	for _, name := range harness.Names() {
 		ad, _ := harness.Get(name)

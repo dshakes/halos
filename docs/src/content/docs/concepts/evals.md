@@ -25,7 +25,7 @@ Every scorecard has an **Efficiency** table per variant:
 | Metric | Definition | Why it matters |
 |---|---|---|
 | Cost/task | Mean dollar cost per trial | What a run costs |
-| **Cost-of-pass** | Total cost / solved trials | Expected spend per *solved* task ([Erol et al., 2025](https://arxiv.org/abs/2504.13359)). A candidate that is cheaper per run but solves less can cost more per solve |
+| **Cost-of-pass** | Total cost over all attempts / passing attempts | Expected spend per *solved* task ([Erol et al., 2025](https://arxiv.org/abs/2504.13359)). A candidate that is cheaper per run but solves less can cost more per solve. Reported with a 95% interval and, against the control, as a ratio with its own interval |
 | Turns/task (p50/p95) | Model round trips per trial | Agent loop length; long tails show up in p95 |
 | Cost/turn, tokens/turn | Total cost (tokens) / total turns | Whether the price of each step moved, separately from the number of steps |
 | Output share | Output / (input + output) tokens | Output tokens are priced several times higher than input |
@@ -48,6 +48,15 @@ pricing:
 ```
 
 Prices change; keep the table in your policy repo next to the suite and review it like code.
+
+**Cost-of-pass intervals.** `costOfPassCI` is a percentile bootstrap of the ratio of sums, resampling whole **tasks**: the attempts of one task are correlated, so the task is the unit. Each comparison carries `costOfPassRatio` (variant / control, paired by task over the tasks both ran) with its interval; 1.2 means a solved task costs 20% more. When a variant has no passing attempts, or the harness reports no cost, the value is undefined: `costOfPassUSD` is absent and `costOfPassNote` says why, never 0 or infinity. An interval built on cost from the `pricing` table carries `estimated: true`. The interval is a plain percentile bootstrap, and on skewed costs its upper bound is optimistic. Measured with simulated skewed costs and correlated attempts (2000 runs, seed 7): when the true ratio equals a limit, the chance the paired ratio interval's upper bound lies at or under it (a gate passing wrongly; nominal 2.5%) is 4.6-6.5% at 20 tasks, 2.9-4.7% at 50, 2.6-3.6% at 100, 2.9-5.4% at 200 and 2.5-4.4% at 400, across four scenarios; the single-run interval for one variant is worse (6-11% at 50). A BCa interval was tried and was no better for the ratio, so it is not used. Below 200 tasks the result carries a `warning` giving these figures, and a `maxCostOfPassRatio` gate stays pending instead of passing. Even at 200 tasks the gate's false-pass rate is up to about 5%, not 2.5%.
+
+```json
+"costOfPassUSD": 0.31, "costOfPassCI": {"ciLo": 0.22, "ciHi": 0.45, "level": 0.95, "tasks": 60, "method": "percentile bootstrap over tasks ..."},
+"costOfPassRatio": {"ratio": 1.24, "ciLo": 1.05, "ciHi": 1.46, "baselineUSD": 0.25, "tasks": 60}
+```
+
+A rollout step can gate on it with `maxCostOfPassRatio` and on the pass rate with `nonInferiorityMargin`; see [rollouts](/halos/concepts/rollouts/).
 
 ## The gate: ship, hold, block
 
@@ -106,6 +115,24 @@ matrix:
     - {name: orchestrator}
     - {name: anthropic-direct, aliases: {sonnet: sonnet-direct}}
 ```
+
+## Calibrating the judge
+
+A judge has error rates of its own, so its raw pass rate is biased: a judge that passes 20% of the changes humans reject inflates every rate it reports. `halo eval calibrate` corrects the rate from a small human-labelled subset:
+
+```console
+$ halo eval calibrate --scorecard scorecard.json --labels human.jsonl --out scorecard.json
+```
+
+`human.jsonl` has one line per judged trial, keyed the way the scorecard keys trials: `{"task": "add-cli-flag", "variant": "candidate", "repeat": 0, "pass": true, "rubric": "code-change-quality@3"}`. `rubric` (`id@version`) is required on every line: it is the rubric version the human judged against, and the file is refused without it, because a label with no version could have been made under an older one. From the labelled trials it estimates the judge's sensitivity `se` = P(judge pass | human pass) on `m1` human-pass items and specificity `sp` = P(judge fail | human fail) on `m0` human-fail items, then corrects each variant's judged pass rate `p` over its `n` judged trials (Rogan-Gladen):
+
+```
+corrected = (p + sp - 1) / (se + sp - 1)     clipped to [0, 1]
+```
+
+The interval is the Agresti-Coull-adjusted delta-method interval of arXiv [2511.21140](https://arxiv.org/abs/2511.21140) (sections 4.1 and 4.2), which carries both the test-set and the label-set uncertainty. `judgeCalibration` on each variant holds `rubric`, `raw`, `corrected`, `ciLo`, `ciHi`, `se`, `sp`, `m1`, `m0`, `n`; the raw rate, `pass1` and `judgeScore` are never overwritten.
+
+It refuses, with the reason, when `se + sp <= 1` (the judge is no better than chance), when either `m1` or `m0` is under 10, when a label names a trial that is not in the scorecard or has no judge verdict (trials graded only by command, file or diff graders are not judge verdicts), when a label was made under another rubric, and for trials judged under another version of the rubric: a calibration is valid only for the `id@version` it was measured on, which `judgeCalibration.rubric` records. Error rates are pooled over the labelled variants and assumed equal across variants (a warning says so for a variant with no labels of its own), and repeated trials of a task are treated as independent, which narrows the interval. Label across tasks, and across the variants you compare.
 
 ## The matrix
 

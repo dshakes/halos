@@ -114,6 +114,13 @@ const Whoami = z.object({
 
 const Harnesses = rec(arr(z.string()));
 
+// GET /api/v1/agents: the adapter registry. A capability an agent does not list is not enforced for it.
+const Agents = z.object({
+  capabilities: arr(z.string()),
+  agents: arr(z.object({ name: z.string(), binary: z.string().optional(), capabilities: arr(z.string()) })),
+});
+export type Agents = z.infer<typeof Agents>;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -247,6 +254,7 @@ export const useFleet = () => useQuery({ queryKey: ["fleet"], queryFn: () => get
 export const usePolicy = () => useQuery({ queryKey: ["policy"], queryFn: () => get("/api/v1/policy", Policy) });
 export const useExperiments = () => useQuery({ queryKey: ["experiments"], queryFn: () => get("/api/v1/experiments", z.array(Experiment)), refetchInterval: 30_000 });
 export const useHarnesses = () => useQuery({ queryKey: ["harnesses"], queryFn: () => get("/api/v1/harnesses", Harnesses), staleTime: Infinity });
+export const useAgents = () => useQuery({ queryKey: ["agents"], queryFn: () => get("/api/v1/agents", Agents), staleTime: Infinity });
 export const useWhoami = (user: string, groups: string) =>
   useQuery({
     queryKey: ["whoami", user, groups],

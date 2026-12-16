@@ -314,13 +314,82 @@ func cacheRatioGate(min float64, got *float64) GateResult {
 	return g
 }
 
+// holdUnlessFailed turns a passing gate pending with detail; a failed one keeps
+// its failure.
+func holdUnlessFailed(g *GateResult, detail string) {
+	if g.Status == GatePass {
+		g.Status, g.Detail = GatePending, detail
+	}
+}
+
+// nonInferiorityCheck applies the gate's pre-declared margin on a confidence
+// bound. Inferior fails; inconclusive never passes.
+func nonInferiorityCheck(g *GateResult, sc *policy.ScorecardGate, card *eval.Scorecard) {
+	ni, err := card.NonInferiority(sc.Variant, *sc.NonInferiorityMargin, sc.NIAlpha())
+	if err != nil {
+		holdUnlessFailed(g, "non-inferiority not computable: "+err.Error())
+		return
+	}
+	s := fmt.Sprintf("non-inferiority %s: delta %+.1fpp, %.0f%% interval %+.1f to %+.1fpp vs margin -%.1fpp (%s, %d tasks)",
+		strings.ReplaceAll(ni.Verdict, "_", "-"), 100*ni.Delta, 100*(1-2*ni.Alpha), 100*ni.CILo, 100*ni.CIHi, 100*ni.Margin, ni.Method, ni.Tasks)
+	if ni.Warning != "" {
+		s += "; warning: " + ni.Warning
+	}
+	g.Value += ", " + s
+	switch ni.Verdict {
+	case stats.Inferior:
+		g.Status, g.Detail = GateFail, s
+	case stats.NIInconclusive:
+		holdUnlessFailed(g, s+": not enough evidence to pass")
+	}
+}
+
+// costOfPassCheck fails the gate when the variant's cost-of-pass is
+// confidently over limit times the control's; an interval that straddles the
+// limit, or no estimate at all, keeps it pending.
+func costOfPassCheck(g *GateResult, limit float64, c eval.Comparison) {
+	r := c.CostOfPassRatio
+	if r == nil {
+		note := c.CostOfPassRatioNote
+		if note == "" {
+			note = "the scorecard has no cost-of-pass ratio (rebuild it with a newer halo)"
+		}
+		holdUnlessFailed(g, "cost-of-pass ratio: "+note)
+		return
+	}
+	est := ""
+	if r.Estimated {
+		est = ", estimated cost"
+	}
+	s := fmt.Sprintf("cost-of-pass %.2fx control (%.0f%% CI %.2f to %.2f, %d tasks%s) vs limit %.2fx", r.Ratio, 100*r.Level, r.CILo, r.CIHi, r.Tasks, est, limit)
+	if r.Warning != "" {
+		s += "; warning: " + r.Warning
+	}
+	g.Value += ", " + s
+	switch {
+	case r.CILo > limit:
+		g.Status, g.Detail = GateFail, s+": confidently over the limit"
+	case r.CIHi > limit:
+		holdUnlessFailed(g, s+": interval straddles the limit; inconclusive")
+	case r.Tasks < stats.CostOfPassMinTasks:
+		holdUnlessFailed(g, fmt.Sprintf("%s: only %d tasks; the interval's upper bound is too optimistic below %d to pass a gate", s, r.Tasks, stats.CostOfPassMinTasks))
+	}
+}
+
 func scorecardGate(sc *policy.ScorecardGate, ev Evidence) GateResult {
 	g := GateResult{Gate: "scorecard", Status: GatePending}
 	var th []string
 	if sc.MinPass1 > 0 {
 		th = append(th, fmt.Sprintf("pass@1 >= %.1f%%", 100*sc.MinPass1))
 	}
-	th = append(th, fmt.Sprintf("delta >= %+.1fpp", -100*sc.MaxRegression))
+	if sc.NonInferiorityMargin != nil {
+		th = append(th, fmt.Sprintf("non-inferior within %.1fpp (alpha %g)", 100**sc.NonInferiorityMargin, sc.NIAlpha()))
+	} else {
+		th = append(th, fmt.Sprintf("delta >= %+.1fpp", -100*sc.MaxRegression))
+	}
+	if sc.MaxCostOfPassRatio > 0 {
+		th = append(th, fmt.Sprintf("cost-of-pass <= %.2fx control", sc.MaxCostOfPassRatio))
+	}
 	g.Threshold = strings.Join(th, ", ")
 	if ev.Scorecard == nil {
 		g.Value, g.Detail = "missing", "scorecard "+sc.File+" not available"
@@ -349,16 +418,28 @@ func scorecardGate(sc *policy.ScorecardGate, ev Evidence) GateResult {
 			continue
 		}
 		g.Value += fmt.Sprintf(", delta %+.1fpp vs %s (%s)", 100*c.Delta, c.Control, c.Verdict)
-		if c.Verdict == eval.VerdictWorse || c.Delta < -sc.MaxRegression {
+		if sc.NonInferiorityMargin != nil {
+			nonInferiorityCheck(&g, sc, ev.Scorecard)
+		} else if c.Verdict == eval.VerdictWorse || c.Delta < -sc.MaxRegression {
 			g.Status = GateFail
+		}
+		if sc.MaxCostOfPassRatio > 0 {
+			costOfPassCheck(&g, sc.MaxCostOfPassRatio, c)
 		}
 		// Scorecards from newer builds carry a non-inferiority gate per
 		// comparison; older ones have none and rely on the checks above.
 		if c.Gate == nil {
 			continue
 		}
-		g.Value += ", eval gate " + c.Gate.Verdict
-		switch c.Gate.Verdict {
+		verdict := c.Gate.Verdict
+		if sc.NonInferiorityMargin != nil && c.Gate.VerdictExPassRate != "" {
+			// The step's pre-declared margin decides the pass rate (above); the eval
+			// gate still counts for everything else (cost limits, regressed tasks,
+			// grader errors).
+			verdict = c.Gate.VerdictExPassRate
+		}
+		g.Value += ", eval gate " + verdict
+		switch verdict {
 		case eval.GateBlock:
 			g.Status = GateFail
 		case eval.GateHold:

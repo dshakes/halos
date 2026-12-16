@@ -534,7 +534,7 @@ def architecture():
     d = D(
         "architecture",
         880,
-        592,
+        624,
         "Halos architecture",
         "Policy compiles to a signed release and ring pointers. The client plane (halod, MDM, Dev "
         "Container Feature, Coder, CI action) applies it; the traffic plane (halo-proxy or the Kong "
@@ -543,7 +543,7 @@ def architecture():
         "egress, MCP registry and digest-pinned agent artifacts; the evidence plane (OTEL with the session ledger, "
         "ClickHouse, halo eval, controller with randomized ROI, MCP and halo copilot, and halo-server "
         "with RBAC, SCIM and SIEM audit export on Postgres) proposes promotion PRs and fires the kill switch. "
-        "Six harnesses run on the client plane.",
+        "Seven harnesses run on the client plane, and halo run starts any of them with one option set.",
         out=("assets", "docs"),
     )
     # control bar
@@ -564,7 +564,7 @@ def architecture():
         akind="accent",
     )
     cols = [24, 320, 616]
-    pw, top, ph, pitch = 240, 168, 400, 50
+    pw, top, ph, pitch = 240, 168, 432, 50
     planes = [
         (
             "Client plane",
@@ -575,9 +575,14 @@ def architecture():
                 ("Dev Container · Coder", ["Codespaces · cloud workspaces"]),
                 ("CI action", ["runners · workload identity"]),
                 ("Sandbox · supply chain", ["egress · MCP list · AI-BOM"]),
+                ("halo run", ["one command · halo.run/v1"], "accent"),
                 (
-                    "Six harnesses",
-                    ["Claude Code · Codex · Gemini", "Copilot · Cursor · OpenCode"],
+                    "Seven harnesses",
+                    [
+                        "Claude Code · Codex · Gemini",
+                        "Grok Build · Copilot CLI",
+                        "Cursor CLI · OpenCode",
+                    ],
                 ),
             ],
         ),
@@ -609,7 +614,7 @@ def architecture():
         d.zone(x, top, pw, ph, label, sub=sub)
         for i, it in enumerate(items):
             kind = it[2] if len(it) > 2 else "card"
-            h = 60 if len(it[1]) > 1 else pitch - 6
+            h = 44 + 16 * (len(it[1]) - 1)
             d.card(x + 12, top + 40 + i * pitch, pw - 24, h, it[0], it[1], kind=kind)
     # providers block in traffic plane
     py = top + 40 + 4 * pitch
@@ -2348,8 +2353,9 @@ def how_it_works():
         112,
         "Developer",
         [
-            "runs any of six CLIs as usual;",
-            "gets the ring's config",
+            "runs any of seven agents, or",
+            "halo run, as usual; gets",
+            "the ring's config",
             "and models automatically",
         ],
     )
@@ -3037,7 +3043,7 @@ def og_card():
 <text x="80" y="346" fill="url(#tg)" font-size="64" font-weight="700" letter-spacing="-2.4">like software.</text>
 <text x="80" y="414" fill="{c["text2"]}" font-size="24">Signed releases, ring rollouts, evals and</text>
 <text x="80" y="446" fill="{c["text2"]}" font-size="24">automatic rollback for AI coding CLIs.</text>
-<text x="80" y="548" fill="{c["text3"]}" font-size="19" font-family="{MONO}">Claude Code · Codex · Gemini · Copilot · Cursor · OpenCode</text>
+<text x="80" y="548" fill="{c["text3"]}" font-size="19" font-family="{MONO}">Claude Code · Codex · Gemini · Grok · Copilot · Cursor · OpenCode</text>
 </g></svg>
 """
     (DOCS.parent / "og.svg").write_text(svg)
@@ -3058,7 +3064,7 @@ def enterprise_architecture():
         1228,
         "Halos enterprise architecture",
         "A policy repo is validated, planned and evaluated, then built into one signed OCI release that rings point at. "
-        "The release reaches Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor CLI and OpenCode three ways: laptops "
+        "The release reaches Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode three ways: laptops "
         "through MDM and halod, cloud workspaces through the Coder module, Codespaces and the Dev Container Feature, "
         "and CI through workload identity. Every model call goes through the halo-proxy or halo-kong gateway, which "
         "holds the provider keys and enforces identity, DLP, budgets, the kill switch and posture gates. halo-server "

@@ -413,7 +413,8 @@
           "gemini-cli",
           "copilot-cli",
           "cursor-agent",
-          "opencode"
+          "opencode",
+          "grok-build"
         ]
       },
       "additionalProperties": {
@@ -815,7 +816,7 @@
                   "minLength": 1
                 },
                 "uniqueItems": true,
-                "description": "Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode); empty = any."
+                "description": "Harnesses it may run in (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode, grok-build); empty = any."
               },
               "groups": {
                 "type": "array",
@@ -1342,6 +1343,53 @@
             "type": "string"
           },
           "description": "Units (and units below them) whose members get it. Rings and units both empty = approved only (a toggle may deliver it)."
+        },
+        "pinTools": {
+          "type": "boolean",
+          "description": "Pin the server's tool definitions (name, description, schemas, annotations) in mcp-tools.lock.json (ADR-0044). Validation fails when the lock has no entry for the server; `halo mcp tools lock --apply` writes it and `halo mcp tools verify --apply` detects a changed definition."
+        },
+        "allowToolFindings": {
+          "type": "array",
+          "description": "Scanner findings in locked tool descriptions a human has reviewed, each by tool, rule and tool digest (from the lock), with a reason. A changed tool needs a new entry. An entry that suppresses nothing warns.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tool",
+              "rule",
+              "digest",
+              "reason"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "pattern": "^([A-Za-z0-9_.-]{1,128}|@instructions)$",
+                "description": "The MCP tool name, or @instructions for the server's initialize instructions."
+              },
+              "rule": {
+                "type": "string",
+                "description": "A supply-chain scan rule id, or a tool rule: model-directive, conceal-from-user, cross-tool-instruction, tool-shadowing, file-contents-to-argument, mixed-script, control-characters."
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "description": "The tool's digest in mcp-tools.lock.json."
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why the finding is acceptable."
+              }
+            }
+          }
+        },
+        "pinEnv": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "description": "Environment variable names a stdio server gets while `halo mcp tools lock|verify` lists it, besides a minimal base (PATH, HOME, temp dir, locale). Values come from the operator's environment; nothing else is passed."
         }
       },
       "required": [

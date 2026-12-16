@@ -109,6 +109,12 @@ var postureSpecs = map[string]postureSpec{
 		}
 		return "", ""
 	}},
+	"grok-build": {file: "requirements.toml", summary: func(d map[string]any) (string, string) {
+		if v, ok := get(d, "sandbox.profile").(string); ok {
+			return "profile " + v + " (managed)", ""
+		}
+		return "", ""
+	}},
 	"cursor-agent": {user: []userCheck{{file: ".cursor/sandbox.json", key: "type", bad: is("insecure_none"),
 		problem: `~/.cursor/sandbox.json sets type = "insecure_none" (sandbox off)`,
 		fix:     `remove "type" from ~/.cursor/sandbox.json, or set Cursor's team sandbox policy in the admin dashboard`}}},

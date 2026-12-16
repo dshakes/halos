@@ -324,6 +324,7 @@ var verifyArgs = map[string][]string{
 	"copilot-cli":  {"-p", VerifyPrompt},
 	"cursor-agent": {"-p", VerifyPrompt},
 	"opencode":     {"run", VerifyPrompt},
+	"grok-build":   {"-p", VerifyPrompt},
 }
 
 // Verify results.

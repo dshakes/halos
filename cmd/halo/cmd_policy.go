@@ -190,12 +190,6 @@ func (a *app) cmdWhoami() *cobra.Command {
 	return c
 }
 
-var allCaps = []harness.Capability{
-	harness.CapVersionPin, harness.CapModelLock, harness.CapMCPAllowlist, harness.CapHooksLock,
-	harness.CapPermissions, harness.CapGateway, harness.CapTelemetry, harness.CapInstructions, harness.CapHeaders,
-	harness.CapSandbox, harness.CapEgress,
-}
-
 func (a *app) cmdHarnesses() *cobra.Command {
 	return &cobra.Command{
 		Use:   "harnesses",
@@ -207,6 +201,7 @@ func (a *app) cmdHarnesses() *cobra.Command {
 				return errors.New("no harness adapters registered")
 			}
 			names := harness.Names()
+			allCaps := harness.AllCapabilities()
 			return a.emit(m, func() {
 				tw := tabwriter.NewWriter(a.out, 0, 4, 2, ' ', 0)
 				fmt.Fprint(tw, "HARNESS")

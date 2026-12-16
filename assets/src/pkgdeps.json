@@ -6,6 +6,7 @@
       "imports": [
         "cmd/halo/scaffold",
         "internal/a2a",
+        "internal/agentrun",
         "internal/bundle",
         "internal/cloudagents",
         "internal/cloudagents/workflow",
@@ -23,6 +24,7 @@
         "internal/impact",
         "internal/intent",
         "internal/ledger",
+        "internal/mcppin",
         "internal/mcpserver",
         "internal/onboard",
         "internal/pgstore",
@@ -113,6 +115,10 @@
       ]
     },
     {
+      "path": "internal/agentrun",
+      "imports": []
+    },
+    {
       "path": "internal/assign",
       "imports": []
     },
@@ -194,6 +200,7 @@
     {
       "path": "internal/eval",
       "imports": [
+        "internal/agentrun",
         "internal/gateway",
         "internal/policy",
         "internal/shadow",
@@ -247,6 +254,7 @@
         "internal/harness/copilot",
         "internal/harness/cursor",
         "internal/harness/gemini",
+        "internal/harness/grok",
         "internal/harness/opencode"
       ]
     },
@@ -284,6 +292,14 @@
     },
     {
       "path": "internal/harness/gemini",
+      "imports": [
+        "internal/harness",
+        "internal/harness/hutil",
+        "internal/policy"
+      ]
+    },
+    {
+      "path": "internal/harness/grok",
       "imports": [
         "internal/harness",
         "internal/harness/hutil",
@@ -358,6 +374,15 @@
       "imports": [
         "internal/promote",
         "internal/vendoradmin"
+      ]
+    },
+    {
+      "path": "internal/mcppin",
+      "imports": [
+        "internal/a2a",
+        "internal/fsutil",
+        "internal/policy",
+        "internal/supplychain"
       ]
     },
     {
@@ -445,6 +470,7 @@
       "imports": [
         "internal/cloudagents/workflow",
         "internal/harness",
+        "internal/mcppin",
         "internal/policy",
         "internal/supplychain",
         "internal/toggle"

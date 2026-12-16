@@ -1,0 +1,13 @@
+[mcp_servers]
+[mcp_servers.docs]
+url = 'https://mcp.example.com/docs'
+
+[mcp_servers.docs.headers]
+X-Org = 'acme'
+
+[mcp_servers.lint]
+args = ['-y', 'lint-mcp']
+command = 'npx'
+
+[mcp_servers.tickets]
+url = 'https://mcp.example.com/tickets'

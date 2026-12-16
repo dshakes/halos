@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useBudgets, type BudgetStatus } from "../api";
-import { Card, Empty, ErrorBox, Mono, Pill, type Tone } from "../ui";
+import { Card, Empty, ErrorBox, FilterInput, Mono, Pill, matches, type Tone } from "../ui";
 
 const scopes = ["org", "ring", "group", "user"] as const;
 const usd = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -28,6 +29,7 @@ function Bar({ b }: { b: BudgetStatus }) {
 
 export function Budgets() {
   const { data, error, isLoading } = useBudgets();
+  const [q, setQ] = useState("");
   if (error) return <ErrorBox error={error} />;
   if (isLoading || !data) return <Empty>Loading…</Empty>;
   if (data.budgets.length === 0) {
@@ -37,10 +39,13 @@ export function Budgets() {
       </Card>
     );
   }
+  const shown = data.budgets.filter((b) => matches(q, b.budget, b.key, b.scope, b.action));
   return (
     <div className="space-y-5">
+      <div className="flex justify-end"><FilterInput value={q} onChange={setQ} label="Filter budgets" /></div>
+      {shown.length === 0 && <Empty>No budget matches this filter.</Empty>}
       {scopes.map((scope) => {
-        const rows = data.budgets.filter((b) => b.scope === scope).sort((a, b) => utilization(b) - utilization(a));
+        const rows = shown.filter((b) => b.scope === scope).sort((a, b) => utilization(b) - utilization(a));
         if (rows.length === 0) return null;
         return (
           <Card key={scope} title={`${scope} budgets · ${rows.length}`} right={<span className="text-mute">highest utilization first</span>}>

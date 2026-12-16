@@ -5,7 +5,7 @@ description: One control plane for every coding agent, delivered to laptops, clo
 
 import EnterpriseArchitecture from '../../../components/EnterpriseArchitecture.astro';
 
-Halos governs Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor CLI and OpenCode wherever they run. Select a box for what it is, how it is configured, its verification status and the evidence. Use the buttons to highlight one delivery path end to end.
+Halos governs Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode wherever they run. Select a box for what it is, how it is configured, its verification status and the evidence. Use the buttons to highlight one delivery path end to end.
 
 <EnterpriseArchitecture />
 
@@ -43,7 +43,8 @@ Every model call goes through `halo-proxy` or `halo-kong`, which holds the provi
 | Gateway `halo-proxy` / `halo-kong` | Verified in CI: Kubernetes UAT; real Kong OSS 3.9.3 | [KONG-REPORT.md](https://github.com/dshakes/halos/blob/main/test/uat/KONG-REPORT.md) |
 | Providers | Nightly smoke ran for Anthropic and OpenAI; Azure, Gemini, Bedrock and Vertex skip until secrets are set: UNVERIFIED | [Provider smoke](/halos/guides/provider-smoke/) |
 | Real CLIs: Claude Code, Codex, Gemini, Copilot | Verified in CI (`make uat-clis`) | [CLI-REPORT.md](https://github.com/dshakes/halos/blob/main/test/uat/CLI-REPORT.md) |
-| Cursor CLI, OpenCode | UNVERIFIED in CI; vendor docs and one-off runs | [Harness matrix](/halos/reference/harness-matrix/) |
+| Cursor CLI, OpenCode | UNVERIFIED in CI; vendor docs and one-off runs |
+| Grok Build | UNVERIFIED; read from vendor docs and source, never run | [Harness matrix](/halos/reference/harness-matrix/) |
 | Coder module | Verified in CI against Coder v2.38.6 with a docker template; Kubernetes templates UNVERIFIED | [Coder workspaces](/halos/guides/coder-workspaces/) |
 | Dev Container Feature | Verified in CI with the devcontainer CLI; firewall option and published Feature UNVERIFIED | [Dev containers](/halos/guides/dev-containers/) |
 | Codespaces | Verified by hand, 2026-11-03; prebuilds and portal launcher UNVERIFIED; a failed build drops into an ungoverned recovery container | [Dev containers](/halos/guides/dev-containers/) |

@@ -33,7 +33,7 @@
     },
     "harnesses": {
       "type": "object",
-      "description": "Enabled harnesses keyed by adapter name (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode).",
+      "description": "Enabled harnesses keyed by adapter name (claude-code, codex, gemini-cli, copilot-cli, cursor-agent, opencode, grok-build).",
       "additionalProperties": {
         "type": "object",
         "description": "Harness settings.",

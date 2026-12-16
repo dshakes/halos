@@ -45,7 +45,13 @@ const (
 	geminiPath = "/etc/gemini-cli/settings.json"
 	openPath   = "/etc/opencode/opencode.json"
 	cursorPath = "/etc/cursor/hooks.json"
+	grokReq    = "/etc/grok/requirements.toml"
+	grokPath   = "/etc/grok/managed_config.toml"
 )
+
+// goodGrokReq is the always-approve lock every real requirements.toml carries.
+const goodGrokReq = "[ui]\ndisable_bypass_permissions_mode = true\nyolo = false\n[sandbox]\nprofile = \"workspace\"\n" +
+	"[model.halo-sonnet]\nbase_url = \"https://gw.example.com/v1\"\n"
 
 // goodOpenCode is what the real adapter renders for a gateway.
 const goodOpenCode = `{
@@ -188,6 +194,20 @@ func TestCheckRendered(t *testing.T) {
 		{"cursor hook without command", "cursor-agent", []harness.File{{Path: cursorPath, Data: []byte(`{"version": 1, "hooks": {"stop": [{"matcher": "Stop"}]}}`)}}, nil, nil, "hooks.stop[0] has no command"},
 		{"cursor bad json", "cursor-agent", []harness.File{{Path: cursorPath, Data: []byte("{")}}, nil, nil, "parse rendered config"},
 
+		{"grok good", "grok-build", []harness.File{{Path: grokReq, Data: []byte(goodGrokReq)}}, nil, checkGateway(), ""},
+		{"grok always-approve default", "grok-build", []harness.File{{Path: grokPath, Data: []byte("[ui]\npermission_mode = \"always-approve\"\n")}}, nil, nil, "always-approve"},
+		{"grok bypassPermissions mode", "grok-build", []harness.File{{Path: grokPath, Data: []byte("[ui]\npermission_mode = \"bypassPermissions\"\n")}}, nil, nil, "bypassPermissions"},
+		{"grok yolo on", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, "yolo = false", "yolo = true", 1))}}, nil, nil, "ui.yolo = true"},
+		{"grok lock missing", "grok-build", []harness.File{{Path: grokReq, Data: []byte("[sandbox]\nprofile = \"workspace\"\n")}}, nil, nil, "ui.disable_bypass_permissions_mode"},
+		{"grok lock off", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, "mode = true", "mode = false", 1))}}, nil, nil, "want true"},
+		{"grok lock not required in managed_config", "grok-build", []harness.File{{Path: grokPath, Data: []byte("[mcp_servers.a]\nurl = \"https://a.example\"\n")}}, nil, nil, ""},
+		{"grok sandbox off", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, `"workspace"`, `"off"`, 1))}}, nil, nil, "sandbox.profile"},
+		{"grok sandbox devbox", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, `"workspace"`, `"devbox"`, 1))}}, nil, nil, "sandbox.profile"},
+		{"grok model off gateway", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, "https://gw.example.com/v1", "https://api.x.ai/v1", 1))}}, nil, checkGateway(), "model.halo-sonnet.base_url"},
+		{"grok auto mode allowed", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, "yolo = false", "yolo = false\npermission_mode = \"auto\"", 1))}}, nil, nil, ""},
+		{"grok unknown permission mode", "grok-build", []harness.File{{Path: grokReq, Data: []byte(strings.Replace(goodGrokReq, "yolo = false", "yolo = false\npermission_mode = \"yolo\"", 1))}}, nil, nil, "want default or auto"},
+		{"grok auto_mode without auto", "grok-build", []harness.File{{Path: grokReq, Data: []byte("[auto_mode]\nenabled = true\n" + goodGrokReq)}}, nil, nil, "auto_mode.enabled = true without"},
+		{"grok bad toml", "grok-build", []harness.File{{Path: grokReq, Data: []byte("[ui")}}, nil, nil, "parse rendered config"},
 		{"unknown harness tolerates non-json", "fake", []harness.File{{Path: "/x.json", Data: []byte("nope")}}, nil, nil, ""},
 		{"unknown harness still forbids bypass", "copilot-cli", []harness.File{{Path: "/x.json", Data: []byte(`{"mode": "bypassPermissions"}`)}}, nil, nil, "mode"},
 		{"non-strict harness unparseable file still scanned", "copilot-cli", []harness.File{{Path: "/x.json", Data: []byte(`{"hooks": "copilot --allow-all-tools"`)}}, nil, nil, `x.json: security invariant violated: contains permission-bypass token "--allow-all"`},

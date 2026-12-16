@@ -59,6 +59,42 @@ func TestValidateRollouts(t *testing.T) {
 		{name: "scorecard escapes the repo", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) { r.Steps[2].Gates.Scorecard.File = "../x.json" }, path: ".steps[2].gates.scorecard.file", msg: "inside the policy repo"},
 		{name: "cache ratio out of range", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) { r.Steps[2].Gates.MinCacheReadRatio = 1.5 }, path: ".steps[2].gates.minCacheReadRatio", msg: "[0,1]"},
 		{name: "scorecard floor out of range", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) { r.Steps[2].Gates.Scorecard.MinPass1 = 70 }, path: ".steps[2].gates.scorecard.minPass1", msg: "[0,1]"},
+		{name: "non-inferiority accepted", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			sc := r.Steps[2].Gates.Scorecard
+			m, a := 0.02, 0.05
+			sc.MaxRegression, sc.NonInferiorityMargin, sc.NonInferiorityAlpha, sc.MaxCostOfPassRatio = 0, &m, &a, 1.2
+		}},
+		{name: "non-inferiority margin zero", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m := 0.0
+			r.Steps[2].Gates.Scorecard.MaxRegression, r.Steps[2].Gates.Scorecard.NonInferiorityMargin = 0, &m
+		}, path: ".steps[2].gates.scorecard.nonInferiorityMargin", msg: "(0,1]"},
+		{name: "non-inferiority margin negative", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m := -0.02
+			r.Steps[2].Gates.Scorecard.MaxRegression, r.Steps[2].Gates.Scorecard.NonInferiorityMargin = 0, &m
+		}, path: ".steps[2].gates.scorecard.nonInferiorityMargin", msg: "(0,1]"},
+		{name: "non-inferiority margin over 1", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m := 2.0
+			r.Steps[2].Gates.Scorecard.MaxRegression, r.Steps[2].Gates.Scorecard.NonInferiorityMargin = 0, &m
+		}, path: ".steps[2].gates.scorecard.nonInferiorityMargin", msg: "(0,1]"},
+		{name: "non-inferiority and maxRegression are exclusive", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m := 0.02
+			r.Steps[2].Gates.Scorecard.MaxRegression, r.Steps[2].Gates.Scorecard.NonInferiorityMargin = 0.01, &m
+		}, path: ".steps[2].gates.scorecard.nonInferiorityMargin", msg: "set one of them"},
+		{name: "non-inferiority alpha at 0.5", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m, a := 0.02, 0.5
+			sc := r.Steps[2].Gates.Scorecard
+			sc.MaxRegression, sc.NonInferiorityMargin, sc.NonInferiorityAlpha = 0, &m, &a
+		}, path: ".steps[2].gates.scorecard.nonInferiorityAlpha", msg: "(0,0.5)"},
+		{name: "non-inferiority alpha zero", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			m, a := 0.02, 0.0
+			sc := r.Steps[2].Gates.Scorecard
+			sc.MaxRegression, sc.NonInferiorityMargin, sc.NonInferiorityAlpha = 0, &m, &a
+		}, path: ".steps[2].gates.scorecard.nonInferiorityAlpha", msg: "(0,0.5)"},
+		{name: "non-inferiority alpha without margin", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
+			a := 0.05
+			r.Steps[2].Gates.Scorecard.NonInferiorityAlpha = &a
+		}, path: ".steps[2].gates.scorecard.nonInferiorityAlpha", msg: "needs nonInferiorityMargin"},
+		{name: "negative cost-of-pass ratio", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) { r.Steps[2].Gates.Scorecard.MaxCostOfPassRatio = -1 }, path: ".steps[2].gates.scorecard.maxCostOfPassRatio", msg: ">= 0"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

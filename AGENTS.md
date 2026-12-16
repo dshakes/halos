@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Halos: OSS Go control plane for AI coding CLIs (Claude Code, Codex, Gemini). Policy repo -> signed releases -> rollout rings -> experiments -> eval-gated promotion. CLI is `halo`. Module `github.com/dshakes/halos`. This file is the source of truth for contributors' agents; `CLAUDE.md` points here.
+Halos: OSS Go control plane for AI coding CLIs (Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor, OpenCode): one policy, one run command (`halo run`), one event stream. Policy repo -> signed releases -> rollout rings -> experiments -> eval-gated promotion. CLI is `halo`. Module `github.com/dshakes/halos`. This file is the source of truth for contributors' agents; `CLAUDE.md` points here.
 
 ## Commands
 
@@ -21,8 +21,9 @@ Before finishing: `gofmt -l .` empty, `go build ./... && go vet ./... && go test
 
 - `cmd/halo` CLI (cobra). `cmd/halod` fleet agent. `cmd/halo-server` API + console. `cmd/halo-shadow` shadow mirror. `cmd/halo-kong` gateway plugin.
 - `internal/policy` types, loader, validation, ring/experiment resolution.
-- `internal/harness/{claudecode,codex,gemini,copilot,cursor,opencode}` adapters: render config + capability matrix.
+- `internal/harness/{claudecode,codex,gemini,grok,copilot,cursor,opencode}` adapters: render config + capability matrix.
 - `internal/release` build/diff of release bundles; `internal/bundle` OCI push/pull + signing. `internal/signer` signing keys by URI (ADR-0038): `file://`, `awskms://`, `exec://` external signers. `internal/hmackey` HMAC key length checks at config load (FIPS refuses short keys).
+- `internal/agentrun` `halo run` (ADR-0043): one option set and `halo.run/v1` events over seven agents. No passthrough args, no bypass flag (`guard.go`); a driver's flags and status (`docs`/`UNVERIFIED`) are recorded in FACTS.md "Headless run" first. `halo run --agent A --print-command "p"` shows a mapping and starts nothing; never run an agent with a real prompt in tests.
 - `internal/assign` deterministic hashing. `internal/gateway`, `internal/identity`, `internal/server`, `internal/shadow`.
 - `internal/a2a` A2A AgentCard fetch, canonical digest and signature checks.
 - `internal/eval` replay evals + scorecards. `internal/stats` mSPRT/bootstrap. `internal/promote` verdicts, promotion/rollback plans, PRs/MRs (`forge.go`: gh CLI, GitHub REST, GitLab REST v4; never merges).
@@ -35,6 +36,7 @@ Before finishing: `gofmt -l .` empty, `go build ./... && go vet ./... && go test
 - `internal/intent` intent-level requests to policy file changes. `internal/upgrade` upstream CLI/model watcher -> eval-gated PRs. `internal/onboard` core of `halo doctor`/`halo onboard`.
 - `internal/telemetry` OTel Collector config + halo.* metric mapping. `internal/storage` record log/KV seam; `internal/pgstore` Postgres backend (ADR-0021).
 - `internal/delivery/{mdm,devcontainer}` MDM and Dev Container exports. Helpers: `internal/docgen` + `internal/tools/gendocs` reference docs, `internal/yamledit` byte-splice YAML edits, `internal/fsutil`.
+- `internal/mcppin` MCP tool pinning (ADR-0044): lock/verify of tool definitions, description scan; `halo mcp tools lock|verify`; lock file `mcp-tools.lock.json`.
 - `internal/copilot` `halo copilot` (ADR-0035): the model drafts, validate/plan/impact/stats verify, a human approves. `internal/mcpserver` MCP server behind `halo mcp serve`. `plugins/claude-code` Claude Code plugin. `schemas/` JSON Schemas. `examples/acme-corp` example policy repo.
 
 ## Invariants (do not break; flag rather than bend)

@@ -59,6 +59,44 @@ tags:
   - description: SCIM 2.0 provisioning (ADR-0022), RFC 7644 over the SCIM token.
     name: SCIM
 paths:
+  /api/v1/agents:
+    get:
+      tags:
+        - Fleet
+      operationId: getAgents
+      summary: Harness adapters and the capabilities each enforces
+      description: |-
+        Every registered adapter with its executable, plus the full capability list. A capability an agent does not list is not enforced for it: the adapter warns in the release manifest instead.
+
+        Requires the `session` permission.
+      x-halo-permission: session
+      x-halo-stability: stable
+      security:
+        - sessionCookie: []
+        - serviceToken: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agents'
+              example:
+                agents:
+                  - name: claude-code
+                    binary: claude
+                    capabilities:
+                      - version-pin
+                      - model-lock
+                capabilities:
+                  - version-pin
+                  - model-lock
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
   /api/v1/agents/egress:
     post:
       tags:
@@ -4892,6 +4930,34 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
   schemas:
+    Agent:
+      required:
+        - capabilities
+        - name
+      type: object
+      properties:
+        binary:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        name:
+          type: string
+    Agents:
+      required:
+        - agents
+        - capabilities
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Agent'
+        capabilities:
+          type: array
+          items:
+            type: string
     AssignmentRow:
       required:
         - experiment
@@ -7733,9 +7799,15 @@ components:
       properties:
         file:
           type: string
+        maxCostOfPassRatio:
+          type: number
         maxRegression:
           type: number
         minPass1:
+          type: number
+        nonInferiorityAlpha:
+          type: number
+        nonInferiorityMargin:
           type: number
         variant:
           type: string

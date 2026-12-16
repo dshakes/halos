@@ -17,7 +17,7 @@ func TestEgressSandboxGolden(t *testing.T) {
 		Meta: policy.Meta{APIVersion: policy.APIVersion, Kind: policy.KindProfile, Name: "egress"},
 		Harnesses: map[string]policy.HarnessSpec{
 			"claude-code": {Version: "2.1.280"}, "codex": {Version: "0.99.0"}, "gemini-cli": {Version: "0.34.0"},
-			"copilot-cli": {Version: "1.0.93"}, "opencode": {Version: "1.19.3"}, "cursor-agent": {},
+			"copilot-cli": {Version: "1.0.93"}, "opencode": {Version: "1.19.3"}, "cursor-agent": {}, "grok-build": {Version: "2.0.21"},
 		},
 		Permissions: policy.Permissions{DisableBypass: true, SandboxRequired: true},
 		Sandbox: policy.Sandbox{Mode: "workspace-write", WritableRoots: []string{"/opt/build-cache"},

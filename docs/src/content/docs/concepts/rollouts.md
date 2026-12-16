@@ -57,7 +57,13 @@ All gates must pass before a step advances:
 
 - **bake** and **samples**: time in the step, and per-arm samples, reach their minimums.
 - **guardrails**: the experiment's arms compared with the `internal/stats` sequential test. A confident regression past `maxRegression` fails; an inconclusive one stays pending.
-- **scorecard**: a `halo eval run --output json` scorecard. It fails when the variant's pass@1 is under `minPass1`, the comparison is significantly worse or drops more than `maxRegression`, or `comparisons[variant].gate.verdict` is **block**. **hold** keeps the gate pending; **ship** passes.
+- **scorecard**: a `halo eval run --output json` scorecard. It fails when the variant's pass@1 is under `minPass1`, the comparison is significantly worse or drops more than `maxRegression`, or `comparisons[variant].gate.verdict` is **block**. **hold** keeps the gate pending; **ship** passes. Two optional limits, both decided on a confidence interval rather than a point estimate:
+  - `nonInferiorityMargin` (with `nonInferiorityAlpha`, default 0.025) replaces `maxRegression`. The pass rate may be worse than the control's by at most the margin. Formula: non-inferior when the lower bound of the two-sided (1 − 2·alpha) interval for variant − control is above −margin. The interval is the paired-by-task bootstrap over the tasks both arms ran, seeded from the scorecard, so a rerun gives the same answer; the gate output names the method and the task count. **Non-inferior** passes. **Inferior** (upper bound below −margin) fails. **Inconclusive** (the interval straddles −margin, or fewer than 50 paired tasks) stays pending and never passes: run more tasks. The scorecard's own eval gate still counts for cost limits, regressed tasks and grader errors, but no longer for the pass rate. Exclusive with `maxRegression`.
+  - `maxCostOfPassRatio` caps cost-of-pass (total cost / passing attempts) relative to the control's: 1.2 allows 20% more per solved task. It fails when the comparison's interval is entirely above the limit, stays pending when the interval straddles it or cannot be estimated (nothing passed, or the harness reports no cost), and notes when the cost is estimated from a pricing table. Its interval is a percentile bootstrap whose upper bound is optimistic on skewed costs (measured false-pass rate at the limit: 3-6.5% against a nominal 2.5%, up to about 5% even at 200 tasks), so a comparison on fewer than 200 tasks never passes this limit: it stays pending, and fails only when the whole interval is over.
+
+  ```yaml
+  scorecard: {file: evals/opus-5-5.scorecard.json, variant: opus-5-5, minPass1: 0.75, nonInferiorityMargin: 0.02, maxCostOfPassRatio: 1.2}
+  ```
 - **approval**: the step waits until a human runs `halo rollout advance`.
 
 ## The controller loop

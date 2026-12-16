@@ -563,6 +563,7 @@ func (s *Server) mux() *routeMux {
 	s.route(m, "GET /api/v1/freeze", s.getFreeze)
 	s.route(m, "POST /api/v1/freeze", s.postFreeze)
 	s.route(m, "GET /api/v1/harnesses", s.getHarnesses)
+	s.route(m, "GET /api/v1/agents", s.getAgents)
 	s.route(m, "GET /api/v1/whoami", s.whoami) // developers: self only; read permission: any user
 	// developer self-service
 	s.route(m, "GET /api/v1/me", s.me)
@@ -909,6 +910,34 @@ func (s *Server) getExperiment(w http.ResponseWriter, r *http.Request, _ Princip
 
 func (s *Server) getHarnesses(w http.ResponseWriter, _ *http.Request, _ Principal) {
 	writeJSON(w, http.StatusOK, harness.Matrix())
+}
+
+// Agent is one registered harness adapter and the capabilities it enforces.
+type Agent struct {
+	Name         string               `json:"name"`
+	Binary       string               `json:"binary,omitempty"` // the CLI's executable, from the adapter's Meta
+	Capabilities []harness.Capability `json:"capabilities"`
+}
+
+// Agents is the console's capability matrix: every capability, and per adapter
+// the ones it enforces. The registry records enforcement only, so a capability
+// an agent does not list is "not enforced" (warned about), never "partial".
+type Agents struct {
+	Capabilities []harness.Capability `json:"capabilities"`
+	Agents       []Agent              `json:"agents"`
+}
+
+func (s *Server) getAgents(w http.ResponseWriter, _ *http.Request, _ Principal) {
+	matrix := harness.Matrix() // the same source as `halo harnesses` and the MCP harness_matrix tool
+	out := Agents{Capabilities: harness.AllCapabilities(), Agents: []Agent{}}
+	for _, n := range harness.Names() {
+		a := Agent{Name: n, Capabilities: matrix[n]}
+		if meta, ok := harness.MetaOf(n); ok {
+			a.Binary = meta.Binary
+		}
+		out.Agents = append(out.Agents, a)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // WhoAmI is GET /api/v1/whoami.

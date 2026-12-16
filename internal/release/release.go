@@ -18,6 +18,7 @@ import (
 
 	"github.com/dshakes/halos/internal/cloudagents/workflow"
 	"github.com/dshakes/halos/internal/harness"
+	"github.com/dshakes/halos/internal/mcppin"
 	"github.com/dshakes/halos/internal/policy"
 )
 
@@ -98,10 +99,21 @@ type Manifest struct {
 	// user configs. Empty when the policy has no registry.
 	MCPMode    string          `json:"mcpMode,omitempty"`
 	MCPServers []policy.MCPPin `json:"mcpServers,omitempty"`
+	// MCPToolLock pins the tool definitions of the MCP servers with pinTools
+	// (ADR-0044): the lock file travels as a blob, covered by the release
+	// signature, for a later check of what a server tells the model.
+	MCPToolLock *MCPToolLockEntry `json:"mcpToolLock,omitempty"`
 	// CloudAgents are the repository files of the workflow-configured cloud
 	// agents (ADR-0034), signed with the release for review and the PR that
 	// adds them. halod never writes them: they belong in repositories.
 	CloudAgents []CloudAgentFile `json:"cloudAgents,omitempty"`
+}
+
+// MCPToolLockEntry names the lock blob and the pinned servers this release's
+// members get (the MCPServers entries with ToolPin).
+type MCPToolLockEntry struct {
+	SHA256  string   `json:"sha256"`
+	Servers []string `json:"servers"`
 }
 
 // CloudAgentFile is one rendered cloud agent repository file.
@@ -257,6 +269,9 @@ func Build(org ProfileResolver, profileName, ringName string, opts Options) (*Re
 			m.MCPMode = policy.MCPModeWarn
 		}
 	}
+	if err := addMCPToolLock(&m, org0, blobs); err != nil {
+		return nil, fmt.Errorf("release: profile %q: %w", profileName, err)
+	}
 	if org0 != nil {
 		files, warns, err := workflow.Render(org0)
 		if err != nil {
@@ -279,6 +294,40 @@ func Build(org ProfileResolver, profileName, ringName string, opts Options) (*Re
 	}
 	sort.Strings(m.Warnings)
 	return pack(m, blobs)
+}
+
+// addMCPToolLock puts the tool lock into the bundle when a pinned server is in
+// the release. The lock must be self-consistent and hold every pinned server.
+func addMCPToolLock(m *Manifest, org *policy.Org, blobs map[string][]byte) error {
+	var ids []string
+	for _, p := range m.MCPServers {
+		if p.ToolPin {
+			ids = append(ids, p.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	if org.MCPToolLock == nil {
+		return fmt.Errorf("mcp server %q sets pinTools but %s is missing: run `halo mcp tools lock --apply`", ids[0], policy.MCPLockFile)
+	}
+	lock, err := mcppin.ParseLock(org.MCPToolLock)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		switch e := lock.Servers[id]; {
+		case e == nil:
+			return fmt.Errorf("%s has no entry for pinned mcp server %q: run `halo mcp tools lock --apply`", policy.MCPLockFile, id)
+		case e.Transport != org.MCP.Server(id).TransportDigest():
+			return fmt.Errorf("%s entry for mcp server %q was taken from another url or command than the policy has: re-run `halo mcp tools lock --apply` and review the lock", policy.MCPLockFile, id)
+		}
+	}
+	sum := sha256.Sum256(org.MCPToolLock)
+	h := hex.EncodeToString(sum[:])
+	blobs[h] = org.MCPToolLock
+	m.MCPToolLock = &MCPToolLockEntry{SHA256: h, Servers: ids}
+	return nil
 }
 
 func pack(m Manifest, blobs map[string][]byte) (*Release, error) {
@@ -385,6 +434,11 @@ func Open(tarData []byte) (*Release, error) {
 					}
 				}
 			}
+		}
+	}
+	if l := m.MCPToolLock; l != nil {
+		if _, ok := blobs[l.SHA256]; !ok {
+			return nil, fmt.Errorf("release: manifest mcp tool lock references missing blob %s", l.SHA256)
 		}
 	}
 	for _, f := range m.CloudAgents {

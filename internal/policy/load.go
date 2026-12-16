@@ -117,6 +117,7 @@ func Load(dir string) (*Org, error) {
 
 	org := &Org{Name: root.Org, Identity: root.Identity, SelfService: root.SelfService, Workloads: root.Workloads, Agents: root.Agents, VendorAdmin: root.VendorAdmin, CloudAgents: root.CloudAgents, SupplyChain: root.SupplyChain, MCP: root.MCP, Delegation: root.Delegation, Governance: root.Governance, Profiles: map[string]*Profile{}}
 	org.loadLocalArtifacts(dir)
+	org.loadMCPLock(dir)
 	skip := append(artifactDirs(root), TestsDir)
 	if root.APIVersion == APIVersionV1Alpha1 {
 		org.Deprecations = append(org.Deprecations, deprecation(dir, rootPath))

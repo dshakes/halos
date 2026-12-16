@@ -1,0 +1,100 @@
+allow_managed_hooks_only = true
+allow_managed_mcp_servers_only = true
+
+[[allowed_mcp_servers]]
+server_url = 'https://mcp.example.com/docs'
+
+[[allowed_mcp_servers]]
+server_command = ['npx', '-y', 'lint-mcp']
+
+[[allowed_mcp_servers]]
+server_url = 'https://mcp.example.com/tickets'
+
+[[denied_mcp_servers]]
+server_name = 'filesystem'
+
+[disabled_mcp_tools]
+docs = ['delete_page']
+
+[grok_com_config]
+preferred_method = 'api_key'
+
+[hooks]
+[[hooks.PreToolUse]]
+matcher = 'Bash'
+
+[[hooks.PreToolUse.hooks]]
+command = '/opt/halo/audit.sh'
+type = 'command'
+
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+command = '/opt/halo/start.sh'
+type = 'command'
+
+[model]
+[model.halo-haiku]
+api_backend = 'responses'
+base_url = 'https://gw.example.com/v1'
+env_key = 'HALO_GATEWAY_TOKEN'
+model = 'halo-haiku'
+
+[model.halo-haiku.extra_headers]
+x-halo-release = 'sha256:abc'
+x-halo-ring = 'canary'
+
+[model.halo-sonnet]
+api_backend = 'responses'
+base_url = 'https://gw.example.com/v1'
+env_key = 'HALO_GATEWAY_TOKEN'
+model = 'halo-sonnet'
+
+[model.halo-sonnet.extra_headers]
+x-halo-release = 'sha256:abc'
+x-halo-ring = 'canary'
+
+[models]
+allowed_models = ['halo-sonnet', 'halo-haiku']
+default = 'halo-sonnet'
+
+[paths]
+extra_rule_dirs = ['/etc/grok/rules']
+
+[permission]
+allow = ['Bash(go test:*)']
+ask = ['Bash(git push:*)']
+deny = ['Read(./.env)']
+
+[sandbox]
+auto_allow_bash = false
+profile = 'workspace'
+
+[skills]
+disabled = ['deploy']
+
+[[strict_known_marketplaces]]
+repo = 'acme/plugins'
+source = 'github'
+
+[subagents]
+[subagents.toggle]
+Explore = false
+
+[telemetry]
+otel_enabled = true
+otel_endpoint = 'https://otel.example.com:4317'
+otel_log_assistant_responses = false
+otel_log_tool_content = false
+otel_log_user_prompts = true
+otel_logs_exporter = 'otlp'
+otel_metrics_exporter = 'otlp'
+otel_protocol = 'grpc'
+
+[ui]
+disable_bypass_permissions_mode = true
+yolo = false
+
+[ui.status_line]
+command = '/opt/halo/statusline.sh'
+padding = 1
+type = 'command'

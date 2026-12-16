@@ -1,11 +1,12 @@
 package eval
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
+
+	"github.com/dshakes/halos/internal/agentrun"
 )
 
 // Command is an argv plus optional stdin, run inside the environment.
@@ -50,23 +51,6 @@ func Drivers() map[string]Driver {
 	return map[string]Driver{"claude": ClaudeDriver{}, "codex": CodexDriver{}, "gemini": GeminiDriver{}}
 }
 
-// jsonLines calls fn for each line that parses as a JSON object; other lines
-// (progress noise, banners) are skipped.
-func jsonLines(b []byte, fn func(map[string]any)) {
-	sc := bufio.NewScanner(bytes.NewReader(b))
-	sc.Buffer(make([]byte, 1<<20), 64<<20)
-	for sc.Scan() {
-		line := bytes.TrimSpace(sc.Bytes())
-		if len(line) == 0 || line[0] != '{' {
-			continue
-		}
-		var m map[string]any
-		if json.Unmarshal(line, &m) == nil {
-			fn(m)
-		}
-	}
-}
-
 func num(m map[string]any, k string) float64 { f, _ := m[k].(float64); return f }
 func obj(m map[string]any, k string) map[string]any {
 	o, _ := m[k].(map[string]any)
@@ -100,42 +84,15 @@ func (ClaudeDriver) Command(t *Task, v Variant) Command {
 	return Command{Args: args}
 }
 
-// Parse reads the final `result` message of the stream.
+// Parse reads the stream with the agentrun Claude parser (`halo run` uses the
+// same one) and folds its events into Usage.
 func (ClaudeDriver) Parse(out []byte) (Usage, error) {
-	var u Usage
-	found := false
-	jsonLines(out, func(m map[string]any) {
-		switch str(m, "type") {
-		case "assistant": // each tool_use block is one tool call
-			content, _ := obj(m, "message")["content"].([]any)
-			for _, c := range content {
-				if cm, ok := c.(map[string]any); ok && str(cm, "type") == "tool_use" {
-					u.ToolCalls++
-				}
-			}
-		case "user": // tool results flagged is_error
-			content, _ := obj(m, "message")["content"].([]any)
-			for _, c := range content {
-				if cm, ok := c.(map[string]any); ok && str(cm, "type") == "tool_result" && cm["is_error"] == true {
-					u.ToolErrors++
-				}
-			}
-		case "result":
-			found = true
-			u.CostUSD = num(m, "total_cost_usd")
-			u.Turns = int(num(m, "num_turns"))
-			u.DurationMs = int64(num(m, "duration_ms"))
-			us := obj(m, "usage")
-			u.CachedTokens = int64(num(us, "cache_read_input_tokens"))
-			u.InputTokens = int64(num(us, "input_tokens")+num(us, "cache_creation_input_tokens")) + u.CachedTokens
-			u.OutputTokens = int64(num(us, "output_tokens"))
-			u.Tokens = u.InputTokens + u.OutputTokens
-			if m["is_error"] == true || (str(m, "subtype") != "" && str(m, "subtype") != "success") {
-				u.Failed, u.Error = true, str(m, "subtype")
-			}
-		}
-	})
-	if !found {
+	events, complete, err := agentrun.Replay("claude", out)
+	if err != nil {
+		return Usage{}, err
+	}
+	u := usageFrom(events)
+	if !complete {
 		return u, fmt.Errorf("claude: no result message in stream output")
 	}
 	return u, nil
@@ -174,60 +131,49 @@ func (CodexDriver) Command(t *Task, v Variant) Command {
 // "Sandbox(LandlockRestrict)". DockerRunner's sandbox preflight catches that
 // case instead and marks the cell unavailable.
 func (CodexDriver) Parse(out []byte) (Usage, error) {
-	var u Usage
-	seen := false
-	open := map[string]bool{} // started tool items, by id
-	tool := func(it map[string]any) bool {
-		switch str(it, "type") {
-		case "command_execution", "file_change", "mcp_tool_call", "web_search":
-			return true
-		}
-		return false
+	events, complete, err := agentrun.Replay("codex", out)
+	if err != nil {
+		return Usage{}, err
 	}
-	jsonLines(out, func(m map[string]any) {
-		switch str(m, "type") {
-		case "thread.started":
-			seen = true
-		case "turn.completed":
-			seen = true // one per prompt, not per model call: Turns stays 0 (unreported)
-			us := obj(m, "usage")
-			u.InputTokens += int64(num(us, "input_tokens")) // includes cached_input_tokens
-			u.CachedTokens += int64(num(us, "cached_input_tokens"))
-			u.OutputTokens += int64(num(us, "output_tokens"))
-			u.Tokens += int64(num(us, "input_tokens") + num(us, "output_tokens"))
-		case "turn.failed", "error":
-			seen = true
-			u.Failed = true
-			if msg := str(obj(m, "error"), "message"); msg != "" {
-				u.Error = msg
-			} else if msg := str(m, "message"); msg != "" {
-				u.Error = msg
-			}
-		case "item.started":
-			if it := obj(m, "item"); tool(it) && str(it, "id") != "" {
-				open[str(it, "id")] = true
-			}
-		case "item.completed":
-			it := obj(m, "item")
-			delete(open, str(it, "id"))
-			if !tool(it) {
-				return
-			}
+	// Besides the synthesized result there is no event: nothing recognised.
+	if !complete && len(events) <= 1 {
+		return Usage{}, fmt.Errorf("codex: no recognised events in output")
+	}
+	return usageFrom(events), nil
+}
+
+// usageFrom folds a replayed agentrun stream into Usage. Tool calls and errors
+// are counted from tool.call / tool.result events, a failure from any error
+// event (Error is the last one's message).
+func usageFrom(events []agentrun.Event) Usage {
+	var u Usage
+	for _, ev := range events {
+		switch ev.Type {
+		case agentrun.EvToolCall:
 			u.ToolCalls++
-			st := str(it, "status")
-			if str(it, "type") == "command_execution" && (num(it, "exit_code") != 0 || st == "failed" || st == "declined") ||
-				str(it, "type") != "command_execution" && st == "failed" {
+		case agentrun.EvToolResult:
+			if ev.OK != nil && !*ev.OK {
 				u.ToolErrors++
 			}
+		case agentrun.EvError:
+			u.Failed, u.Error = true, ev.Message
+		case agentrun.EvResult:
+			if ev.CostUSD != nil {
+				u.CostUSD = *ev.CostUSD
+			}
+			if ev.Turns != nil {
+				u.Turns = *ev.Turns
+			}
+			if ev.DurationMs != nil {
+				u.DurationMs = *ev.DurationMs
+			}
+			if us := ev.Usage; us != nil {
+				u.InputTokens, u.OutputTokens, u.CachedTokens = us.InputTokens, us.OutputTokens, us.CachedTokens
+				u.Tokens = us.InputTokens + us.OutputTokens
+			}
 		}
-	})
-	// Started but never completed: the call failed before codex could report it.
-	u.ToolCalls += len(open)
-	u.ToolErrors += len(open)
-	if !seen {
-		return u, fmt.Errorf("codex: no recognised events in output")
 	}
-	return u, nil
+	return u
 }
 
 // GeminiDriver runs `gemini -p ... --output-format json`.
