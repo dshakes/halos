@@ -4,6 +4,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- `halo run`: one command, one option set and one JSON event stream (`halo.run/v1`) for Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode (`internal/agentrun`, ADR-0043). Options are `--agent`, `--model`, `--cwd`, `--permission plan|ask|edit`, `--allow-tool`, `--deny-tool`, `--append-system-prompt`, `--max-turns`, `--max-budget-usd`, `--effort`, `--resume`, `--timeout`, `--strict`, `--file`, `--print-command` and `--list`. There is no bypass mode and no passthrough arguments, unscoped shell allow rules are refused, and bypass environment variables are dropped. No driver has been run against a real agent with a prompt: four are `docs` and three (Copilot CLI, Cursor CLI, OpenCode) are UNVERIFIED in `internal/harness/FACTS.md`. Guide: [Run any coding agent](https://dshakes.github.io/halos/guides/run-any-agent/).
+- Grok Build adapter (`grok-build`, binary `grok`, `internal/harness/grok`): renders `/etc/grok/requirements.toml`, `/etc/grok/managed_config.toml` and `/etc/grok/rules/halos-instructions.md`, locks always-approve off for every profile, and warns for what Grok Build cannot express. It was read from the vendor's docs and source and never run; it is not in `make uat-clis`. Nothing is rendered on Windows (no system-wide location), and the adapter warns.
+- Evals: cost-of-pass with a bootstrap interval and a paired ratio against the control (`costOfPassCI`, `costOfPassRatio`), a non-inferiority gate on the pass rate with a declared margin (rollout gate `nonInferiorityMargin`, `nonInferiorityAlpha`) and a cost-of-pass gate (`maxCostOfPassRatio`), and `halo eval calibrate` to correct the judge's pass rate from a human-labelled subset (`judgeCalibration` in the scorecard). See [evals](https://dshakes.github.io/halos/concepts/evals/) and [rollouts](https://dshakes.github.io/halos/concepts/rollouts/).
+- MCP tool pinning (ADR-0044): `pinTools: true` on an MCP registry server records its tool definitions in `mcp-tools.lock.json`; `halo mcp tools lock` and `halo mcp tools verify` write and check the lock, and `allowToolFindings` records reviewed scanner findings. Tested only against fake MCP servers. See [MCP tool pinning](https://dshakes.github.io/halos/guides/mcp-tool-pinning/).
+
+### Changed
+
+- `halo run` is a new top-level command. A script or alias that relied on `halo run` being unknown must change.
+- Policy schemas: `grok-build` is a valid harness name (profile `harnesses` and MCP registry server `harnesses`), MCP registry servers accept `pinTools` and `allowToolFindings`, and rollout gates accept `nonInferiorityMargin`, `nonInferiorityAlpha` and `maxCostOfPassRatio`. A new schema, `mcp-tools.lock.schema.json`, describes the lock file. Existing policies validate unchanged.
+- A server with `pinTools: true` makes `halo validate` and `halo release build` fail until `mcp-tools.lock.json` has an entry for it (run `halo mcp tools lock --apply`). A release built from such a policy carries `mcpToolLock` in its manifest and the lock as a blob.
+- Docs: the supported-CLI lists, the harness matrix and the architecture diagrams now include Grok Build and `halo run`.
+
 ### Security
 
 - Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`, and the compose, demo and eval images build on `golang:1.26.12`. `make vuln` reports 0 called vulnerabilities.
@@ -15,6 +29,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - `TestBenignCorpus` no longer fails after a local docs build copies the ADRs into `docs/src/content/docs/adr`.
 
 ## [0.6.2] - 2026-11-14
+
+**This version was prepared but never tagged or published. The latest release is v0.6.1, and the contents of this section ship with the next release.**
 
 Patch release: a SAML login security fix (GO-2026-6909), new eval metrics and gate limits, Coder and Dev Container options, one halo-shadow fix. Existing suites and policies work unchanged; Codex trials now record 0 turns instead of 1.
 

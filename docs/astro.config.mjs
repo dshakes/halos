@@ -110,6 +110,7 @@ export default defineConfig({
             {
               label: 'Roll out',
               items: [
+                'guides/run-any-agent',
                 'guides/reliable-upgrades',
                 'guides/gitlab-and-ghes',
                 'guides/cli-upgrade-ab',

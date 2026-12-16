@@ -27,7 +27,7 @@
 
 ---
 
-**Halos is the open-source control plane for AI coding CLIs**: Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor CLI and OpenCode.
+**Halos is the one harness layer over every AI coding agent.** Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode each have their own flags, config files, permission words and output streams, so a company ends up maintaining settings once per vendor. Halos gives them one policy for their settings, one command to run any of them (`halo run`) and one event stream out. Signed releases, rings, experiments, eval gates, the gateway and the session ledger are what you get on top of that single interface.
 
 - **One signed release per ring.** A policy repo becomes versioned, content-addressed releases that `halod` and the gateway enforce on every machine.
 - **Every change is staged and measured.** Dark launch, canary, A/B and shadow behind evals and live telemetry; promotion is a PR a human merges.
@@ -161,21 +161,30 @@ Commands: `halo rollout plan | status | simulate | advance | rollback` ([docs](h
 | **Offline evals** | Replay real tasks in containers, N trials each. Reports pass@1, pass@k and pass^k, cost-of-pass (cost per solved task), turns per task, cost per turn and cache hit rate, with paired bootstrap CIs on every delta. Flaky tasks are detected and excluded. Verdict: `ship`, `hold` or `block`. Cost comes from Claude Code; for Codex and Gemini it is estimated from a pricing table. Turns come from Claude Code and Gemini; Codex does not report them. [What each CLI reports](https://dshakes.github.io/halos/concepts/evals/#efficiency-metrics). |
 | **Matrix** | Runs one suite across harness × model × provider (Claude Code vs Codex vs Gemini, Anthropic vs Bedrock) and produces a PR-ready report. |
 | **Online** | Shadow pairs are graded against a pinned LLM-judge rubric and land in the same evidence plane as cost, latency and errors. |
+| **Intervals and calibration** | Cost-of-pass carries an interval, a rollout step can require non-inferiority within a declared margin, and `halo eval calibrate` corrects the judge's pass rate from human labels. [Evals](https://dshakes.github.io/halos/concepts/evals/), [rollouts](https://dshakes.github.io/halos/concepts/rollouts/). |
 | **Sequential stats** | mSPRT guardrails stop an experiment as soon as a regression is real, not at an arbitrary horizon. |
 | **Upgrade watch** | `halo upgrade watch` spots a new CLI or model release, pins it on a branch, runs the suite and opens a PR with the scorecard. |
 
-## Six CLIs, any provider
+## Seven agents, one interface, any provider
 
-| | Claude Code | Codex | Gemini CLI | Copilot CLI | Cursor CLI | OpenCode |
-|---|---|---|---|---|---|---|
-| Version pin | CLI-enforced | `halod` | `halod` | `halod` | not installable by `halod` | `halod` |
-| Model lock | ✓ | ✓ | ✓ | default only | - | ✓ |
-| MCP allowlist | ✓ | ✓ | ✓ | ✓ | - | - |
-| Permissions | ✓ | ✓ | partial | partial (UNVERIFIED) | - | ✓ |
-| Gateway | ✓ | ✓ | ✓ | - | - | ✓ |
-| Telemetry | ✓ | ✓ | ✓ | ✓ | - | - |
+```sh
+halo run --agent codex --permission edit "fix the failing test"
+halo run --agent grok --json "fix the failing test"             # same options, same halo.run/v1 events
+halo run --agent claude --print-command "fix the failing test"  # show the command, start nothing
+```
 
-A setting a CLI can't enforce produces a warning in the release manifest; it is never silently dropped. `halo harnesses` prints the capability matrix; the [harness reference](https://dshakes.github.io/halos/reference/harness-matrix/) has every cell and its source.
+`halo run` takes one option set for all seven agents and prints one JSON event stream. It has no bypass mode and no passthrough arguments, and the agent still reads the managed settings Halos renders. No driver has been run against a real agent with a prompt yet (see [Status](#status)). [Guide](https://dshakes.github.io/halos/guides/run-any-agent/).
+
+| | Claude Code | Codex | Gemini CLI | Grok Build | Copilot CLI | Cursor CLI | OpenCode |
+|---|---|---|---|---|---|---|---|
+| Version pin | CLI-enforced | `halod` | `halod` | CLI-enforced | `halod` | not installable by `halod` | `halod` |
+| Model lock | ✓ | ✓ | ✓ | ✓ | default only | - | ✓ |
+| MCP allowlist | ✓ | ✓ | ✓ | ✓ | ✓ | - | - |
+| Permissions | ✓ | ✓ | partial | ✓ | partial (UNVERIFIED) | - | ✓ |
+| Gateway | ✓ | ✓ | ✓ | ✓ (UNVERIFIED) | - | - | ✓ |
+| Telemetry | ✓ | ✓ | ✓ | ✓ | ✓ | - | - |
+
+A setting a CLI can't enforce produces a warning in the release manifest; it is never silently dropped. `halo harnesses` prints the capability matrix; the [harness reference](https://dshakes.github.io/halos/reference/harness-matrix/) has every cell and its source. The Grok Build column is read from vendor docs and has never been run.
 
 Traffic goes through `halo-proxy` to Anthropic, Bedrock (SigV4), Vertex, OpenAI, Azure OpenAI or the Gemini API:
 - Model aliases map to weighted splits and priority failover, with a circuit breaker per target.
@@ -202,6 +211,7 @@ Traffic goes through `halo-proxy` to Anthropic, Bedrock (SigV4), Vertex, OpenAI,
 | Egress and sandbox | One profile states what the agent's shell may read and write and which hosts it may reach; each adapter renders it natively and warns where a harness cannot | [egress and sandbox](https://dshakes.github.io/halos/guides/egress-and-sandbox/) |
 | Gateway DLP | `halo-proxy` and `halo-kong` scan requests for secrets and tool results for prompt injection, act per ring and unit, and record findings without storing the secret | [DLP](https://dshakes.github.io/halos/guides/dlp/) |
 | MCP registry | `halos.yaml` lists approved MCP servers; releases render them into every harness, `halod` reports unapproved ones, halo-server can authorize your own remote servers | [MCP registry](https://dshakes.github.io/halos/guides/mcp-registry/) |
+| MCP tool pinning | `halo mcp tools lock` records each approved server's tool definitions in a reviewed lock file, and `verify` reports changes after approval | [MCP tool pinning](https://dshakes.github.io/halos/guides/mcp-tool-pinning/) |
 | Agent supply chain | Skills, hooks, commands and subagents pinned by digest, scanned, signed with the release and checked by `halod`; CycloneDX AI-BOM and SLSA provenance | [agent supply chain](https://dshakes.github.io/halos/guides/agent-supply-chain/) |
 | Cloud agents | `cloudAgents` governs agents no managed machine runs: the Claude Code GitHub Action, Copilot cloud agent, Codex cloud and Cursor cloud agents | [cloud agents](https://dshakes.github.io/halos/guides/cloud-agents/) |
 | Session ledger | One record per agent session: who (and the delegated chain), release, ring, variant, models, MCP tools, repos, tokens, cost and outcome, from gateway, OTel and vendor audit APIs | [session ledger](https://dshakes.github.io/halos/guides/session-ledger/) |
@@ -278,7 +288,7 @@ Every component is implemented and covered by unit, race, e2e (`make e2e`) and e
 
 | Suite | Runs against | Report |
 |---|---|---|
-| `make uat-clis` | the real Claude Code, Codex, Gemini CLI and Copilot CLI (Cursor CLI and OpenCode are not in this run yet), including the eval runner | [CLI-REPORT.md](test/uat/CLI-REPORT.md) |
+| `make uat-clis` | the real Claude Code, Codex, Gemini CLI and Copilot CLI (Cursor CLI, OpenCode and Grok Build are not in this run yet), including the eval runner | [CLI-REPORT.md](test/uat/CLI-REPORT.md) |
 | `make uat-k8s` | a kind cluster with the Helm chart installed | [REPORT.md](test/uat/REPORT.md) |
 | `make uat-kong` | open-source Kong 3.9.3 with the `halo-kong` plugin | [KONG-REPORT.md](test/uat/KONG-REPORT.md) |
 
@@ -292,6 +302,9 @@ Not yet exercised against the real systems:
 - Codespaces and Coder workspaces (CI builds the dev container and the Feature with the devcontainer CLI)
 - the GitLab CI template on a real GitLab runner (CI runs its script in a container with `gitlab-ci-local`, an emulation)
 - the Helm chart on a managed cloud cluster
+- `halo run`: the seven drivers have not been run against real agents with a prompt; Copilot CLI, Cursor CLI and OpenCode drivers are UNVERIFIED even against vendor docs
+- the Grok Build adapter: read from vendor docs and source, never run
+- MCP tool pinning: tested only against fake MCP servers
 
 ## Contributing
 

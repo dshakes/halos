@@ -35,7 +35,7 @@ Halos ships six binaries from `cmd/`. Two more surfaces run inside one of them o
   - `internal/release`: renders every harness for every OS into a content-addressed tar.
   - `internal/bundle`: OCI push and pull, ed25519, ECDSA P-256 and cosign signing, signed ring pointers.
   - `internal/signer`: opens the signing key by URI (file, AWS KMS, or an external signer such as an HSM).
-  - `internal/harness/*`: adapters for Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor CLI and OpenCode.
+  - `internal/harness/*`: adapters for Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode.
   - `internal/promote`, `internal/rollout`, `internal/controller`: verdicts, rollout state and PRs.
   - `internal/mcpserver`: `halo mcp serve`.
   - `internal/eval`, `internal/stats`: replay evals, scorecards and statistics.

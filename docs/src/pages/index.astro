@@ -19,7 +19,7 @@ const gh = 'https://github.com/dshakes/halos';
 const site = 'https://dshakes.github.io/halos/';
 const title = 'Halos: ship AI coding tools like software';
 const desc =
-  'Open-source control plane for Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor CLI and OpenCode. One policy repo becomes signed releases, rolled out ring by ring, gated by evals and live telemetry.';
+  'Open-source harness layer for Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode: one policy for their settings, one command to run any of them, one event stream out. Signed releases, rings, evals and a gateway on top.';
 const p = proof();
 ---
 
@@ -98,14 +98,15 @@ const p = proof();
             <a class="eyebrow" href={releaseUrl}><span class="pulse-dot" aria-hidden="true"></span>Open source · Apache-2.0 · {release}</a>
             <h1>Ship AI coding tools<br /> <span class="grad">like software.</span></h1>
             <p class="lede">
-              One policy repo becomes signed releases, rolled out ring by ring, gated by evals and live telemetry,
-              and killed automatically when a guardrail measured at the gateway breaks (with halo-server's kill list on).
+              Seven coding agents, seven sets of flags, config files and output streams. Halos is the one harness layer
+              over all of them: one policy for their settings, one command to run any, one event stream out.
+              Signed releases, rings, evals and the gateway sit on top.
             </p>
             <div class="ctas">
               <a class="btn primary" href={u('/getting-started/start-here/')}>Start here <span aria-hidden="true">→</span></a>
               <a class="btn ghost" href={u('/getting-started/playground/')}>Try the playground</a>
             </div>
-            <p class="works">Works with Claude Code · Codex · Gemini CLI · Copilot CLI · Cursor CLI · OpenCode</p>
+            <p class="works">Works with Claude Code · Codex · Gemini CLI · Grok Build · Copilot CLI · Cursor CLI · OpenCode</p>
           </div>
           <div class="hero-term">
             <Terminal />
@@ -214,7 +215,7 @@ const p = proof();
           <p class="badges">
             <a href={`${gh}/actions/workflows/ci.yml`}><img src={`${gh}/actions/workflows/ci.yml/badge.svg`} alt="CI status" height="20" loading="lazy" /></a>
             <a href={`${gh}/actions/workflows/docs.yml`}><img src={`${gh}/actions/workflows/docs.yml/badge.svg`} alt="Docs build status" height="20" loading="lazy" /></a>
-            <span class="note">Not yet run against real Bedrock, Vertex, OpenAI, Azure or Gemini accounts, Kong Enterprise, MDM-managed devices, Terraform, Codespaces or Coder: those paths are <strong>UNVERIFIED</strong>.</span>
+            <span class="note">Not yet run against real Bedrock, Vertex, OpenAI, Azure or Gemini accounts, Kong Enterprise, MDM-managed devices, Terraform, Codespaces or Coder, and no <code>halo run</code> driver or the Grok Build adapter against a real agent: those paths are <strong>UNVERIFIED</strong>.</span>
           </p>
         </div>
       </section>
@@ -229,7 +230,7 @@ const p = proof();
             <div><h3>Guardrails that can't ship off</h3><p><code>bypassPermissions</code> and <code>danger-full-access</code> never render, in any ring or profile.</p></div>
             <div><h3>Humans own the irreversible</h3><p>No auto-merge, no auto-promote. Rollback is the only automatic direction.</p></div>
           </div>
-          <p class="sec-lede">Enterprise controls: RBAC, SCIM 2.0, org units, cost budgets, SIEM audit export, workload and agent identity, HA on Postgres, vendor admin console sync.</p>
+          <p class="sec-lede">Enterprise controls: RBAC, SCIM 2.0, org units, cost budgets, SIEM audit export, workload and agent identity, MCP tool pinning, HA on Postgres, vendor admin console sync.</p>
           <a class="textlink" href={u('/concepts/security-model/')}>Security model and threat model →</a>
           <a class="textlink" href={u('/compliance/security-overview/')}>Security overview and compliance mapping →</a>
         </div>
@@ -254,7 +255,12 @@ make demo        <span class="c"># prints the URLs; make demo-down removes it</s
 
 <span class="c"># or start your own policy repo</span>
 make build && export PATH=$PWD/bin:$PATH
-mkdir acme && cd acme && halo init --org acme && halo validate</code></pre>
+mkdir acme && cd acme && halo init --org acme && halo validate
+
+<span class="c"># run any of the seven agents with one option set and one JSON event stream</span>
+halo run --agent codex --permission edit "fix the failing test"
+halo run --agent grok --json "fix the failing test"
+halo run --list   <span class="c"># agents, binaries, options each maps; starts nothing</span></code></pre>
           </div>
         </div>
       </section>
