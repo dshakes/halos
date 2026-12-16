@@ -16,6 +16,8 @@ func (gemini) Command(o Options) (Command, []Unmapped, error) {
 	switch o.perm() {
 	case PermPlan:
 		b.add("--approval-mode=plan")
+		// Gemini CLI 0.26 refuses this unless experimental.plan is set and exits
+		// before a model call (FACTS.md "Live runs"); the error event says why.
 	case PermEdit:
 		b.add("--approval-mode=auto_edit") // auto-approves edit tools only; yolo approves all
 	}

@@ -196,6 +196,15 @@ Allow rules: an allow rule that grants an agent's shell tool without restriction
 - Grok: `Bash` in `--allow` rules and `bash` in config (user-guide 22-permissions-and-safety.md); `run_terminal_cmd` is the internal tool ID named in 14-headless-mode.md. Status `docs`; whether `--allow run_terminal_cmd` is accepted as a rule is UNVERIFIED, refused to be safe.
 - Codex, Cursor, OpenCode: `halo run` maps no allow rules for them.
 
+### Live runs (2026-12-15, one machine, one text-only prompt in `plan` mode)
+
+One prompt ("Reply with exactly: ok") through `halo run --json`. No tool call was exercised, so the statuses below stay `docs`.
+
+- **Claude Code 2.1.348: worked.** `session.start` (session, model, cwd), one `message`, `result` with `ok`, turns, usage and `costUSD`; exit 0. The run reported 48,507 input tokens and $0.78 for a four-token answer: a headless run loads the user's whole Claude Code setup (plugins, MCP servers, memory), so a "trivial" prompt is not cheap.
+- **Codex CLI 0.142.5 (the binary inside the desktop app): stream read, no answer.** Outside a git repository `codex exec` exits 1 with "Not inside a trusted directory and --skip-git-repo-check was not specified"; `halo run` does not add that flag. Inside a git repository the stream mapped to `session.start`, two `warning` events, `error` and a failing `result` (exit 1): the configured model needs a newer Codex. The success path (`item.completed`, `turn.completed`) is still unconfirmed live.
+- **Gemini CLI 0.26.0: not run.** `--approval-mode=plan` is refused by this version ("only available when experimental.plan is enabled"), so `plan` needs a newer Gemini CLI or that setting; the run fails closed before a model call. In `ask` mode the CLI exited 41: no auth method configured on this machine.
+- Grok Build, Copilot CLI, Cursor CLI, OpenCode: not installed, not run.
+
 ### Claude Code (`claude`): status `docs`
 Sources: H = https://code.claude.com/docs/en/headless.md, PM = https://code.claude.com/docs/en/permission-modes.md, CR = https://code.claude.com/docs/en/cli-reference.md, and `claude --help` of 2.1.348 (/Users/shakes/.nvm/versions/node/v22.18.0/bin/claude).
 - Command: `claude -p --output-format=stream-json --verbose`; the prompt goes on stdin (H: piped stdin is the prompt, capped at 10MB), which also keeps the variadic `--allowedTools` from swallowing a positional prompt. `--output-format`, `--permission-mode` (choices include `plan`, `acceptEdits`, `manual`), `--model`, `--effort` (low, medium, high, xhigh, max), `--max-budget-usd`, `--append-system-prompt`, `--resume`, `--allowedTools`/`--disallowedTools` are in the 2.1.348 `--help`. `--max-turns` is in CR but not in 2.1.348's `--help` (hidden flag; the eval driver has passed it since 2.1.280, [UAT]).

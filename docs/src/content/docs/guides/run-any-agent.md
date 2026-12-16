@@ -159,4 +159,21 @@ Status is as `internal/harness/FACTS.md` records it (facts read 2026-12-15). `do
 | Cursor CLI | `cursor-agent` | `UNVERIFIED` | Read from archived pages of a CLI that may have changed. Stdout is the final text |
 | OpenCode | `opencode` | `UNVERIFIED` | Only the 2.x docs were read, and `--format json` is not confirmed. Stdout is the final text |
 
+### Live runs
+
+On 2026-12-15 one text-only prompt was sent through `halo run --json` in `plan` mode on one machine. No tool call was exercised, so the statuses above do not change.
+
+| Agent | Version | Outcome |
+|---|---|---|
+| Claude Code | 2.1.348 | Worked: `session.start`, `message`, `result` with usage and cost; exit 0 |
+| Codex | 0.142.5 | Stream read (`session.start`, `warning`, `error`, failing `result`); no answer, because the configured model needed a newer Codex. The success path is unconfirmed live |
+| Gemini CLI | 0.26.0 | Not run: this version refuses `--approval-mode=plan` unless `experimental.plan` is set, and the machine had no Gemini credentials |
+
+What this showed:
+
+- Codex refuses to run outside a git repository ("Not inside a trusted directory"). `halo run` does not add `--skip-git-repo-check`; run it in a repository.
+- `plan` on Gemini CLI needs a version where plan mode is on. An older one exits before any model call, so the run fails closed.
+- When an agent exits non-zero, the `error` event carries the exit status only. The agent's own explanation is on stderr, which `halo run` passes through and keeps out of the event stream; keep stderr when you run with `--json`.
+- A headless run loads the user's whole agent setup. The Claude Code run reported 48,507 input tokens and $0.78 for a four-token answer on a machine with many plugins and MCP servers.
+
 Run `halo run --list` to see the same statuses for your build. The adapter side (what each agent's managed configuration contains) is a separate matter, covered in the [harness matrix](/halos/reference/harness-matrix/).

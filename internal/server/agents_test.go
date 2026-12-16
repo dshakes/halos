@@ -9,7 +9,7 @@ import (
 )
 
 // TestAgents: a viewer reads the registry's adapters; the answer is the same
-// harness.Matrix the CLI and the MCP tool print, and a developer is refused.
+// harness.Matrix the CLI and the MCP tool print, and any session may read it, as with /harnesses.
 func TestAgents(t *testing.T) {
 	e := rbacEnv(t)
 	viewer := Principal{ID: "v@acme.example", Groups: []string{"g-viewer"}}
@@ -29,7 +29,8 @@ func TestAgents(t *testing.T) {
 			t.Errorf("%s: no binary", a.Name)
 		}
 	}
-	if c := e.as(dev, "GET", "/api/v1/agents", "").Code; c != http.StatusForbidden {
-		t.Errorf("developer: %d, want 403", c)
+	// The same registry data as /harnesses: any session reads it.
+	if c := e.as(dev, "GET", "/api/v1/agents", "").Code; c != http.StatusOK {
+		t.Errorf("developer: %d, want 200", c)
 	}
 }

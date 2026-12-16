@@ -68,8 +68,8 @@ paths:
       description: |-
         Every registered adapter with its executable, plus the full capability list. A capability an agent does not list is not enforced for it: the adapter warns in the release manifest instead.
 
-        Requires the `read` permission.
-      x-halo-permission: read
+        Requires the `session` permission.
+      x-halo-permission: session
       x-halo-stability: stable
       security:
         - sessionCookie: []
