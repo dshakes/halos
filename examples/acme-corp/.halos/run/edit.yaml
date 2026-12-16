@@ -1,0 +1,9 @@
+# Options for `halo run --file .halos/run/edit.yaml --agent <agent> "<prompt>"`: change files in the workspace.
+# Edit is workspace file edits only; halo run has no mode that approves everything.
+permission: edit
+# Turn and time limits bound what an unattended run can spend.
+maxTurns: 30
+timeout: 20m
+# Even file-edit mode lets some agents run filesystem commands; deny the destructive one.
+denyTools: ["Bash(rm *)"]
+appendSystemPrompt: Keep the change small and run the tests before you stop.

@@ -47,7 +47,9 @@ steps:
         file: evals/claude-code-2.1.300.scorecard.json
         variant: cli-next
         minPass1: 0.70
-        maxRegression: 0.02
+        nonInferiorityMargin: 0.02 # the pass rate may trail the control by at most 2 points, judged on an interval, not a point estimate
+        nonInferiorityAlpha: 0.025 # tail risk per side of that interval; the default, written out so a reviewer can tighten it
+        maxCostOfPassRatio: 1.2 # a solved task may cost at most 20% more; stays pending on fewer than 200 tasks
   - name: canary-50
     strategy: canary
     percent: 50

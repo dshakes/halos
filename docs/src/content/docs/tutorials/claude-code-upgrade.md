@@ -100,7 +100,7 @@ Output is reproducible (`--seed`). The ring steps wait for a simulated human app
 
 ## 5. Gate on evals
 
-Run the eval suite with the candidate against the current pin before the first step ([Gate upgrades on evals](/halos/tutorials/gate-upgrades-on-evals/)). The rollout also has a scorecard gate at `canary-25`.
+Run the eval suite with the candidate against the current pin before the first step ([Gate upgrades on evals](/halos/tutorials/gate-upgrades-on-evals/)). The rollout also has a scorecard gate at `canary-25`: a pass-rate non-inferiority margin and a cost-of-pass cap, whose scorecard in `evals/` holds 200 tasks because the cost gate stays pending on fewer.
 
 ## 6. Start and promote by PR
 

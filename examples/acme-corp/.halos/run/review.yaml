@@ -1,0 +1,5 @@
+# Options for `halo run --file .halos/run/review.yaml --agent <agent> "<prompt>"`: a read-only review.
+# Plan is read-only on claude, codex, gemini and copilot; Grok Build has no such mode, so halo run refuses it.
+permission: plan
+# A review that hangs is lost money; stop it.
+timeout: 10m

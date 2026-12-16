@@ -13,10 +13,12 @@ codex-heavy/
   halos.yaml                        OIDC identity
   gateway.yaml                      `openai` + `azure-openai` upstreams (env-var credentials), codex-default / codex-mini
   profiles/base.yaml                model allowlist, no-bypass, managed MCP, telemetry, egress
-  profiles/engineering.yaml         extends base, pins codex 0.99.0
+  profiles/engineering.yaml         extends base, pins codex 0.99.0 and grok-build 2.0.21 (same Responses alias)
   rings/ring0-platform.yaml, ring1-early.yaml (15%, opt-in), ring2-ga.yaml
   toggles/docs-mcp-early.yaml       extra MCP server for half of the early ring
 ```
+
+Grok Build uses the same `openai-responses` wire, so it goes through the same gateway, upstreams and failover as Codex. `halo release build` warns for what it cannot hold (egress allowlist, telemetry attributes); the warnings are in the manifest.
 
 ## Adopt it
 

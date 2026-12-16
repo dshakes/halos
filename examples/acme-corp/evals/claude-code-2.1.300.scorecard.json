@@ -2,11 +2,1802 @@
   "suite": "acme-refactor-suite",
   "control": "control",
   "variants": [
-    {"name": "control", "trials": 90, "pass1": 0.744, "pass1CILo": 0.656, "pass1CIHi": 0.833, "costPerTaskUSD": 0.351, "wallP50Ms": 58000, "wallP95Ms": 133000, "tokens": 6210000, "toolErrors": 11, "errors": 0},
-    {"name": "cli-next", "trials": 90, "pass1": 0.767, "pass1CILo": 0.678, "pass1CIHi": 0.856, "costPerTaskUSD": 0.344, "wallP50Ms": 56000, "wallP95Ms": 129000, "tokens": 6050000, "toolErrors": 8, "errors": 0}
+    {
+      "name": "control",
+      "trials": 200,
+      "pass1": 0.72,
+      "pass1CILo": 0.655,
+      "pass1CIHi": 0.785,
+      "costPerTaskUSD": 0.43430500000000016,
+      "wallP50Ms": 61775,
+      "wallP95Ms": 87301,
+      "tokens": 5217872,
+      "toolErrors": 0,
+      "errors": 0,
+      "harness": "claude",
+      "version": "2.1.280",
+      "k": 1,
+      "passAtK": 0.7200000000000005,
+      "passHatK": 0.7200000000000005,
+      "toolCalls": 6912,
+      "gradeErrors": 0,
+      "turnsPerTask": 12.61,
+      "turnsP50": 13,
+      "turnsP95": 17,
+      "tokensPerTask": 26089.36,
+      "costPerTurnUSD": 0.03444131641554323,
+      "tokensPerTurn": 2068.942109436955,
+      "costOfPassUSD": 0.6032013888888891,
+      "costOfPassCI": {
+        "ciLo": 0.5448051948051951,
+        "ciHi": 0.6732164179104478,
+        "level": 0.95,
+        "tasks": 200,
+        "method": "percentile bootstrap over tasks of total cost / passing attempts (task = resampling unit)"
+      },
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cachedTokens": 0,
+      "cacheHitRate": 0
+    },
+    {
+      "name": "cli-next",
+      "trials": 200,
+      "pass1": 0.745,
+      "pass1CILo": 0.685,
+      "pass1CIHi": 0.81,
+      "costPerTaskUSD": 0.42181499999999983,
+      "wallP50Ms": 59738,
+      "wallP95Ms": 87352,
+      "tokens": 5067770,
+      "toolErrors": 0,
+      "errors": 0,
+      "harness": "claude",
+      "version": "2.1.300",
+      "k": 1,
+      "passAtK": 0.7450000000000006,
+      "passHatK": 0.7450000000000006,
+      "toolCalls": 7023,
+      "gradeErrors": 0,
+      "turnsPerTask": 12.465,
+      "turnsP50": 12,
+      "turnsP95": 17,
+      "tokensPerTask": 25338.85,
+      "costPerTurnUSD": 0.03383995186522261,
+      "tokensPerTurn": 2032.799839550742,
+      "costOfPassUSD": 0.566194630872483,
+      "costOfPassCI": {
+        "ciLo": 0.5134155844155845,
+        "ciHi": 0.6264565217391302,
+        "level": 0.95,
+        "tasks": 200,
+        "method": "percentile bootstrap over tasks of total cost / passing attempts (task = resampling unit)"
+      },
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cachedTokens": 0,
+      "cacheHitRate": 0
+    }
   ],
   "comparisons": [
-    {"variant": "cli-next", "control": "control", "tasks": 30, "delta": 0.022, "ciLo": -0.033, "ciHi": 0.078, "verdict": "no_significant_difference"}
+    {
+      "variant": "cli-next",
+      "control": "control",
+      "tasks": 200,
+      "delta": 0.025,
+      "ciLo": -0.005,
+      "ciHi": 0.06,
+      "verdict": "no_significant_difference",
+      "deltas": {
+        "cost_of_pass": {
+          "mean": -0.03700675801640607,
+          "ciLo": -0.0683090370370365,
+          "ciHi": -0.010795545977011378,
+          "baseline": 0.6032013888888891
+        },
+        "cost_per_turn": {
+          "mean": -0.0006013645503206225,
+          "ciLo": -0.002365866506867223,
+          "ciHi": 0.0009910765006150984,
+          "baseline": 0.03444131641554323
+        },
+        "cost_usd": {
+          "mean": -0.012490000000000001,
+          "ciLo": -0.01803999999999998,
+          "ciHi": -0.007230000000000002,
+          "baseline": 0.434305
+        },
+        "pass_rate": {
+          "mean": 0.025,
+          "ciLo": -0.005,
+          "ciHi": 0.06,
+          "baseline": 0.7200000000000005
+        },
+        "tokens": {
+          "mean": -750.51,
+          "ciLo": -1082.9,
+          "ciHi": -434.455,
+          "baseline": 26089.35999999999
+        },
+        "tokens_per_turn": {
+          "mean": -36.142269886212944,
+          "ciLo": -142.0760958592059,
+          "ciHi": 59.47611959989649,
+          "baseline": 2068.942109436955
+        },
+        "tool_calls": {
+          "mean": 0.555,
+          "ciLo": -1.08,
+          "ciHi": 2.18,
+          "baseline": 34.55999999999999
+        },
+        "turns": {
+          "mean": -0.145,
+          "ciLo": -0.715,
+          "ciHi": 0.485,
+          "baseline": 12.610000000000001
+        },
+        "wall_ms": {
+          "mean": -1814.825,
+          "ciLo": -5234.16,
+          "ciHi": 1443.205,
+          "baseline": 61518.03
+        }
+      },
+      "gate": {
+        "verdict": "ship",
+        "verdictExPassRate": "ship",
+        "reasons": [
+          "non-inferior on 200 tasks: pass rate +2.5 pp (95% CI -0.5 to +6.0)"
+        ],
+        "regressed": [
+          {
+            "task": "refactor-056",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          },
+          {
+            "task": "refactor-137",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          },
+          {
+            "task": "refactor-156",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          }
+        ],
+        "tasks": [
+          {
+            "task": "refactor-001",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-002",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-003",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-004",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-005",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-006",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-007",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-008",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-009",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-010",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-011",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-012",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-013",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-014",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-015",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-016",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-017",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-018",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-019",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-020",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-021",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-022",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-023",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-024",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-025",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-026",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-027",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-028",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-029",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-030",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-031",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-032",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-033",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-034",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-035",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-036",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-037",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-038",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-039",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-040",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-041",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-042",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-043",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-044",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-045",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-046",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-047",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-048",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-049",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-050",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-051",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-052",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-053",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-054",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-055",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-056",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          },
+          {
+            "task": "refactor-057",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-058",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-059",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-060",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-061",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-062",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-063",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-064",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-065",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-066",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-067",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-068",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-069",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-070",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-071",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-072",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-073",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-074",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-075",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-076",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-077",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-078",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-079",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-080",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-081",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-082",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-083",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-084",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-085",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-086",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-087",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-088",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-089",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-090",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-091",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-092",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-093",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-094",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-095",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-096",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-097",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-098",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-099",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-100",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-101",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-102",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-103",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-104",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-105",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-106",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-107",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-108",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-109",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-110",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-111",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-112",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-113",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-114",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-115",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-116",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-117",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-118",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-119",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-120",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-121",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-122",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-123",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-124",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-125",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-126",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-127",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-128",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-129",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-130",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-131",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-132",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-133",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-134",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-135",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-136",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-137",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          },
+          {
+            "task": "refactor-138",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-139",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-140",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-141",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-142",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-143",
+            "baseline": 0,
+            "candidate": 1,
+            "status": "improved"
+          },
+          {
+            "task": "refactor-144",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-145",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-146",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-147",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-148",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-149",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-150",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-151",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-152",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-153",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-154",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-155",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-156",
+            "baseline": 1,
+            "candidate": 0,
+            "status": "regressed"
+          },
+          {
+            "task": "refactor-157",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-158",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-159",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-160",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-161",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-162",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-163",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-164",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-165",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-166",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-167",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-168",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-169",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-170",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-171",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-172",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-173",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-174",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-175",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-176",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-177",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-178",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-179",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-180",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-181",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-182",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-183",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-184",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-185",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-186",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-187",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-188",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-189",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          },
+          {
+            "task": "refactor-190",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-191",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-192",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-193",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-194",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-195",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-196",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-197",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-198",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-199",
+            "baseline": 1,
+            "candidate": 1,
+            "status": "same"
+          },
+          {
+            "task": "refactor-200",
+            "baseline": 0,
+            "candidate": 0,
+            "status": "same"
+          }
+        ]
+      },
+      "costOfPassRatio": {
+        "ratio": 0.9386494151073269,
+        "ciLo": 0.8927377693300623,
+        "ciHi": 0.9812617038448798,
+        "level": 0.95,
+        "baselineUSD": 0.6032013888888891,
+        "tasks": 200,
+        "method": "percentile bootstrap over tasks of total cost / passing attempts (task = resampling unit), paired"
+      }
+    }
   ],
-  "trials": []
+  "trials": [
+    {"task":"refactor-001","variant":"control","repeat":0,"pass":true,"costUSD":0.333,"turns":13,"wallMs":49537,"tokens":20021,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-001","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.299,"turns":9,"wallMs":78910,"tokens":17987,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-002","variant":"control","repeat":0,"pass":false,"costUSD":0.259,"turns":14,"wallMs":49964,"tokens":15580,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-002","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.249,"turns":8,"wallMs":51754,"tokens":14971,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-003","variant":"control","repeat":0,"pass":true,"costUSD":0.452,"turns":10,"wallMs":81257,"tokens":27147,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-003","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.438,"turns":8,"wallMs":86997,"tokens":26283,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-004","variant":"control","repeat":0,"pass":false,"costUSD":0.559,"turns":9,"wallMs":42816,"tokens":33599,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-004","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.587,"turns":9,"wallMs":47475,"tokens":35275,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-005","variant":"control","repeat":0,"pass":false,"costUSD":0.308,"turns":15,"wallMs":61081,"tokens":18505,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-005","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.352,"turns":13,"wallMs":42999,"tokens":21138,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-006","variant":"control","repeat":0,"pass":true,"costUSD":0.405,"turns":9,"wallMs":78324,"tokens":24357,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-006","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.446,"turns":13,"wallMs":81528,"tokens":26779,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-007","variant":"control","repeat":0,"pass":true,"costUSD":0.486,"turns":9,"wallMs":88286,"tokens":29187,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-007","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.438,"turns":14,"wallMs":54058,"tokens":26288,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-008","variant":"control","repeat":0,"pass":false,"costUSD":0.466,"turns":12,"wallMs":35451,"tokens":27991,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-008","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.496,"turns":13,"wallMs":36502,"tokens":29780,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-009","variant":"control","repeat":0,"pass":false,"costUSD":0.573,"turns":17,"wallMs":44020,"tokens":34398,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-009","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.465,"turns":9,"wallMs":71571,"tokens":27927,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-010","variant":"control","repeat":0,"pass":false,"costUSD":0.51,"turns":15,"wallMs":38798,"tokens":30615,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-010","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.448,"turns":17,"wallMs":82372,"tokens":26936,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-011","variant":"control","repeat":0,"pass":true,"costUSD":0.201,"turns":14,"wallMs":77448,"tokens":12075,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-011","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.179,"turns":9,"wallMs":49937,"tokens":10790,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-012","variant":"control","repeat":0,"pass":true,"costUSD":0.593,"turns":17,"wallMs":57371,"tokens":35616,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-012","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.632,"turns":8,"wallMs":75154,"tokens":37975,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-013","variant":"control","repeat":0,"pass":false,"costUSD":0.505,"turns":12,"wallMs":62224,"tokens":30341,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-013","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.553,"turns":13,"wallMs":65564,"tokens":33201,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-014","variant":"control","repeat":0,"pass":true,"costUSD":0.31,"turns":14,"wallMs":35420,"tokens":18621,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-014","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.308,"turns":15,"wallMs":39315,"tokens":18483,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-015","variant":"control","repeat":0,"pass":true,"costUSD":0.568,"turns":13,"wallMs":52128,"tokens":34138,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-015","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.47,"turns":10,"wallMs":65209,"tokens":28256,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-016","variant":"control","repeat":0,"pass":true,"costUSD":0.324,"turns":13,"wallMs":81101,"tokens":19494,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-016","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.341,"turns":17,"wallMs":70250,"tokens":20493,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-017","variant":"control","repeat":0,"pass":true,"costUSD":0.232,"turns":12,"wallMs":88270,"tokens":13974,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-017","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.215,"turns":12,"wallMs":79724,"tokens":12945,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-018","variant":"control","repeat":0,"pass":true,"costUSD":0.232,"turns":14,"wallMs":77381,"tokens":13941,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-018","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.243,"turns":9,"wallMs":89979,"tokens":14632,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-019","variant":"control","repeat":0,"pass":true,"costUSD":0.367,"turns":8,"wallMs":63265,"tokens":22049,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-019","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.389,"turns":16,"wallMs":36757,"tokens":23352,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-020","variant":"control","repeat":0,"pass":false,"costUSD":0.721,"turns":8,"wallMs":73338,"tokens":43287,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-020","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.682,"turns":9,"wallMs":60341,"tokens":40922,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-021","variant":"control","repeat":0,"pass":false,"costUSD":0.689,"turns":11,"wallMs":46936,"tokens":41377,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-021","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.628,"turns":12,"wallMs":52302,"tokens":37711,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-022","variant":"control","repeat":0,"pass":true,"costUSD":0.238,"turns":10,"wallMs":65379,"tokens":14301,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-022","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.267,"turns":17,"wallMs":75892,"tokens":16027,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-023","variant":"control","repeat":0,"pass":true,"costUSD":0.238,"turns":14,"wallMs":56858,"tokens":14328,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-023","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.232,"turns":13,"wallMs":36464,"tokens":13956,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-024","variant":"control","repeat":0,"pass":false,"costUSD":0.295,"turns":17,"wallMs":70049,"tokens":17736,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-024","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.29,"turns":15,"wallMs":49458,"tokens":17448,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-025","variant":"control","repeat":0,"pass":true,"costUSD":0.429,"turns":11,"wallMs":71593,"tokens":25759,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-025","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.445,"turns":17,"wallMs":62236,"tokens":26741,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-026","variant":"control","repeat":0,"pass":false,"costUSD":0.506,"turns":15,"wallMs":30061,"tokens":30412,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-026","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.538,"turns":15,"wallMs":84452,"tokens":32327,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-027","variant":"control","repeat":0,"pass":true,"costUSD":0.397,"turns":14,"wallMs":55363,"tokens":23879,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-027","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.375,"turns":9,"wallMs":69822,"tokens":22513,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-028","variant":"control","repeat":0,"pass":false,"costUSD":0.68,"turns":13,"wallMs":86085,"tokens":40847,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-028","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.592,"turns":15,"wallMs":42364,"tokens":35520,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-029","variant":"control","repeat":0,"pass":true,"costUSD":0.309,"turns":10,"wallMs":80824,"tokens":18579,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-029","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.345,"turns":12,"wallMs":39212,"tokens":20712,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-030","variant":"control","repeat":0,"pass":true,"costUSD":0.424,"turns":11,"wallMs":61796,"tokens":25442,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-030","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.414,"turns":15,"wallMs":38686,"tokens":24851,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-031","variant":"control","repeat":0,"pass":true,"costUSD":0.252,"turns":9,"wallMs":61282,"tokens":15164,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-031","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.25,"turns":15,"wallMs":86109,"tokens":15054,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-032","variant":"control","repeat":0,"pass":true,"costUSD":0.698,"turns":16,"wallMs":46151,"tokens":41883,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-032","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.659,"turns":11,"wallMs":85603,"tokens":39584,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-033","variant":"control","repeat":0,"pass":false,"costUSD":0.54,"turns":17,"wallMs":48477,"tokens":32411,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-033","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.474,"turns":14,"wallMs":31256,"tokens":28486,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-034","variant":"control","repeat":0,"pass":true,"costUSD":0.615,"turns":12,"wallMs":89779,"tokens":36941,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-034","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.538,"turns":10,"wallMs":56486,"tokens":32286,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-035","variant":"control","repeat":0,"pass":true,"costUSD":0.242,"turns":9,"wallMs":62884,"tokens":14565,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-035","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.241,"turns":12,"wallMs":41749,"tokens":14468,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-036","variant":"control","repeat":0,"pass":true,"costUSD":0.499,"turns":17,"wallMs":55385,"tokens":29983,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-036","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.487,"turns":8,"wallMs":59810,"tokens":29233,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-037","variant":"control","repeat":0,"pass":true,"costUSD":0.359,"turns":12,"wallMs":61612,"tokens":21590,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-037","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.344,"turns":15,"wallMs":39028,"tokens":20691,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-038","variant":"control","repeat":0,"pass":true,"costUSD":0.508,"turns":12,"wallMs":74924,"tokens":30502,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-038","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.458,"turns":14,"wallMs":57635,"tokens":27494,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-039","variant":"control","repeat":0,"pass":true,"costUSD":0.474,"turns":13,"wallMs":87834,"tokens":28472,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-039","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.535,"turns":17,"wallMs":31971,"tokens":32109,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-040","variant":"control","repeat":0,"pass":true,"costUSD":0.413,"turns":12,"wallMs":85294,"tokens":24813,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-040","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.467,"turns":17,"wallMs":87377,"tokens":28040,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-041","variant":"control","repeat":0,"pass":true,"costUSD":0.576,"turns":17,"wallMs":59441,"tokens":34565,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-041","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.613,"turns":8,"wallMs":48292,"tokens":36808,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-042","variant":"control","repeat":0,"pass":true,"costUSD":0.189,"turns":10,"wallMs":60131,"tokens":11351,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-042","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.185,"turns":12,"wallMs":40393,"tokens":11111,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-043","variant":"control","repeat":0,"pass":false,"costUSD":0.345,"turns":12,"wallMs":85912,"tokens":20706,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-043","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.307,"turns":8,"wallMs":89551,"tokens":18467,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-044","variant":"control","repeat":0,"pass":true,"costUSD":0.481,"turns":12,"wallMs":64486,"tokens":28891,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-044","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.494,"turns":17,"wallMs":50520,"tokens":29658,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-045","variant":"control","repeat":0,"pass":true,"costUSD":0.194,"turns":11,"wallMs":57300,"tokens":11663,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-045","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.197,"turns":11,"wallMs":51595,"tokens":11854,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-046","variant":"control","repeat":0,"pass":true,"costUSD":0.394,"turns":13,"wallMs":34660,"tokens":23682,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-046","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.335,"turns":14,"wallMs":59738,"tokens":20157,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-047","variant":"control","repeat":0,"pass":true,"costUSD":0.26,"turns":8,"wallMs":46771,"tokens":15645,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-047","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.278,"turns":14,"wallMs":61506,"tokens":16682,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-048","variant":"control","repeat":0,"pass":true,"costUSD":0.414,"turns":11,"wallMs":42004,"tokens":24877,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-048","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.405,"turns":11,"wallMs":60834,"tokens":24318,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-049","variant":"control","repeat":0,"pass":true,"costUSD":0.656,"turns":16,"wallMs":65491,"tokens":39398,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-049","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.571,"turns":13,"wallMs":32828,"tokens":34310,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-050","variant":"control","repeat":0,"pass":true,"costUSD":0.362,"turns":13,"wallMs":41728,"tokens":21779,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-050","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.403,"turns":12,"wallMs":31972,"tokens":24205,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-051","variant":"control","repeat":0,"pass":false,"costUSD":0.226,"turns":13,"wallMs":40663,"tokens":13570,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-051","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.193,"turns":16,"wallMs":66824,"tokens":11613,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-052","variant":"control","repeat":0,"pass":true,"costUSD":0.471,"turns":10,"wallMs":53255,"tokens":28314,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-052","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.473,"turns":17,"wallMs":44990,"tokens":28406,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-053","variant":"control","repeat":0,"pass":true,"costUSD":0.298,"turns":9,"wallMs":40230,"tokens":17908,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-053","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.292,"turns":8,"wallMs":56425,"tokens":17549,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-054","variant":"control","repeat":0,"pass":true,"costUSD":0.476,"turns":13,"wallMs":47455,"tokens":28591,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-054","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.476,"turns":13,"wallMs":67070,"tokens":28575,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-055","variant":"control","repeat":0,"pass":true,"costUSD":0.387,"turns":12,"wallMs":64139,"tokens":23242,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-055","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.401,"turns":15,"wallMs":82208,"tokens":24113,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-056","variant":"control","repeat":0,"pass":true,"costUSD":0.663,"turns":16,"wallMs":71699,"tokens":39813,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-056","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.665,"turns":10,"wallMs":57677,"tokens":39926,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-057","variant":"control","repeat":0,"pass":false,"costUSD":0.225,"turns":10,"wallMs":48925,"tokens":13505,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-057","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.235,"turns":15,"wallMs":46926,"tokens":14145,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-058","variant":"control","repeat":0,"pass":false,"costUSD":0.667,"turns":15,"wallMs":58793,"tokens":40027,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-058","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.619,"turns":11,"wallMs":50917,"tokens":37148,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-059","variant":"control","repeat":0,"pass":true,"costUSD":0.37,"turns":15,"wallMs":62226,"tokens":22216,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-059","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.368,"turns":11,"wallMs":66548,"tokens":22083,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-060","variant":"control","repeat":0,"pass":true,"costUSD":0.465,"turns":12,"wallMs":87245,"tokens":27918,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-060","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.546,"turns":12,"wallMs":48794,"tokens":32775,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-061","variant":"control","repeat":0,"pass":true,"costUSD":0.418,"turns":10,"wallMs":84584,"tokens":25099,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-061","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.408,"turns":16,"wallMs":87352,"tokens":24483,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-062","variant":"control","repeat":0,"pass":true,"costUSD":0.38,"turns":17,"wallMs":81495,"tokens":22805,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-062","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.337,"turns":10,"wallMs":55907,"tokens":20224,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-063","variant":"control","repeat":0,"pass":true,"costUSD":0.451,"turns":13,"wallMs":79758,"tokens":27074,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-063","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.426,"turns":8,"wallMs":72685,"tokens":25565,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-064","variant":"control","repeat":0,"pass":false,"costUSD":0.193,"turns":16,"wallMs":83299,"tokens":11588,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-064","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.201,"turns":17,"wallMs":36548,"tokens":12087,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-065","variant":"control","repeat":0,"pass":true,"costUSD":0.611,"turns":14,"wallMs":37707,"tokens":36675,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-065","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.504,"turns":11,"wallMs":37049,"tokens":30274,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-066","variant":"control","repeat":0,"pass":true,"costUSD":0.622,"turns":13,"wallMs":47547,"tokens":37368,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-066","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.702,"turns":8,"wallMs":78103,"tokens":42178,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-067","variant":"control","repeat":0,"pass":true,"costUSD":0.661,"turns":8,"wallMs":85508,"tokens":39678,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-067","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.615,"turns":9,"wallMs":46425,"tokens":36950,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-068","variant":"control","repeat":0,"pass":true,"costUSD":0.648,"turns":9,"wallMs":82263,"tokens":38893,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-068","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.598,"turns":14,"wallMs":36712,"tokens":35914,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-069","variant":"control","repeat":0,"pass":true,"costUSD":0.437,"turns":12,"wallMs":78123,"tokens":26225,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-069","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.419,"turns":11,"wallMs":67702,"tokens":25195,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-070","variant":"control","repeat":0,"pass":true,"costUSD":0.617,"turns":17,"wallMs":49837,"tokens":37028,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-070","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.664,"turns":14,"wallMs":63573,"tokens":39868,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-071","variant":"control","repeat":0,"pass":false,"costUSD":0.72,"turns":11,"wallMs":48879,"tokens":43204,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-071","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.705,"turns":14,"wallMs":89592,"tokens":42346,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-072","variant":"control","repeat":0,"pass":true,"costUSD":0.414,"turns":9,"wallMs":78712,"tokens":24895,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-072","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.409,"turns":14,"wallMs":32156,"tokens":24571,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-073","variant":"control","repeat":0,"pass":true,"costUSD":0.681,"turns":16,"wallMs":59401,"tokens":40888,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-073","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.651,"turns":8,"wallMs":46219,"tokens":39110,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-074","variant":"control","repeat":0,"pass":true,"costUSD":0.417,"turns":17,"wallMs":30756,"tokens":25072,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-074","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.401,"turns":8,"wallMs":41812,"tokens":24107,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-075","variant":"control","repeat":0,"pass":false,"costUSD":0.283,"turns":8,"wallMs":40695,"tokens":16984,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-075","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.287,"turns":12,"wallMs":82681,"tokens":17235,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-076","variant":"control","repeat":0,"pass":true,"costUSD":0.179,"turns":10,"wallMs":65738,"tokens":10793,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-076","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.179,"turns":11,"wallMs":33171,"tokens":10798,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-077","variant":"control","repeat":0,"pass":true,"costUSD":0.282,"turns":14,"wallMs":69515,"tokens":16970,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-077","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.247,"turns":15,"wallMs":52919,"tokens":14867,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-078","variant":"control","repeat":0,"pass":false,"costUSD":0.708,"turns":12,"wallMs":67268,"tokens":42511,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-078","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.589,"turns":12,"wallMs":87300,"tokens":35382,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-079","variant":"control","repeat":0,"pass":true,"costUSD":0.196,"turns":16,"wallMs":67739,"tokens":11807,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-079","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.194,"turns":10,"wallMs":35587,"tokens":11654,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-080","variant":"control","repeat":0,"pass":true,"costUSD":0.384,"turns":13,"wallMs":41531,"tokens":23069,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-080","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.358,"turns":14,"wallMs":52516,"tokens":21494,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-081","variant":"control","repeat":0,"pass":true,"costUSD":0.501,"turns":15,"wallMs":46342,"tokens":30096,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-081","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.439,"turns":12,"wallMs":73288,"tokens":26373,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-082","variant":"control","repeat":0,"pass":false,"costUSD":0.564,"turns":15,"wallMs":47251,"tokens":33876,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-082","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.523,"turns":17,"wallMs":42412,"tokens":31413,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-083","variant":"control","repeat":0,"pass":false,"costUSD":0.351,"turns":14,"wallMs":66593,"tokens":21106,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-083","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.335,"turns":16,"wallMs":38906,"tokens":20105,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-084","variant":"control","repeat":0,"pass":false,"costUSD":0.516,"turns":11,"wallMs":50553,"tokens":30996,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-084","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.548,"turns":15,"wallMs":51912,"tokens":32925,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-085","variant":"control","repeat":0,"pass":false,"costUSD":0.606,"turns":9,"wallMs":65177,"tokens":36385,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-085","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.59,"turns":15,"wallMs":73760,"tokens":35435,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-086","variant":"control","repeat":0,"pass":false,"costUSD":0.327,"turns":17,"wallMs":80733,"tokens":19647,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-086","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.346,"turns":16,"wallMs":63407,"tokens":20786,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-087","variant":"control","repeat":0,"pass":false,"costUSD":0.475,"turns":17,"wallMs":73555,"tokens":28528,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-087","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.439,"turns":12,"wallMs":79015,"tokens":26345,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-088","variant":"control","repeat":0,"pass":true,"costUSD":0.328,"turns":12,"wallMs":40167,"tokens":19706,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-088","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.327,"turns":17,"wallMs":86512,"tokens":19625,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-089","variant":"control","repeat":0,"pass":true,"costUSD":0.595,"turns":17,"wallMs":63622,"tokens":35705,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-089","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.628,"turns":10,"wallMs":58392,"tokens":37695,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-090","variant":"control","repeat":0,"pass":false,"costUSD":0.235,"turns":17,"wallMs":83281,"tokens":14135,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-090","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.238,"turns":10,"wallMs":63420,"tokens":14289,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-091","variant":"control","repeat":0,"pass":true,"costUSD":0.459,"turns":14,"wallMs":88007,"tokens":27587,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-091","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.436,"turns":9,"wallMs":73265,"tokens":26217,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-092","variant":"control","repeat":0,"pass":true,"costUSD":0.287,"turns":17,"wallMs":76708,"tokens":17266,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-092","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.25,"turns":14,"wallMs":81906,"tokens":15020,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-093","variant":"control","repeat":0,"pass":false,"costUSD":0.562,"turns":17,"wallMs":80527,"tokens":33728,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-093","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.524,"turns":15,"wallMs":88196,"tokens":31448,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-094","variant":"control","repeat":0,"pass":true,"costUSD":0.573,"turns":10,"wallMs":54629,"tokens":34425,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-094","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.556,"turns":16,"wallMs":57103,"tokens":33405,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-095","variant":"control","repeat":0,"pass":true,"costUSD":0.489,"turns":15,"wallMs":75264,"tokens":29381,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-095","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.486,"turns":11,"wallMs":61466,"tokens":29178,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-096","variant":"control","repeat":0,"pass":true,"costUSD":0.504,"turns":14,"wallMs":88941,"tokens":30281,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-096","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.466,"turns":10,"wallMs":40211,"tokens":27983,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-097","variant":"control","repeat":0,"pass":false,"costUSD":0.408,"turns":8,"wallMs":74189,"tokens":24526,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-097","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.342,"turns":17,"wallMs":32117,"tokens":20532,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-098","variant":"control","repeat":0,"pass":true,"costUSD":0.404,"turns":16,"wallMs":74585,"tokens":24292,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-098","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.422,"turns":14,"wallMs":58318,"tokens":25355,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-099","variant":"control","repeat":0,"pass":true,"costUSD":0.604,"turns":8,"wallMs":54975,"tokens":36291,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-099","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.535,"turns":14,"wallMs":71324,"tokens":32115,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-100","variant":"control","repeat":0,"pass":true,"costUSD":0.328,"turns":8,"wallMs":61775,"tokens":19734,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-100","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.319,"turns":9,"wallMs":32875,"tokens":19174,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-101","variant":"control","repeat":0,"pass":true,"costUSD":0.599,"turns":8,"wallMs":70192,"tokens":35992,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-101","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.521,"turns":15,"wallMs":76441,"tokens":31313,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-102","variant":"control","repeat":0,"pass":true,"costUSD":0.366,"turns":15,"wallMs":37763,"tokens":21985,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-102","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.349,"turns":15,"wallMs":50435,"tokens":20978,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-103","variant":"control","repeat":0,"pass":true,"costUSD":0.474,"turns":13,"wallMs":46886,"tokens":28486,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-103","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.455,"turns":14,"wallMs":51545,"tokens":27317,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-104","variant":"control","repeat":0,"pass":true,"costUSD":0.547,"turns":8,"wallMs":35558,"tokens":32821,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-104","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.503,"turns":12,"wallMs":47771,"tokens":30225,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-105","variant":"control","repeat":0,"pass":false,"costUSD":0.545,"turns":16,"wallMs":58316,"tokens":32740,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-105","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.572,"turns":17,"wallMs":61705,"tokens":34360,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-106","variant":"control","repeat":0,"pass":true,"costUSD":0.276,"turns":16,"wallMs":43831,"tokens":16591,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-106","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.301,"turns":17,"wallMs":71476,"tokens":18075,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-107","variant":"control","repeat":0,"pass":false,"costUSD":0.43,"turns":11,"wallMs":83624,"tokens":25828,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-107","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.415,"turns":14,"wallMs":50834,"tokens":24905,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-108","variant":"control","repeat":0,"pass":false,"costUSD":0.28,"turns":13,"wallMs":74391,"tokens":16853,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-108","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.247,"turns":13,"wallMs":63586,"tokens":14841,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-109","variant":"control","repeat":0,"pass":true,"costUSD":0.689,"turns":9,"wallMs":56360,"tokens":41344,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-109","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.594,"turns":12,"wallMs":61132,"tokens":35692,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-110","variant":"control","repeat":0,"pass":true,"costUSD":0.446,"turns":11,"wallMs":48881,"tokens":26772,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-110","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.422,"turns":17,"wallMs":31681,"tokens":25366,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-111","variant":"control","repeat":0,"pass":true,"costUSD":0.591,"turns":13,"wallMs":81690,"tokens":35501,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-111","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.631,"turns":9,"wallMs":52107,"tokens":37871,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-112","variant":"control","repeat":0,"pass":true,"costUSD":0.566,"turns":17,"wallMs":77927,"tokens":33963,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-112","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.552,"turns":12,"wallMs":71720,"tokens":33161,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-113","variant":"control","repeat":0,"pass":true,"costUSD":0.622,"turns":16,"wallMs":51216,"tokens":37329,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-113","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.552,"turns":15,"wallMs":67076,"tokens":33169,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-114","variant":"control","repeat":0,"pass":true,"costUSD":0.28,"turns":12,"wallMs":47719,"tokens":16824,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-114","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.272,"turns":16,"wallMs":82985,"tokens":16328,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-115","variant":"control","repeat":0,"pass":false,"costUSD":0.595,"turns":10,"wallMs":30040,"tokens":35745,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-115","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.502,"turns":9,"wallMs":48099,"tokens":30157,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-116","variant":"control","repeat":0,"pass":true,"costUSD":0.297,"turns":9,"wallMs":72260,"tokens":17851,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-116","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.285,"turns":12,"wallMs":34318,"tokens":17122,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-117","variant":"control","repeat":0,"pass":true,"costUSD":0.31,"turns":17,"wallMs":38715,"tokens":18600,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-117","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.312,"turns":17,"wallMs":69466,"tokens":18775,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-118","variant":"control","repeat":0,"pass":false,"costUSD":0.392,"turns":10,"wallMs":82333,"tokens":23565,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-118","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.379,"turns":8,"wallMs":44432,"tokens":22766,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-119","variant":"control","repeat":0,"pass":true,"costUSD":0.414,"turns":12,"wallMs":45149,"tokens":24846,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-119","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.445,"turns":17,"wallMs":75889,"tokens":26736,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-120","variant":"control","repeat":0,"pass":true,"costUSD":0.508,"turns":12,"wallMs":40521,"tokens":30502,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-120","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.454,"turns":13,"wallMs":44405,"tokens":27264,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-121","variant":"control","repeat":0,"pass":true,"costUSD":0.193,"turns":9,"wallMs":89036,"tokens":11619,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-121","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.209,"turns":16,"wallMs":46635,"tokens":12558,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-122","variant":"control","repeat":0,"pass":false,"costUSD":0.375,"turns":10,"wallMs":42891,"tokens":22505,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-122","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.341,"turns":10,"wallMs":82646,"tokens":20506,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-123","variant":"control","repeat":0,"pass":true,"costUSD":0.304,"turns":9,"wallMs":46968,"tokens":18278,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-123","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.268,"turns":16,"wallMs":68285,"tokens":16136,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-124","variant":"control","repeat":0,"pass":true,"costUSD":0.474,"turns":16,"wallMs":71746,"tokens":28498,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-124","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.474,"turns":12,"wallMs":58278,"tokens":28480,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-125","variant":"control","repeat":0,"pass":true,"costUSD":0.293,"turns":10,"wallMs":68230,"tokens":17624,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-125","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.246,"turns":8,"wallMs":73895,"tokens":14792,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-126","variant":"control","repeat":0,"pass":false,"costUSD":0.389,"turns":8,"wallMs":80125,"tokens":23362,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-126","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.412,"turns":16,"wallMs":87442,"tokens":24744,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-127","variant":"control","repeat":0,"pass":false,"costUSD":0.517,"turns":8,"wallMs":86982,"tokens":31078,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-127","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.465,"turns":10,"wallMs":45286,"tokens":27902,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-128","variant":"control","repeat":0,"pass":true,"costUSD":0.41,"turns":8,"wallMs":61993,"tokens":24626,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-128","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.42,"turns":12,"wallMs":64240,"tokens":25208,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-129","variant":"control","repeat":0,"pass":false,"costUSD":0.65,"turns":14,"wallMs":76588,"tokens":39037,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-129","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.601,"turns":14,"wallMs":71688,"tokens":36109,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-130","variant":"control","repeat":0,"pass":false,"costUSD":0.382,"turns":11,"wallMs":33450,"tokens":22948,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-130","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.345,"turns":9,"wallMs":71477,"tokens":20730,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-131","variant":"control","repeat":0,"pass":false,"costUSD":0.517,"turns":12,"wallMs":43000,"tokens":31024,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-131","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.441,"turns":15,"wallMs":49879,"tokens":26469,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-132","variant":"control","repeat":0,"pass":false,"costUSD":0.277,"turns":8,"wallMs":46052,"tokens":16627,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-132","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.26,"turns":14,"wallMs":42695,"tokens":15622,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-133","variant":"control","repeat":0,"pass":false,"costUSD":0.235,"turns":11,"wallMs":88229,"tokens":14103,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-133","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.239,"turns":15,"wallMs":30699,"tokens":14397,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-134","variant":"control","repeat":0,"pass":true,"costUSD":0.478,"turns":17,"wallMs":78176,"tokens":28728,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-134","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.457,"turns":10,"wallMs":34843,"tokens":27464,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-135","variant":"control","repeat":0,"pass":true,"costUSD":0.171,"turns":11,"wallMs":87301,"tokens":10319,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-135","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.188,"turns":17,"wallMs":71891,"tokens":11335,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-136","variant":"control","repeat":0,"pass":false,"costUSD":0.216,"turns":9,"wallMs":70133,"tokens":12981,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-136","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.218,"turns":17,"wallMs":56857,"tokens":13136,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-137","variant":"control","repeat":0,"pass":true,"costUSD":0.204,"turns":17,"wallMs":44093,"tokens":12299,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-137","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.215,"turns":13,"wallMs":54565,"tokens":12956,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-138","variant":"control","repeat":0,"pass":true,"costUSD":0.437,"turns":17,"wallMs":51957,"tokens":26257,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-138","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.487,"turns":9,"wallMs":81970,"tokens":29230,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-139","variant":"control","repeat":0,"pass":false,"costUSD":0.311,"turns":13,"wallMs":56627,"tokens":18687,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-139","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.319,"turns":8,"wallMs":57799,"tokens":19174,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-140","variant":"control","repeat":0,"pass":false,"costUSD":0.572,"turns":11,"wallMs":43973,"tokens":34360,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-140","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.505,"turns":8,"wallMs":64658,"tokens":30329,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-141","variant":"control","repeat":0,"pass":true,"costUSD":0.212,"turns":12,"wallMs":61951,"tokens":12736,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-141","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.203,"turns":12,"wallMs":35804,"tokens":12237,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-142","variant":"control","repeat":0,"pass":true,"costUSD":0.677,"turns":15,"wallMs":47382,"tokens":40638,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-142","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.693,"turns":15,"wallMs":88318,"tokens":41606,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-143","variant":"control","repeat":0,"pass":false,"costUSD":0.523,"turns":16,"wallMs":54751,"tokens":31418,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-143","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.497,"turns":15,"wallMs":87929,"tokens":29877,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-144","variant":"control","repeat":0,"pass":true,"costUSD":0.305,"turns":8,"wallMs":61391,"tokens":18348,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-144","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.267,"turns":16,"wallMs":59323,"tokens":16020,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-145","variant":"control","repeat":0,"pass":true,"costUSD":0.2,"turns":11,"wallMs":43745,"tokens":12044,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-145","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.195,"turns":10,"wallMs":59470,"tokens":11710,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-146","variant":"control","repeat":0,"pass":false,"costUSD":0.272,"turns":15,"wallMs":41163,"tokens":16378,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-146","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.233,"turns":16,"wallMs":37280,"tokens":14031,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-147","variant":"control","repeat":0,"pass":true,"costUSD":0.408,"turns":17,"wallMs":41605,"tokens":24509,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-147","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.468,"turns":9,"wallMs":81455,"tokens":28103,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-148","variant":"control","repeat":0,"pass":true,"costUSD":0.333,"turns":17,"wallMs":40490,"tokens":20016,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-148","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.351,"turns":8,"wallMs":83150,"tokens":21073,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-149","variant":"control","repeat":0,"pass":false,"costUSD":0.374,"turns":13,"wallMs":45916,"tokens":22455,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-149","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.373,"turns":10,"wallMs":73376,"tokens":22437,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-150","variant":"control","repeat":0,"pass":true,"costUSD":0.504,"turns":10,"wallMs":81445,"tokens":30284,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-150","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.568,"turns":9,"wallMs":77108,"tokens":34133,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-151","variant":"control","repeat":0,"pass":true,"costUSD":0.583,"turns":15,"wallMs":81489,"tokens":35033,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-151","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.558,"turns":9,"wallMs":53427,"tokens":33534,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-152","variant":"control","repeat":0,"pass":true,"costUSD":0.431,"turns":14,"wallMs":67968,"tokens":25866,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-152","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.471,"turns":16,"wallMs":32121,"tokens":28286,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-153","variant":"control","repeat":0,"pass":true,"costUSD":0.237,"turns":17,"wallMs":70748,"tokens":14243,"toolErrors":0,"toolCalls":31},
+    {"task":"refactor-153","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.234,"turns":9,"wallMs":62901,"tokens":14078,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-154","variant":"control","repeat":0,"pass":true,"costUSD":0.253,"turns":13,"wallMs":71050,"tokens":15203,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-154","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.207,"turns":11,"wallMs":80945,"tokens":12425,"toolErrors":0,"toolCalls":33},
+    {"task":"refactor-155","variant":"control","repeat":0,"pass":true,"costUSD":0.331,"turns":9,"wallMs":80333,"tokens":19910,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-155","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.347,"turns":9,"wallMs":49448,"tokens":20838,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-156","variant":"control","repeat":0,"pass":true,"costUSD":0.585,"turns":10,"wallMs":85093,"tokens":35142,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-156","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.612,"turns":15,"wallMs":45895,"tokens":36772,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-157","variant":"control","repeat":0,"pass":true,"costUSD":0.583,"turns":15,"wallMs":81271,"tokens":35032,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-157","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.578,"turns":8,"wallMs":84606,"tokens":34707,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-158","variant":"control","repeat":0,"pass":true,"costUSD":0.302,"turns":8,"wallMs":60299,"tokens":18147,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-158","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.318,"turns":13,"wallMs":68815,"tokens":19109,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-159","variant":"control","repeat":0,"pass":true,"costUSD":0.583,"turns":13,"wallMs":72026,"tokens":35030,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-159","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.536,"turns":11,"wallMs":69325,"tokens":32185,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-160","variant":"control","repeat":0,"pass":true,"costUSD":0.167,"turns":13,"wallMs":45883,"tokens":10069,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-160","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.195,"turns":12,"wallMs":79398,"tokens":11718,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-161","variant":"control","repeat":0,"pass":true,"costUSD":0.346,"turns":10,"wallMs":67278,"tokens":20781,"toolErrors":0,"toolCalls":38},
+    {"task":"refactor-161","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.28,"turns":12,"wallMs":47395,"tokens":16833,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-162","variant":"control","repeat":0,"pass":false,"costUSD":0.653,"turns":12,"wallMs":76872,"tokens":39197,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-162","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.595,"turns":10,"wallMs":65250,"tokens":35741,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-163","variant":"control","repeat":0,"pass":true,"costUSD":0.237,"turns":14,"wallMs":49237,"tokens":14278,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-163","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.248,"turns":10,"wallMs":36863,"tokens":14936,"toolErrors":0,"toolCalls":25},
+    {"task":"refactor-164","variant":"control","repeat":0,"pass":true,"costUSD":0.313,"turns":15,"wallMs":69844,"tokens":18818,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-164","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.326,"turns":12,"wallMs":81104,"tokens":19573,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-165","variant":"control","repeat":0,"pass":true,"costUSD":0.402,"turns":12,"wallMs":41088,"tokens":24152,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-165","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.395,"turns":13,"wallMs":80158,"tokens":23720,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-166","variant":"control","repeat":0,"pass":true,"costUSD":0.469,"turns":13,"wallMs":62149,"tokens":28158,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-166","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.469,"turns":9,"wallMs":57495,"tokens":28150,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-167","variant":"control","repeat":0,"pass":true,"costUSD":0.452,"turns":12,"wallMs":61063,"tokens":27121,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-167","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.48,"turns":17,"wallMs":57806,"tokens":28830,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-168","variant":"control","repeat":0,"pass":false,"costUSD":0.392,"turns":10,"wallMs":33263,"tokens":23573,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-168","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.41,"turns":17,"wallMs":80845,"tokens":24621,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-169","variant":"control","repeat":0,"pass":true,"costUSD":0.403,"turns":10,"wallMs":77553,"tokens":24235,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-169","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.405,"turns":9,"wallMs":73954,"tokens":24308,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-170","variant":"control","repeat":0,"pass":true,"costUSD":0.488,"turns":10,"wallMs":37278,"tokens":29311,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-170","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.4,"turns":11,"wallMs":62486,"tokens":24021,"toolErrors":0,"toolCalls":39},
+    {"task":"refactor-171","variant":"control","repeat":0,"pass":false,"costUSD":0.55,"turns":11,"wallMs":31472,"tokens":33032,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-171","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.547,"turns":17,"wallMs":63787,"tokens":32866,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-172","variant":"control","repeat":0,"pass":true,"costUSD":0.354,"turns":15,"wallMs":71810,"tokens":21251,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-172","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.308,"turns":11,"wallMs":65547,"tokens":18522,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-173","variant":"control","repeat":0,"pass":true,"costUSD":0.264,"turns":12,"wallMs":83859,"tokens":15843,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-173","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.238,"turns":10,"wallMs":33652,"tokens":14281,"toolErrors":0,"toolCalls":28},
+    {"task":"refactor-174","variant":"control","repeat":0,"pass":true,"costUSD":0.462,"turns":17,"wallMs":31700,"tokens":27743,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-174","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.47,"turns":11,"wallMs":42525,"tokens":28210,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-175","variant":"control","repeat":0,"pass":true,"costUSD":0.437,"turns":10,"wallMs":44812,"tokens":26236,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-175","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.499,"turns":12,"wallMs":66930,"tokens":29997,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-176","variant":"control","repeat":0,"pass":false,"costUSD":0.525,"turns":13,"wallMs":89375,"tokens":31502,"toolErrors":0,"toolCalls":40},
+    {"task":"refactor-176","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.498,"turns":12,"wallMs":66897,"tokens":29927,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-177","variant":"control","repeat":0,"pass":true,"costUSD":0.618,"turns":13,"wallMs":57113,"tokens":37135,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-177","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.582,"turns":15,"wallMs":73592,"tokens":34976,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-178","variant":"control","repeat":0,"pass":true,"costUSD":0.373,"turns":10,"wallMs":63844,"tokens":22387,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-178","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.412,"turns":12,"wallMs":71759,"tokens":24737,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-179","variant":"control","repeat":0,"pass":true,"costUSD":0.5,"turns":17,"wallMs":79664,"tokens":30049,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-179","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.545,"turns":11,"wallMs":53071,"tokens":32731,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-180","variant":"control","repeat":0,"pass":true,"costUSD":0.602,"turns":15,"wallMs":80643,"tokens":36177,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-180","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.574,"turns":10,"wallMs":88533,"tokens":34441,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-181","variant":"control","repeat":0,"pass":true,"costUSD":0.373,"turns":13,"wallMs":41531,"tokens":22392,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-181","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.362,"turns":9,"wallMs":31967,"tokens":21735,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-182","variant":"control","repeat":0,"pass":true,"costUSD":0.67,"turns":13,"wallMs":37168,"tokens":40239,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-182","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.632,"turns":17,"wallMs":54270,"tokens":37974,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-183","variant":"control","repeat":0,"pass":true,"costUSD":0.606,"turns":17,"wallMs":55151,"tokens":36373,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-183","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.609,"turns":12,"wallMs":37458,"tokens":36598,"toolErrors":0,"toolCalls":47},
+    {"task":"refactor-184","variant":"control","repeat":0,"pass":true,"costUSD":0.553,"turns":13,"wallMs":59018,"tokens":33227,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-184","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.565,"turns":13,"wallMs":65111,"tokens":33959,"toolErrors":0,"toolCalls":43},
+    {"task":"refactor-185","variant":"control","repeat":0,"pass":true,"costUSD":0.548,"turns":10,"wallMs":79540,"tokens":32909,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-185","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.552,"turns":8,"wallMs":70829,"tokens":33167,"toolErrors":0,"toolCalls":49},
+    {"task":"refactor-186","variant":"control","repeat":0,"pass":true,"costUSD":0.299,"turns":14,"wallMs":39443,"tokens":17966,"toolErrors":0,"toolCalls":32},
+    {"task":"refactor-186","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.302,"turns":13,"wallMs":61100,"tokens":18135,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-187","variant":"control","repeat":0,"pass":false,"costUSD":0.607,"turns":9,"wallMs":82756,"tokens":36449,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-187","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.557,"turns":16,"wallMs":53158,"tokens":33448,"toolErrors":0,"toolCalls":45},
+    {"task":"refactor-188","variant":"control","repeat":0,"pass":true,"costUSD":0.284,"turns":12,"wallMs":34305,"tokens":17057,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-188","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.289,"turns":9,"wallMs":72640,"tokens":17392,"toolErrors":0,"toolCalls":41},
+    {"task":"refactor-189","variant":"control","repeat":0,"pass":false,"costUSD":0.589,"turns":12,"wallMs":81669,"tokens":35386,"toolErrors":0,"toolCalls":34},
+    {"task":"refactor-189","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.637,"turns":13,"wallMs":77679,"tokens":38276,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-190","variant":"control","repeat":0,"pass":true,"costUSD":0.507,"turns":17,"wallMs":47177,"tokens":30446,"toolErrors":0,"toolCalls":27},
+    {"task":"refactor-190","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.515,"turns":12,"wallMs":38140,"tokens":30907,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-191","variant":"control","repeat":0,"pass":true,"costUSD":0.258,"turns":9,"wallMs":34519,"tokens":15525,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-191","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.263,"turns":9,"wallMs":55002,"tokens":15818,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-192","variant":"control","repeat":0,"pass":true,"costUSD":0.428,"turns":15,"wallMs":67476,"tokens":25708,"toolErrors":0,"toolCalls":46},
+    {"task":"refactor-192","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.42,"turns":17,"wallMs":89345,"tokens":25228,"toolErrors":0,"toolCalls":23},
+    {"task":"refactor-193","variant":"control","repeat":0,"pass":true,"costUSD":0.558,"turns":13,"wallMs":46744,"tokens":33506,"toolErrors":0,"toolCalls":37},
+    {"task":"refactor-193","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.523,"turns":11,"wallMs":82679,"tokens":31421,"toolErrors":0,"toolCalls":48},
+    {"task":"refactor-194","variant":"control","repeat":0,"pass":true,"costUSD":0.567,"turns":15,"wallMs":47921,"tokens":34021,"toolErrors":0,"toolCalls":21},
+    {"task":"refactor-194","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.514,"turns":17,"wallMs":36835,"tokens":30853,"toolErrors":0,"toolCalls":36},
+    {"task":"refactor-195","variant":"control","repeat":0,"pass":true,"costUSD":0.655,"turns":12,"wallMs":78338,"tokens":39300,"toolErrors":0,"toolCalls":29},
+    {"task":"refactor-195","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.57,"turns":17,"wallMs":78078,"tokens":34216,"toolErrors":0,"toolCalls":20},
+    {"task":"refactor-196","variant":"control","repeat":0,"pass":true,"costUSD":0.185,"turns":8,"wallMs":75966,"tokens":11128,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-196","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.2,"turns":14,"wallMs":40513,"tokens":12037,"toolErrors":0,"toolCalls":35},
+    {"task":"refactor-197","variant":"control","repeat":0,"pass":true,"costUSD":0.651,"turns":11,"wallMs":35102,"tokens":39118,"toolErrors":0,"toolCalls":22},
+    {"task":"refactor-197","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.539,"turns":8,"wallMs":33280,"tokens":32384,"toolErrors":0,"toolCalls":26},
+    {"task":"refactor-198","variant":"control","repeat":0,"pass":true,"costUSD":0.623,"turns":15,"wallMs":52590,"tokens":37432,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-198","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.559,"turns":8,"wallMs":31295,"tokens":33560,"toolErrors":0,"toolCalls":42},
+    {"task":"refactor-199","variant":"control","repeat":0,"pass":true,"costUSD":0.186,"turns":14,"wallMs":88263,"tokens":11214,"toolErrors":0,"toolCalls":30},
+    {"task":"refactor-199","variant":"cli-next","repeat":0,"pass":true,"costUSD":0.201,"turns":8,"wallMs":69441,"tokens":12086,"toolErrors":0,"toolCalls":44},
+    {"task":"refactor-200","variant":"control","repeat":0,"pass":false,"costUSD":0.633,"turns":14,"wallMs":86262,"tokens":38000,"toolErrors":0,"toolCalls":24},
+    {"task":"refactor-200","variant":"cli-next","repeat":0,"pass":false,"costUSD":0.588,"turns":8,"wallMs":35517,"tokens":35291,"toolErrors":0,"toolCalls":27}
+  ],
+  "seed": 20261216,
+  "k": 1,
+  "gate": {
+    "verdict": "ship",
+    "reasons": [
+      "cli-next: non-inferior on 200 tasks: pass rate +2.5 pp (95% CI -0.5 to +6.0)"
+    ]
+  },
+  "thresholds": {
+    "maxPassDrop": 0.05,
+    "taskRegression": 0.5,
+    "maxRegressedTasks": 10,
+    "minTasks": 1
+  }
 }
