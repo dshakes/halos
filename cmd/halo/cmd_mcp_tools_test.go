@@ -50,7 +50,7 @@ func toolsPolicy(t *testing.T, httpURL string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	add := fmt.Sprintf("  servers:\n    - id: fake\n      command: [%q]\n      pinTools: true\n      rings: [ring0-harness-team]\n"+
+	add := fmt.Sprintf("  servers:\n    - id: fake\n      command: [%q]\n      pinTools: true\n      pinEnv: [HALO_FAKE_MCP, HALO_FAKE_MCP_MARKER]\n      rings: [ring0-harness-team]\n"+
 		"    - id: remote\n      url: %s\n      pinTools: true\n      rings: [ring0-harness-team]\n", os.Args[0], httpURL)
 	if err := os.WriteFile(p, []byte(strings.Replace(string(b), "  servers:\n", add, 1)), 0o644); err != nil {
 		t.Fatal(err)

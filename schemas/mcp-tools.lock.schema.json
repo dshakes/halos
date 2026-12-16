@@ -29,6 +29,7 @@
         "serverName",
         "serverVersion",
         "protocolVersion",
+        "transport",
         "toolsDigest",
         "tools"
       ],
@@ -52,6 +53,20 @@
           "items": {
             "$ref": "#/$defs/tool"
           }
+        },
+        "transport": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Digest of the url or resolved command the listing was taken from; policy that names another one needs a new lock."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "The initialize result's instructions, which clients may give to the model."
+        },
+        "instructionsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Digest of the instructions."
         }
       }
     },

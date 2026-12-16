@@ -1,6 +1,8 @@
 package policy
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -97,6 +99,11 @@ type RegistryServer struct {
 	// is a rug pull `halo mcp tools verify` reports. Validation fails when the
 	// lock has no entry for the server.
 	PinTools bool `yaml:"pinTools,omitempty" json:"pinTools,omitempty"`
+	// PinEnv names the environment variables a stdio server gets while
+	// `halo mcp tools lock|verify` lists it, on top of a minimal base (PATH,
+	// HOME, temp dir, locale; the platform equivalents on Windows). Names only:
+	// the values come from the operator's environment. Nothing else is passed.
+	PinEnv []string `yaml:"pinEnv,omitempty" json:"pinEnv,omitempty"`
 	// AllowToolFindings acknowledges scanner findings in locked tool
 	// descriptions, each by tool, rule and tool digest, with a reason.
 	AllowToolFindings []AllowToolFinding `yaml:"allowToolFindings,omitempty" json:"allowToolFindings,omitempty"`
@@ -110,6 +117,24 @@ type AllowToolFinding struct {
 	Rule   string `yaml:"rule" json:"rule"`
 	Digest string `yaml:"digest" json:"digest"`
 	Reason string `yaml:"reason" json:"reason"`
+}
+
+// InstructionsTool is the tool name an allowToolFindings entry uses for the
+// server's initialize instructions (not a valid MCP tool name, so it cannot
+// clash with a tool).
+const InstructionsTool = "@instructions"
+
+// TransportDigest identifies what the server is: its URL (remote) or its
+// resolved command line (stdio, so a package version is included). The lock
+// records it so changing either without re-locking is caught offline.
+func (s RegistryServer) TransportDigest() string {
+	r := s.Resolved()
+	b, _ := json.Marshal(struct {
+		URL     string   `json:"url,omitempty"`
+		Command []string `json:"command,omitempty"`
+	}{r.URL, r.Command}) // strings only: cannot fail
+	sum := sha256.Sum256(b)
+	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
 // MCPLockFile is the tool-definition lock (ADR-0044), at the root of the
@@ -386,6 +411,7 @@ var (
 	// exactVersionRe: a concrete version, never a range, tag or "latest".
 	exactVersionRe = regexp.MustCompile(`^[0-9][0-9A-Za-z.+-]*$`)
 	sha256Re       = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+	envNameRe      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 	mcpModes       = []string{MCPModeAllowlist, MCPModeWarn}
 	mcpAuthModes   = []string{MCPAuthNone, MCPAuthOAuth, MCPAuthEnterprise, MCPAuthHalos}
 	mcpPackages    = []string{MCPPackageNPM, MCPPackagePyPI, MCPPackageOCI, MCPPackageBinary}
@@ -617,7 +643,12 @@ func (v *validator) mcpDeclared(r *MCPRegistry) {
 
 // mcpLockTools is what validation reads of the lock: each server's tool names
 // and digests. The full file is checked by internal/mcppin.
-type mcpLockTools map[string]map[string]string
+type mcpLockTools map[string]mcpLockServer
+
+type mcpLockServer struct {
+	transport string
+	tools     map[string]string // name -> digest; InstructionsTool -> instructions digest
+}
 
 // loadMCPLock reads the lock at the policy repo root, if there is one. A
 // failure is kept for Validate rather than failing Load (as for artifacts).
@@ -649,7 +680,9 @@ func (o *Org) lockTools() (mcpLockTools, string) {
 	}
 	var raw struct {
 		Servers map[string]struct {
-			Tools []struct {
+			Transport          string `json:"transport"`
+			InstructionsDigest string `json:"instructionsDigest"`
+			Tools              []struct {
 				Name   string `json:"name"`
 				Digest string `json:"digest"`
 			} `json:"tools"`
@@ -660,10 +693,14 @@ func (o *Org) lockTools() (mcpLockTools, string) {
 	}
 	out := mcpLockTools{}
 	for id, s := range raw.Servers {
-		out[id] = map[string]string{}
+		ls := mcpLockServer{transport: s.Transport, tools: map[string]string{}}
 		for _, t := range s.Tools {
-			out[id][t.Name] = t.Digest
+			ls.tools[t.Name] = t.Digest
 		}
+		if s.InstructionsDigest != "" {
+			ls.tools[InstructionsTool] = s.InstructionsDigest
+		}
+		out[id] = ls
 	}
 	return out, ""
 }
@@ -681,21 +718,31 @@ func (v *validator) mcpToolPins(p string, s RegistryServer) {
 	switch {
 	case bad != "":
 		v.errf(p+".pinTools", "cannot read the tool lock: %s", bad)
-	case lock[s.ID] == nil:
+	case lock[s.ID].tools == nil:
 		v.errf(p+".pinTools", "%s has no entry for %q; run `halo mcp tools lock --apply` and review the lock in the pull request", MCPLockFile, s.ID)
+	case lock[s.ID].transport != s.TransportDigest():
+		v.errf(p+".pinTools", "%s entry for %q was taken from another url or command than the policy now has; re-run `halo mcp tools lock --apply` and review the lock in the pull request", MCPLockFile, s.ID)
+	}
+	if len(s.PinEnv) > 0 && s.URL != "" {
+		v.errf(p+".pinEnv", "applies to stdio servers only (a remote server's headers read ${VAR} from the environment)")
+	}
+	for i, n := range s.PinEnv {
+		if !envNameRe.MatchString(n) {
+			v.errf(fmt.Sprintf("%s.pinEnv[%d]", p, i), "%q is not an environment variable name", n)
+		}
 	}
 	for i, al := range s.AllowToolFindings {
 		ap := fmt.Sprintf("%s.allowToolFindings[%d]", p, i)
 		switch {
-		case !mcpToolRe.MatchString(al.Tool):
-			v.errf(ap+".tool", "%q is not an MCP tool name", al.Tool)
+		case !mcpToolRe.MatchString(al.Tool) && al.Tool != InstructionsTool:
+			v.errf(ap+".tool", "%q is not an MCP tool name (or %s for the server's instructions)", al.Tool, InstructionsTool)
 		case !supplychain.KnownToolRule(al.Rule):
 			v.errf(ap+".rule", "unknown rule %q (see the MCP tool pinning guide for the rule ids)", al.Rule)
 		case !sha256Re.MatchString(al.Digest):
 			v.errf(ap+".digest", "%q must be the tool's digest sha256:<64 hex> from the lock", al.Digest)
 		case strings.TrimSpace(al.Reason) == "":
 			v.errf(ap+".reason", "a reason is required")
-		case lock[s.ID] != nil && lock[s.ID][al.Tool] != al.Digest:
+		case lock[s.ID].tools != nil && lock[s.ID].tools[al.Tool] != al.Digest:
 			v.warnf(ap, "tool %q is not locked with digest %s: the entry suppresses nothing; remove it", al.Tool, al.Digest)
 		}
 	}

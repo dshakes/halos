@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"runtime"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -44,14 +45,58 @@ type Options struct {
 	RootCAs *x509.CertPool
 	// Getenv resolves ${VAR} in the server's headers (default os.Getenv).
 	Getenv func(string) (string, bool)
-	// Env is a stdio server's environment (default: this process's).
+	// Env, when set, is a stdio server's whole environment (tests). Otherwise
+	// it gets BaseEnv from this process plus the variables PassEnv names.
 	Env []string
+	// PassEnv names the variables, besides the base set, a stdio server gets
+	// (policy mcp.servers[].pinEnv).
+	PassEnv []string
+	// Lookup reads the operator's environment (default os.LookupEnv).
+	Lookup func(string) (string, bool)
+}
+
+// BaseEnv is what a stdio server gets without being named in pinEnv: what a
+// process needs to run at all. Not the operator's credentials. A name ending
+// in _ matches by prefix (LC_ for the locale).
+var BaseEnv = []string{"PATH", "HOME", "TMPDIR", "TZ", "LANG", "LC_",
+	"SystemRoot", "SystemDrive", "windir", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "PATHEXT", "COMSPEC"}
+
+// environ builds a stdio server's environment and the names it holds.
+func (o Options) environ() ([]string, error) {
+	if o.Env != nil {
+		return o.Env, nil
+	}
+	lookup := o.Lookup
+	if lookup == nil {
+		lookup = os.LookupEnv
+	}
+	var out []string
+	for _, kv := range os.Environ() {
+		k, _, _ := strings.Cut(kv, "=")
+		for _, b := range BaseEnv {
+			if k == b || strings.HasSuffix(b, "_") && strings.HasPrefix(k, b) || runtime.GOOS == "windows" && strings.EqualFold(k, b) {
+				out = append(out, kv)
+				break
+			}
+		}
+	}
+	for _, n := range o.PassEnv {
+		v, ok := lookup(n)
+		if !ok {
+			return nil, fmt.Errorf("pinEnv names %s, which is not set in the environment", n)
+		}
+		out = append(out, n+"="+v)
+	}
+	return out, nil
 }
 
 // Listing is what one server reported.
 type Listing struct {
 	ServerName, ServerVersion, ProtocolVersion string
-	Tools                                      []Tool
+	// Instructions is the server's initialize instructions, untrusted text
+	// clients may give to the model.
+	Instructions string
+	Tools        []Tool
 }
 
 // List connects to s, runs initialize and tools/list, and returns what it
@@ -99,7 +144,7 @@ func List(ctx context.Context, s policy.MCPServer, o Options) (*Listing, error) 
 	}()
 	out := &Listing{}
 	if r := cs.InitializeResult(); r != nil {
-		out.ProtocolVersion = r.ProtocolVersion
+		out.ProtocolVersion, out.Instructions = r.ProtocolVersion, r.Instructions
 		if r.ServerInfo != nil {
 			out.ServerName, out.ServerVersion = r.ServerInfo.Name, r.ServerInfo.Version
 		}
@@ -152,10 +197,11 @@ func (c *capReader) Close() error { return c.rc.Close() }
 // killed, not a process group; a server that forks may leave a child.
 func (o Options) stdioTransport(ctx context.Context, command []string, left *budget) (mcp.Transport, func(), error) {
 	cmd := exec.CommandContext(ctx, command[0], command[1:]...) //nolint:gosec // the command is the reviewed policy entry, run without a shell
-	cmd.Env = o.Env
-	if cmd.Env == nil {
-		cmd.Env = os.Environ()
+	env, err := o.environ()
+	if err != nil {
+		return nil, nil, err
 	}
+	cmd.Env = env
 	cmd.WaitDelay = 2 * time.Second
 	in, err := cmd.StdinPipe()
 	if err != nil {

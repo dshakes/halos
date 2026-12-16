@@ -19,10 +19,12 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf16"
 
 	"github.com/dshakes/halos/internal/a2a"
 	"github.com/dshakes/halos/internal/fsutil"
 	"github.com/dshakes/halos/internal/policy"
+	"github.com/dshakes/halos/internal/supplychain"
 )
 
 // LockVersion is the lock file format version.
@@ -40,6 +42,14 @@ type ServerLock struct {
 	ServerName      string `json:"serverName"`
 	ServerVersion   string `json:"serverVersion"`
 	ProtocolVersion string `json:"protocolVersion"`
+	// Transport is policy.RegistryServer.TransportDigest at lock time: the
+	// URL or command the listing was taken from. A policy that now names
+	// another one needs a new lock.
+	Transport string `json:"transport"`
+	// Instructions is the initialize result's instructions, which clients may
+	// give to the model, with its digest (both omitted when the server sent none).
+	Instructions       string `json:"instructions,omitempty"`
+	InstructionsDigest string `json:"instructionsDigest,omitempty"`
 	// ToolsDigest covers the sorted set of tool names and digests, so adding
 	// or removing a tool is a change.
 	ToolsDigest string     `json:"toolsDigest"`
@@ -83,8 +93,8 @@ func digestOf(v any) (string, error) {
 }
 
 // NewServerLock locks a listing: tools sorted by name, each with its digest.
-func NewServerLock(l *Listing) (*ServerLock, error) {
-	s := &ServerLock{ServerName: l.ServerName, ServerVersion: l.ServerVersion, ProtocolVersion: l.ProtocolVersion, Tools: []ToolLock{}}
+func NewServerLock(l *Listing, transport string) (*ServerLock, error) {
+	s := &ServerLock{Transport: transport, Instructions: l.Instructions, ServerName: l.ServerName, ServerVersion: l.ServerVersion, ProtocolVersion: l.ProtocolVersion, Tools: []ToolLock{}}
 	names := map[string]string{}
 	for _, t := range l.Tools {
 		d, err := t.Digest()
@@ -99,6 +109,11 @@ func NewServerLock(l *Listing) (*ServerLock, error) {
 	}
 	sort.Slice(s.Tools, func(i, j int) bool { return s.Tools[i].Name < s.Tools[j].Name })
 	var err error
+	if l.Instructions != "" {
+		if s.InstructionsDigest, err = digestOf(l.Instructions); err != nil {
+			return nil, err
+		}
+	}
 	s.ToolsDigest, err = digestOf(names) // a JSON object: canonicalization sorts the names
 	return s, err
 }
@@ -114,6 +129,11 @@ func (l *Lock) Check() error {
 		s := l.Servers[id]
 		if s == nil {
 			return fmt.Errorf("mcppin: lock server %q is empty", id)
+		}
+		if s.Instructions != "" || s.InstructionsDigest != "" {
+			if d, err := digestOf(s.Instructions); err != nil || d != s.InstructionsDigest {
+				return fmt.Errorf("mcppin: lock %s: instructionsDigest does not match the stored instructions (edited by hand?)", id)
+			}
 		}
 		names := map[string]string{}
 		for _, t := range s.Tools {
@@ -174,7 +194,28 @@ func (l *Lock) Marshal() ([]byte, error) {
 	if err := enc.Encode(l); err != nil {
 		return nil, fmt.Errorf("mcppin: encode lock: %w", err)
 	}
-	return buf.Bytes(), nil
+	return escapeUnsafe(buf.Bytes()), nil
+}
+
+// escapeUnsafe rewrites every character Clean would neutralize (control,
+// invisible and bidirectional characters, line and paragraph separators) as a
+// JSON \uXXXX escape, so none can reorder or break a line in the diff a
+// reviewer reads. They occur only inside JSON strings, where the escape means
+// the same character: digests and the parsed lock are unchanged.
+func escapeUnsafe(b []byte) []byte {
+	var out bytes.Buffer
+	for _, r := range string(b) {
+		switch {
+		case !unsafeRune(r):
+			out.WriteRune(r)
+		case r >= 0x10000:
+			hi, lo := utf16.EncodeRune(r)
+			fmt.Fprintf(&out, `\u%04x\u%04x`, hi, lo)
+		default:
+			fmt.Fprintf(&out, `\u%04x`, r)
+		}
+	}
+	return out.Bytes()
 }
 
 // WriteLock writes the lock atomically to dir.
@@ -221,11 +262,7 @@ func unsafeRune(r rune) bool {
 	switch {
 	case r == '\t' || r == '\n':
 		return false
-	case unicode.IsControl(r), r == 0xFFFD:
-		return true
-	case r >= 0x200B && r <= 0x200F, r >= 0x2028 && r <= 0x202E, r >= 0x2060 && r <= 0x2069, r == 0xFEFF, r == 0x180E:
-		return true
-	case r >= 0xE0000 && r <= 0xE01EF:
+	case unicode.IsControl(r), r == 0xFFFD, supplychain.HiddenRune(r):
 		return true
 	}
 	return false
@@ -250,11 +287,15 @@ type Diff struct {
 	Notes []string `json:"notes,omitempty"`
 	// ServerChanged: the server reports another name.
 	ServerChanged bool `json:"serverChanged,omitempty"`
+	// TransportChanged: the policy's url or command is not the one locked.
+	TransportChanged bool `json:"transportChanged,omitempty"`
+	// InstructionsDiff is set when the server's instructions changed.
+	InstructionsDiff string `json:"instructionsDiff,omitempty"`
 }
 
 // Empty reports no difference that fails verification.
 func (d Diff) Empty() bool {
-	return len(d.Added)+len(d.Removed)+len(d.Changed) == 0 && !d.ServerChanged
+	return len(d.Added)+len(d.Removed)+len(d.Changed) == 0 && !d.ServerChanged && !d.TransportChanged && d.InstructionsDiff == ""
 }
 
 // Compare diffs a server's lock with its live listing.
@@ -267,6 +308,9 @@ func Compare(lock *ServerLock, live *Listing) (Diff, error) {
 		if n[1] != n[2] {
 			d.Notes = append(d.Notes, fmt.Sprintf("%s changed: %q -> %q", n[0], Clean(n[1]), Clean(n[2])))
 		}
+	}
+	if lock.Instructions != live.Instructions {
+		d.InstructionsDiff = TextDiff(lock.Instructions, live.Instructions)
 	}
 	locked := map[string]Tool{}
 	for _, t := range lock.Tools {
