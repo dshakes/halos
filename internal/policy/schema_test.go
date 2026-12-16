@@ -164,3 +164,61 @@ func TestSchemaExternalGateway(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestRolloutSchemaScorecardGate checks the scorecard gate's non-inferiority
+// and cost-of-pass fields against both schema versions: accepted values pass,
+// out-of-range and misspelt ones are rejected.
+func TestRolloutSchemaScorecardGate(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(exampleDir, "rollouts", "claude-code-2.1.300.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sf := range []string{"rollout.schema.json", "v1alpha1/rollout.schema.json"} {
+		s, err := jsonschema.NewCompiler().Compile(filepath.Join(schemaDir, sf))
+		if err != nil {
+			t.Fatal(err)
+		}
+		tests := []struct {
+			name string
+			set  map[string]any
+			ok   bool
+		}{
+			{"unchanged", nil, true},
+			{"margin", map[string]any{"nonInferiorityMargin": 0.02}, true},
+			{"margin 1", map[string]any{"nonInferiorityMargin": 1.0}, true},
+			{"margin with alpha", map[string]any{"nonInferiorityMargin": 0.02, "nonInferiorityAlpha": 0.05}, true},
+			{"cost-of-pass ratio", map[string]any{"maxCostOfPassRatio": 1.2}, true},
+			{"margin zero", map[string]any{"nonInferiorityMargin": 0.0}, false},
+			{"margin negative", map[string]any{"nonInferiorityMargin": -0.1}, false},
+			{"margin over 1", map[string]any{"nonInferiorityMargin": 1.5}, false},
+			{"alpha zero", map[string]any{"nonInferiorityAlpha": 0.0}, false},
+			{"alpha one half", map[string]any{"nonInferiorityAlpha": 0.5}, false},
+			{"alpha text", map[string]any{"nonInferiorityAlpha": "0.05"}, false},
+			{"ratio negative", map[string]any{"maxCostOfPassRatio": -1.0}, false},
+			{"misspelt", map[string]any{"nonInferiorityMargins": 0.02}, false},
+		}
+		for _, tt := range tests {
+			t.Run(sf+"/"+tt.name, func(t *testing.T) {
+				doc := yamlDocs(t, b)[0].(map[string]any)
+				if strings.HasPrefix(sf, "v1alpha1/") {
+					doc["apiVersion"] = APIVersionV1Alpha1
+				}
+				n := 0
+				for _, st := range doc["steps"].([]any) {
+					if sc, ok := st.(map[string]any)["gates"].(map[string]any)["scorecard"].(map[string]any); ok {
+						for k, v := range tt.set {
+							sc[k] = v
+						}
+						n++
+					}
+				}
+				if n == 0 {
+					t.Fatal("example has no scorecard gate")
+				}
+				if err := s.Validate(doc); (err == nil) != tt.ok {
+					t.Fatalf("ok=%v, validate error: %v", tt.ok, err)
+				}
+			})
+		}
+	}
+}

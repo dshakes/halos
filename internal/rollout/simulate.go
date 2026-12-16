@@ -243,7 +243,16 @@ func synth(exp *policy.Experiment, s policy.RolloutStep, ctl, trt string, o SimO
 // variant clears the gate's bars.
 func simScorecard(g *policy.ScorecardGate) *eval.Scorecard {
 	p := max(g.MinPass1+0.05, 0.75)
-	return &eval.Scorecard{Suite: "simulated", Control: "control",
-		Variants:    []eval.VariantScore{{Name: g.Variant, Pass1: p}, {Name: "control", Pass1: p - 0.01}},
-		Comparisons: []eval.Comparison{{Variant: g.Variant, Control: "control", Delta: 0.01, CILo: -0.02, CIHi: 0.04, Verdict: eval.VerdictNoDiff}}}
+	sc := &eval.Scorecard{Suite: "simulated", Control: "control",
+		Variants: []eval.VariantScore{{Name: g.Variant, Pass1: p}, {Name: "control", Pass1: p - 0.01}},
+		Comparisons: []eval.Comparison{{Variant: g.Variant, Control: "control", Delta: 0.01, CILo: -0.02, CIHi: 0.04, Verdict: eval.VerdictNoDiff,
+			CostOfPassRatio: &eval.CostOfPassRatio{Ratio: 1, CILo: 0.95, CIHi: 1.05, Level: 0.95}}}}
+	if g.NonInferiorityMargin != nil { // a non-inferiority decision needs per-task trials: enough identical ones to clear it
+		for i := range 100 {
+			for _, v := range []string{g.Variant, "control"} {
+				sc.Trials = append(sc.Trials, eval.Trial{Task: fmt.Sprintf("t%d", i), Variant: v, Pass: true})
+			}
+		}
+	}
+	return sc
 }

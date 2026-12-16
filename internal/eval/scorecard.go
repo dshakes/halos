@@ -55,7 +55,11 @@ type VariantScore struct {
 	TokensPerTask float64  `json:"tokensPerTask"`
 	CostPerTurn   float64  `json:"costPerTurnUSD"`          // total cost / total turns
 	TokensPerTurn float64  `json:"tokensPerTurn"`           // total tokens / total turns
-	CostOfPass    *float64 `json:"costOfPassUSD,omitempty"` // total cost / solved trials; nil when nothing passed
+	CostOfPass    *float64 `json:"costOfPassUSD,omitempty"` // total cost / solved trials; nil when undefined (see CostOfPassNote)
+	// CostOfPassCI is its task-resampled interval; CostOfPassNote says why
+	// CostOfPass is nil (never 0 or infinity) or why there is no interval.
+	CostOfPassCI   *CostOfPassCI `json:"costOfPassCI,omitempty"`
+	CostOfPassNote string        `json:"costOfPassNote,omitempty"`
 	// Token split; CacheHitRate is cached input / all input tokens.
 	InputTokens  int64   `json:"inputTokens"`
 	OutputTokens int64   `json:"outputTokens"`
@@ -63,6 +67,9 @@ type VariantScore struct {
 	CacheHitRate float64 `json:"cacheHitRate"`
 	// CostEstimated: some cost came from the suite's pricing table.
 	CostEstimated bool `json:"costEstimated,omitempty"`
+	// JudgeCalibration is the bias-corrected judged pass rate, set by
+	// `halo eval calibrate`. Pass1 and JudgeScore stay the raw figures.
+	JudgeCalibration *JudgeCalibration `json:"judgeCalibration,omitempty"`
 }
 
 // measured is the number of trials that actually ran.
@@ -89,6 +96,11 @@ type Comparison struct {
 	// (MetricPass, MetricCost, ...); Gate is the ship/hold/block verdict.
 	Deltas map[string]MetricDelta `json:"deltas,omitempty"`
 	Gate   *Gate                  `json:"gate,omitempty"`
+
+	// CostOfPassRatio is the variant's cost-of-pass over the control's, paired
+	// by task; CostOfPassRatioNote says why it is absent.
+	CostOfPassRatio     *CostOfPassRatio `json:"costOfPassRatio,omitempty"`
+	CostOfPassRatioNote string           `json:"costOfPassRatioNote,omitempty"`
 }
 
 // Scorecard is the full result of a suite run.
@@ -214,6 +226,7 @@ func BuildScorecard(s *Suite, trials []Trial, seed uint64) (*Scorecard, error) {
 		}
 		vs.Pass1, vs.Pass1CILo, vs.Pass1CIHi = b.Mean, b.CILo, b.CIHi
 		efficiency(vs, passes[v.Name], turns[v.Name])
+		costOfPassCI(vs, arms[v.Name], seed)
 		w := walls[v.Name]
 		sort.Slice(w, func(i, j int) bool { return w[i] < w[j] })
 		vs.WallP50Ms, vs.WallP95Ms = percentile(w, 0.50), percentile(w, 0.95)
@@ -240,13 +253,14 @@ func BuildScorecard(s *Suite, trials []Trial, seed uint64) (*Scorecard, error) {
 			}
 		}
 		c := Comparison{Variant: v.Name, Control: s.Control, Verdict: VerdictNoDiff}
-		g := Gate{Verdict: GateHold}
+		g := Gate{Verdict: GateHold, VerdictExPassRate: GateHold}
 		if scores[s.Control].measured() > 0 && scores[v.Name].measured() > 0 {
 			var err error
 			if c, err = compare(perTask[s.Control], perTask[v.Name], seed); err != nil {
 				return nil, fmt.Errorf("scorecard: %s vs %s: %w", v.Name, s.Control, err)
 			}
 			c.Variant, c.Control = v.Name, s.Control
+			c.CostOfPassRatio, c.CostOfPassRatioNote = costOfPassRatio(arms[s.Control], arms[v.Name], seed, scores[s.Control].CostEstimated || scores[v.Name].CostEstimated)
 			if s.Gate.MaxPassDrop != nil {
 				if g, c.Deltas, err = gate(arms[s.Control], arms[v.Name], s.Gate, seed); err != nil {
 					return nil, fmt.Errorf("scorecard: %s vs %s: %w", v.Name, s.Control, err)
@@ -254,7 +268,7 @@ func BuildScorecard(s *Suite, trials []Trial, seed uint64) (*Scorecard, error) {
 			}
 		}
 		if len(unmeasured) > 0 { // like grader errors: neither ship nor block on data the host could not produce
-			g.Verdict, g.Reasons = GateHold, append(unmeasured, g.Reasons...)
+			g.Verdict, g.VerdictExPassRate, g.Reasons = GateHold, GateHold, append(unmeasured, g.Reasons...)
 		}
 		if s.Gate.MaxPassDrop != nil { // validated suite
 			c.Gate = &g
@@ -350,8 +364,9 @@ func passK(vs *VariantScore, tasks map[string]*armTask, k int) error {
 	return nil
 }
 
-func compare(control, variant map[string][]float64, seed uint64) (Comparison, error) {
-	var tasks []string
+// pairedRates returns the tasks both arms ran, sorted, with each arm's mean
+// pass rate per task, index-aligned.
+func pairedRates(control, variant map[string][]float64) (tasks []string, c, v []float64) {
 	for t := range control {
 		if _, ok := variant[t]; ok {
 			tasks = append(tasks, t)
@@ -365,10 +380,14 @@ func compare(control, variant map[string][]float64, seed uint64) (Comparison, er
 		}
 		return s / float64(len(x))
 	}
-	var c, v []float64
 	for _, t := range tasks {
 		c, v = append(c, avg(control[t])), append(v, avg(variant[t]))
 	}
+	return tasks, c, v
+}
+
+func compare(control, variant map[string][]float64, seed uint64) (Comparison, error) {
+	tasks, c, v := pairedRates(control, variant)
 	b, err := stats.PairedBootstrap(c, v, bootstrapIters, seed, bootstrapAlpha)
 	if err != nil {
 		return Comparison{}, err
@@ -451,6 +470,19 @@ func (sc *Scorecard) Markdown() string {
 				fmt.Fprintf(&b, "| %s | "+f+" | "+sf+" ("+sf+" to "+sf+") |\n", m, d.Baseline, d.Mean, d.CILo, d.CIHi)
 			}
 		}
+		if r := c.CostOfPassRatio; r != nil {
+			est := ""
+			if r.Estimated {
+				est = " (estimated cost)"
+			}
+			fmt.Fprintf(&b, "\nCost-of-pass vs control: %.2fx (95%% CI %.2f to %.2f) over %d tasks%s.", r.Ratio, r.CILo, r.CIHi, r.Tasks, est)
+			if r.Warning != "" {
+				fmt.Fprintf(&b, " Warning: %s.", r.Warning)
+			}
+			b.WriteString("\n")
+		} else if c.CostOfPassRatioNote != "" {
+			fmt.Fprintf(&b, "\nCost-of-pass vs control: %s.\n", c.CostOfPassRatioNote)
+		}
 		if len(c.Deltas) > 0 {
 			b.WriteString("\nDeltas are paired by task over non-flaky tasks (95% bootstrap CI), so a baseline here can differ from the efficiency table.\n")
 		}
@@ -467,6 +499,36 @@ func (sc *Scorecard) Markdown() string {
 			}
 		}
 	}
+	b.WriteString(sc.CalibrationMarkdown())
+	return b.String()
+}
+
+// CalibrationMarkdown is the judge-calibration table; empty when no variant
+// has been calibrated. The raw rate is always shown beside the corrected one.
+func (sc *Scorecard) CalibrationMarkdown() string {
+	var b strings.Builder
+	for _, v := range sc.Variants {
+		c := v.JudgeCalibration
+		if c == nil {
+			continue
+		}
+		if b.Len() == 0 {
+			b.WriteString("\n## Judge calibration\n\n| Variant | Rubric | Judged n | Raw pass rate | Corrected (95% CI) | Sensitivity | Specificity | Human pass | Human fail |\n|---|---|---|---|---|---|---|---|---|\n")
+		}
+		fmt.Fprintf(&b, "| %s | %s | %d | %.1f%% | %.1f%% (%.1f-%.1f) | %.2f | %.2f | %d | %d |\n",
+			v.Name, c.Rubric, c.N, 100*c.Raw, 100*c.Corrected, 100*c.CILo, 100*c.CIHi, c.Se, c.Sp, c.M1, c.M0)
+	}
+	if b.Len() == 0 {
+		return ""
+	}
+	for _, v := range sc.Variants {
+		if c := v.JudgeCalibration; c != nil {
+			for _, w := range c.Warnings {
+				fmt.Fprintf(&b, "\nWarning (%s): %s.\n", v.Name, w)
+			}
+		}
+	}
+	b.WriteString("\nCorrected = (raw + specificity - 1) / (sensitivity + specificity - 1), clipped to [0,1]; valid only for the rubric version shown. Raw pass rates are never overwritten.\n")
 	return b.String()
 }
 
@@ -494,6 +556,9 @@ func (sc *Scorecard) efficiencyMarkdown() string {
 		switch {
 		case v.CostOfPass != nil:
 			cop = fmt.Sprintf("%s$%.4f", est, *v.CostOfPass)
+			if ci := v.CostOfPassCI; ci != nil {
+				cop += fmt.Sprintf(" (%s$%.4f-%s$%.4f)", est, ci.CILo, est, ci.CIHi)
+			}
 		case hasCost:
 			cop = "no solves"
 		}

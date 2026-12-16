@@ -37,8 +37,11 @@ Generated from `schemas/rollout.schema.json`; do not edit. Nested fields use dot
 | `steps[].gates.minCacheReadRatio` | number |  |  |  | minimum 0; maximum 1 | Floor for the step's cache-read ratio (halo.cache_read_ratio); a lower observed ratio fails the step. |
 | `steps[].gates.scorecard` | object |  |  |  |  | Eval scorecard gate (halo eval run --output json). |
 | `steps[].gates.scorecard.file` | string | yes |  |  |  | Scorecard JSON, relative to the policy repo. |
+| `steps[].gates.scorecard.maxCostOfPassRatio` | number |  |  |  | minimum 0 | Largest allowed cost-of-pass (total cost / passing attempts) relative to the scorecard control (1.2 = 20% more per solved task). Fails when the interval is entirely above it, pending when it straddles it. |
 | `steps[].gates.scorecard.maxRegression` | number |  |  |  | minimum 0; maximum 1 | Largest allowed pass-rate drop vs the scorecard control (0.02 = 2pp). |
 | `steps[].gates.scorecard.minPass1` | number |  |  |  | minimum 0; maximum 1 | Absolute pass@1 floor. |
+| `steps[].gates.scorecard.nonInferiorityAlpha` | number |  |  |  |  | One-sided level of the non-inferiority decision (default 0.025). Needs nonInferiorityMargin. |
+| `steps[].gates.scorecard.nonInferiorityMargin` | number |  |  |  | maximum 1 | Pre-declared non-inferiority margin on the pass rate (0.02 = 2pp), decided on a confidence bound instead of the point estimate: non-inferior when the lower bound of the two-sided (1-2*alpha) interval for variant - control is above -margin, inferior (fails) when the upper bound is below it, otherwise inconclusive (pending). Replaces maxRegression; set one of them. |
 | `steps[].gates.scorecard.variant` | string | yes |  |  |  | Scorecard variant to judge. |
 | `steps[].minSamples` | integer |  |  |  | minimum 0 | Minimum users per arm before the step may advance. |
 | `steps[].name` | string | yes |  |  | pattern ^[a-z0-9][a-z0-9._-]&#123;0,62}$ | Step name, unique within the rollout. |

@@ -263,3 +263,40 @@ func TestPricingEstimate(t *testing.T) {
 		t.Fatal("want error on negative price")
 	}
 }
+
+// VerdictExPassRate is the gate's verdict without the pass-rate check, for a
+// consumer that decides the pass rate itself.
+func TestGateVerdictExPassRate(t *testing.T) {
+	yes, no := true, false
+	build := func(candPass bool, candCost float64) []Trial {
+		var out []Trial
+		for _, task := range []string{"a", "b", "c", "d"} {
+			out = append(out, arm("base", task, 0.10, 1000, yes, yes, yes)...)
+			out = append(out, arm("cand", task, candCost, 1000, candPass, candPass, candPass)...)
+		}
+		return out
+	}
+	tests := []struct {
+		name          string
+		th            Thresholds
+		trials        []Trial
+		verdict, rest string
+	}{
+		{"pass rate collapse alone", Thresholds{MaxRegressedTasks: 10}, build(no, 0.10), GateBlock, GateShip},
+		{"cost over the limit still blocks", Thresholds{MaxRegressedTasks: 10, MaxCostIncrease: f(0.2)}, build(no, 0.30), GateBlock, GateBlock},
+		{"regressed tasks still block", Thresholds{}, build(no, 0.10), GateBlock, GateBlock},
+		{"clean", Thresholds{}, build(yes, 0.10), GateShip, GateShip},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sc, err := BuildScorecard(gateSuite(t, tt.th), tt.trials, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g := sc.Comparisons[0].Gate
+			if g.Verdict != tt.verdict || g.VerdictExPassRate != tt.rest {
+				t.Fatalf("verdict %s ex-pass-rate %s, want %s / %s: %v", g.Verdict, g.VerdictExPassRate, tt.verdict, tt.rest, g.Reasons)
+			}
+		})
+	}
+}

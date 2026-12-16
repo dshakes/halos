@@ -191,6 +191,69 @@ func (a *app) cmdEvalOnline() *cobra.Command {
 	return c
 }
 
+// calibrationRow is one variant's line of `halo eval calibrate --output json`.
+type calibrationRow struct {
+	Variant string `json:"variant"`
+	eval.JudgeCalibration
+}
+
+func (a *app) cmdEvalCalibrate() *cobra.Command {
+	var scorecard, labels, rubric, out string
+	c := &cobra.Command{
+		Use:   "calibrate",
+		Short: "Correct a scorecard's judged pass rate for the judge's own error rates, from human labels",
+		Long: "Reads a scorecard and a JSONL file of human verdicts on judged trials (one object per line: " +
+			"{\"task\": ..., \"variant\": ..., \"repeat\": N, \"pass\": true|false}, the keys the scorecard's trials carry). " +
+			"From the labelled trials it estimates the judge's sensitivity (P(judge pass | human pass)) and specificity " +
+			"(P(judge fail | human fail)) and reports each variant's judged pass rate corrected by Rogan-Gladen with an interval " +
+			"(arXiv 2511.21140). It refuses when sensitivity + specificity <= 1, with fewer than 10 labels of either kind, when a label " +
+			"names a trial that is not in the scorecard or has no judge verdict, and for trials judged under another rubric version. " +
+			"The raw rate is never overwritten; --out writes the scorecard with the calibration added.",
+		Args: cobra.NoArgs,
+		RunE: func(_ *cobra.Command, _ []string) error {
+			b, err := os.ReadFile(scorecard) //nolint:gosec // operator-supplied path
+			if err != nil {
+				return fmt.Errorf("read scorecard: %w", err)
+			}
+			var sc eval.Scorecard
+			if err := json.Unmarshal(b, &sc); err != nil {
+				return fmt.Errorf("parse scorecard %s: %w", scorecard, err)
+			}
+			ls, err := eval.LoadLabels(labels)
+			if err != nil {
+				return err
+			}
+			if err := sc.Calibrate(ls, rubric); err != nil {
+				return err
+			}
+			if out != "" {
+				j, err := sc.JSON()
+				if err != nil {
+					return err
+				}
+				if err := writeFile(out, append(j, '\n'), 0o644); err != nil {
+					return fmt.Errorf("write scorecard: %w", err)
+				}
+			}
+			var rows []calibrationRow
+			for _, v := range sc.Variants {
+				if v.JudgeCalibration != nil {
+					rows = append(rows, calibrationRow{Variant: v.Name, JudgeCalibration: *v.JudgeCalibration})
+				}
+			}
+			return a.emit(rows, func() { fmt.Fprint(a.out, sc.CalibrationMarkdown()) })
+		},
+	}
+	c.Flags().StringVar(&scorecard, "scorecard", "", "scorecard JSON from `halo eval run --scorecard` (required)")
+	c.Flags().StringVar(&labels, "labels", "", "human verdicts, JSONL keyed by task, variant and repeat (required)")
+	c.Flags().StringVar(&rubric, "rubric", "", "rubric id@version to calibrate (default: the scorecard's only rubric)")
+	c.Flags().StringVar(&out, "out", "", "also write the scorecard with the calibration added to this file (may be the input)")
+	for _, f := range []string{"scorecard", "labels"} {
+		_ = c.MarkFlagRequired(f)
+	}
+	return c
+}
+
 func readPairKeys(files []string) ([][]byte, error) {
 	var keys [][]byte
 	for _, f := range files {

@@ -128,6 +128,33 @@ type ScorecardGate struct {
 	// MaxRegression is the largest allowed pass-rate drop vs the scorecard's
 	// control (0.02 = 2pp); a significantly worse comparison always fails.
 	MaxRegression float64 `yaml:"maxRegression,omitempty" json:"maxRegression,omitempty"`
+	// NonInferiorityMargin, when set, replaces MaxRegression's point-estimate
+	// rule with a decision on a confidence bound: the variant's pass rate must
+	// not be worse than the control's by more than this (0.02 = 2pp). Non-
+	// inferior when the lower bound of the two-sided (1-2*alpha) interval for
+	// variant - control is above -margin; inferior (fails) when the upper bound
+	// is below it; otherwise inconclusive (pending, never a pass). Exclusive
+	// with MaxRegression. A pointer so an explicit 0 is rejected, not ignored.
+	NonInferiorityMargin *float64 `yaml:"nonInferiorityMargin,omitempty" json:"nonInferiorityMargin,omitempty"`
+	// NonInferiorityAlpha is the one-sided level, in (0, 0.5); default 0.025
+	// (a 95% interval). Only with NonInferiorityMargin.
+	NonInferiorityAlpha *float64 `yaml:"nonInferiorityAlpha,omitempty" json:"nonInferiorityAlpha,omitempty"`
+	// MaxCostOfPassRatio is the largest allowed cost-of-pass relative to the
+	// control's (1.2 = a solved task may cost 20% more); 0 = none. Fails when
+	// the comparison's confidence interval is entirely above it, stays pending
+	// when the interval straddles it or cannot be estimated.
+	MaxCostOfPassRatio float64 `yaml:"maxCostOfPassRatio,omitempty" json:"maxCostOfPassRatio,omitempty"`
+}
+
+// DefaultNonInferiorityAlpha is NonInferiorityAlpha's default.
+const DefaultNonInferiorityAlpha = 0.025
+
+// NIAlpha is NonInferiorityAlpha with its default applied.
+func (g *ScorecardGate) NIAlpha() float64 {
+	if g.NonInferiorityAlpha == nil {
+		return DefaultNonInferiorityAlpha
+	}
+	return *g.NonInferiorityAlpha
 }
 
 // EffectivePercent is Percent with the ring-wide default (100) applied.
@@ -410,6 +437,25 @@ func (v *validator) rolloutSteps(p string, r *Rollout, exp *Experiment) {
 			}
 			if sc.MaxRegression < 0 || sc.MaxRegression > 1 {
 				v.errf(gp+".maxRegression", "%v must be in [0,1]", sc.MaxRegression)
+			}
+			if m := sc.NonInferiorityMargin; m != nil {
+				if !(*m > 0 && *m <= 1) {
+					v.errf(gp+".nonInferiorityMargin", "%v must be in (0,1]", *m)
+				}
+				if sc.MaxRegression > 0 {
+					v.errf(gp+".nonInferiorityMargin", "replaces maxRegression; set one of them")
+				}
+			}
+			if a := sc.NonInferiorityAlpha; a != nil {
+				if !(*a > 0 && *a < 0.5) {
+					v.errf(gp+".nonInferiorityAlpha", "%v must be in (0,0.5)", *a)
+				}
+				if sc.NonInferiorityMargin == nil {
+					v.errf(gp+".nonInferiorityAlpha", "needs nonInferiorityMargin")
+				}
+			}
+			if sc.MaxCostOfPassRatio < 0 {
+				v.errf(gp+".maxCostOfPassRatio", "%v must be >= 0", sc.MaxCostOfPassRatio)
 			}
 		}
 	}

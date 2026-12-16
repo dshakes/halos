@@ -542,3 +542,28 @@ func TestCommandsAreShellQuoted(t *testing.T) {
 		t.Errorf("push command argv %q (from %q)", got, gate)
 	}
 }
+
+// eval_scorecard returns the scorecard as written, so fields added to it (cost-of-pass
+// intervals, the cost-of-pass ratio, judge calibration) reach the agent with no per-tool code.
+func TestEvalScorecardCarriesNewFields(t *testing.T) {
+	dir := t.TempDir()
+	const sc = `{"suite":"s","control":"a","variants":[{"name":"b","pass1":0.5,"costOfPassUSD":0.3,
+	  "costOfPassCI":{"ciLo":0.2,"ciHi":0.4,"level":0.95,"tasks":60,"estimated":true,"method":"m"},"costOfPassNote":"n",
+	  "judgeCalibration":{"rubric":"q@1","n":50,"m1":20,"m0":20,"raw":0.64,"se":0.9,"sp":0.8,"corrected":0.63,"ciLo":0.4,"ciHi":0.8}}],
+	  "comparisons":[{"variant":"b","costOfPassRatio":{"ratio":1.2,"ciLo":1,"ciHi":1.4,"tasks":60}}]}`
+	p := filepath.Join(dir, "sc.json")
+	if err := os.WriteFile(p, []byte(sc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cs := connect(t, Options{PolicyDir: dir})
+	out, err := call(t, cs, "eval_scorecard", map[string]any{"path": p})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := out["scorecard"].(map[string]any)["variants"].([]any)[0].(map[string]any)
+	ci, cal := v["costOfPassCI"].(map[string]any), v["judgeCalibration"].(map[string]any)
+	ratio := out["scorecard"].(map[string]any)["comparisons"].([]any)[0].(map[string]any)["costOfPassRatio"].(map[string]any)
+	if ci["estimated"] != true || cal["corrected"] != 0.63 || cal["rubric"] != "q@1" || ratio["ratio"] != 1.2 {
+		t.Fatalf("new fields lost: %v", out)
+	}
+}
