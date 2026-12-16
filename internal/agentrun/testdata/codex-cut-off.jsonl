@@ -1,0 +1,2 @@
+{"type":"thread.started","thread_id":"t9"}
+{"type":"item.started","item":{"id":"c1","type":"command_execution","command":"go test ./...","status":"in_progress"}}

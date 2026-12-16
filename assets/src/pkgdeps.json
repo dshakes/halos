@@ -6,6 +6,7 @@
       "imports": [
         "cmd/halo/scaffold",
         "internal/a2a",
+        "internal/agentrun",
         "internal/bundle",
         "internal/cloudagents",
         "internal/cloudagents/workflow",
@@ -113,6 +114,10 @@
       ]
     },
     {
+      "path": "internal/agentrun",
+      "imports": []
+    },
+    {
       "path": "internal/assign",
       "imports": []
     },
@@ -194,6 +199,7 @@
     {
       "path": "internal/eval",
       "imports": [
+        "internal/agentrun",
         "internal/gateway",
         "internal/policy",
         "internal/shadow",

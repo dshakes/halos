@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"s2","model":"claude-sonnet","cwd":"/work"}
+{"type":"result","subtype":"error_max_turns","is_error":false,"num_turns":30,"session_id":"s2","total_cost_usd":1}
