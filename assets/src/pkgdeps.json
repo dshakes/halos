@@ -24,6 +24,7 @@
         "internal/impact",
         "internal/intent",
         "internal/ledger",
+        "internal/mcppin",
         "internal/mcpserver",
         "internal/onboard",
         "internal/pgstore",
@@ -376,6 +377,15 @@
       ]
     },
     {
+      "path": "internal/mcppin",
+      "imports": [
+        "internal/a2a",
+        "internal/fsutil",
+        "internal/policy",
+        "internal/supplychain"
+      ]
+    },
+    {
       "path": "internal/mcpserver",
       "imports": [
         "internal/copilot",
@@ -460,6 +470,7 @@
       "imports": [
         "internal/cloudagents/workflow",
         "internal/harness",
+        "internal/mcppin",
         "internal/policy",
         "internal/supplychain",
         "internal/toggle"

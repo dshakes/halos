@@ -84,6 +84,10 @@ type Org struct {
 	// path sources read by Load, remote sources fetched by the release
 	// build. Not part of the snapshot.
 	ArtifactContent map[string]*ArtifactContent `json:"-"`
+	// MCPToolLock is the raw mcp-tools.lock.json (nil when absent) and
+	// MCPToolLockErr why it could not be read (ADR-0044).
+	MCPToolLock    []byte `json:"-"`
+	MCPToolLockErr string `json:"-"`
 
 	// MCP is the approved MCP server registry (ADR-0029); omitted when unset,
 	// like Toggles.

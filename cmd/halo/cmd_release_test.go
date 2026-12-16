@@ -19,6 +19,10 @@ import (
 // Every in-process halo run defaults its signer state under XDG_STATE_HOME:
 // never touch the developer's real ~/.local/state.
 func TestMain(m *testing.M) {
+	if mode := os.Getenv("HALO_FAKE_MCP"); mode != "" {
+		runFakeMCP(mode) // the test binary re-executed as a stdio MCP server
+		return
+	}
 	dir, err := os.MkdirTemp("", "halo-state-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -35,6 +35,7 @@ Before finishing: `gofmt -l .` empty, `go build ./... && go vet ./... && go test
 - `internal/intent` intent-level requests to policy file changes. `internal/upgrade` upstream CLI/model watcher -> eval-gated PRs. `internal/onboard` core of `halo doctor`/`halo onboard`.
 - `internal/telemetry` OTel Collector config + halo.* metric mapping. `internal/storage` record log/KV seam; `internal/pgstore` Postgres backend (ADR-0021).
 - `internal/delivery/{mdm,devcontainer}` MDM and Dev Container exports. Helpers: `internal/docgen` + `internal/tools/gendocs` reference docs, `internal/yamledit` byte-splice YAML edits, `internal/fsutil`.
+- `internal/mcppin` MCP tool pinning (ADR-0044): lock/verify of tool definitions, description scan; `halo mcp tools lock|verify`; lock file `mcp-tools.lock.json`.
 - `internal/copilot` `halo copilot` (ADR-0035): the model drafts, validate/plan/impact/stats verify, a human approves. `internal/mcpserver` MCP server behind `halo mcp serve`. `plugins/claude-code` Claude Code plugin. `schemas/` JSON Schemas. `examples/acme-corp` example policy repo.
 
 ## Invariants (do not break; flag rather than bend)
