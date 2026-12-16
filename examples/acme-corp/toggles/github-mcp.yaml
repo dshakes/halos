@@ -6,7 +6,7 @@ kind: Toggle
 name: github-mcp
 description: GitHub MCP server (issues, PRs) for a slice of the canary ring
 owner: ai-platform
-expires: "2026-12-31"
+expires: "2099-12-31" # far future so the example never goes stale; real toggles expire in weeks
 default: false
 axis: client
 rules:
