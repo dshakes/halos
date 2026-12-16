@@ -1,13 +1,20 @@
 package policy
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"net"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/dshakes/halos/internal/supplychain"
 )
 
 // MCP server registry (ADR-0029): halos.yaml mcp lists the MCP servers the
@@ -84,7 +91,33 @@ type RegistryServer struct {
 	// only: a toggle naming it may deliver it).
 	Rings []string `yaml:"rings,omitempty" json:"rings,omitempty"`
 	Units []string `yaml:"units,omitempty" json:"units,omitempty"`
+	// PinTools opts the server into tool pinning (ADR-0044): its tool
+	// definitions (name, description, schemas, annotations) are locked in
+	// mcp-tools.lock.json by `halo mcp tools lock`, and a change after approval
+	// is a rug pull `halo mcp tools verify` reports. Validation fails when the
+	// lock has no entry for the server.
+	PinTools bool `yaml:"pinTools,omitempty" json:"pinTools,omitempty"`
+	// AllowToolFindings acknowledges scanner findings in locked tool
+	// descriptions, each by tool, rule and tool digest, with a reason.
+	AllowToolFindings []AllowToolFinding `yaml:"allowToolFindings,omitempty" json:"allowToolFindings,omitempty"`
 }
+
+// AllowToolFinding acknowledges one scanner rule on one tool. Digest is the
+// tool's digest in the lock ("sha256:<hex>"), so a changed definition is
+// scanned afresh and needs a new entry.
+type AllowToolFinding struct {
+	Tool   string `yaml:"tool" json:"tool"`
+	Rule   string `yaml:"rule" json:"rule"`
+	Digest string `yaml:"digest" json:"digest"`
+	Reason string `yaml:"reason" json:"reason"`
+}
+
+// MCPLockFile is the tool-definition lock (ADR-0044), at the root of the
+// policy repo. It travels in release bundles and is reviewed like policy.
+const MCPLockFile = "mcp-tools.lock.json"
+
+// maxMCPLock bounds the lock file Load reads.
+const maxMCPLock = 16 << 20
 
 // MCPPackage pins a stdio server's code.
 type MCPPackage struct {
@@ -228,6 +261,9 @@ type MCPPin struct {
 	// Units, when set, are the only units (and units below them) that get it;
 	// empty = every member of the ring.
 	Units []string `json:"units,omitempty"`
+	// ToolPin: the server's tool definitions are locked in the release's
+	// MCPToolLock (ADR-0044).
+	ToolPin bool `json:"toolPin,omitempty"`
 }
 
 // MCPPins lists the registry servers ring's members (or some of its units'
@@ -238,7 +274,7 @@ func (r *MCPRegistry) MCPPins(ring string) []MCPPin {
 	}
 	var out []MCPPin
 	for _, s := range r.Servers {
-		pin := MCPPin{ID: s.ID, URL: s.URL, Command: s.Resolved().Command, Package: s.Package}
+		pin := MCPPin{ID: s.ID, URL: s.URL, Command: s.Resolved().Command, Package: s.Package, ToolPin: s.PinTools}
 		switch {
 		case ring != "" && slices.Contains(s.Rings, ring):
 		case len(s.Units) > 0:
@@ -355,6 +391,9 @@ var (
 	mcpPackages    = []string{MCPPackageNPM, MCPPackagePyPI, MCPPackageOCI, MCPPackageBinary}
 )
 
+// IsMCPToolName reports whether s is an MCP tool name (1-128 of A-Z a-z 0-9 _ - .).
+func IsMCPToolName(s string) bool { return mcpToolRe.MatchString(s) }
+
 // mcpRegistry validates halos.yaml mcp, the tools and auth of every server a
 // profile, unit or toggle declares, and, in allowlist mode, that those name
 // only registry servers.
@@ -399,6 +438,7 @@ func (v *validator) mcpRegistry() {
 			}
 		}
 		v.mcpExtras(p, s.URL, s.Tools, s.Auth)
+		v.mcpToolPins(p, s)
 		if len(s.Rings)+len(s.Units) == 0 {
 			v.warnf(p, "no rings or units: rendered for nobody (approved only; a toggle naming it may deliver it)")
 		}
@@ -414,6 +454,13 @@ func (v *validator) mcpRegistry() {
 		}
 	}
 	v.mcpDeclared(r)
+	if lock, bad := v.org.lockTools(); bad == "" {
+		for _, id := range sortedKeys(lock) {
+			if s := r.Server(id); s == nil || !s.PinTools {
+				v.warnf(MCPLockFile, "locks server %q, which does not set pinTools: re-run `halo mcp tools lock --apply`", id)
+			}
+		}
+	}
 }
 
 // registryTransport checks that s has exactly one transport and a real pin.
@@ -566,4 +613,91 @@ func (v *validator) mcpDeclared(r *MCPRegistry) {
 			}
 		}
 	}
+}
+
+// mcpLockTools is what validation reads of the lock: each server's tool names
+// and digests. The full file is checked by internal/mcppin.
+type mcpLockTools map[string]map[string]string
+
+// loadMCPLock reads the lock at the policy repo root, if there is one. A
+// failure is kept for Validate rather than failing Load (as for artifacts).
+func (o *Org) loadMCPLock(dir string) {
+	p := filepath.Join(dir, MCPLockFile)
+	st, err := os.Lstat(p)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return
+	case err != nil:
+		o.MCPToolLockErr = err.Error()
+		return
+	case !st.Mode().IsRegular() || st.Size() > maxMCPLock:
+		o.MCPToolLockErr = fmt.Sprintf("%s must be a regular file of at most %d bytes", MCPLockFile, maxMCPLock)
+		return
+	}
+	if o.MCPToolLock, err = os.ReadFile(p); err != nil {
+		o.MCPToolLockErr = err.Error()
+	}
+}
+
+// lockTools indexes the loaded lock; nil, "" when there is none.
+func (o *Org) lockTools() (mcpLockTools, string) {
+	if o.MCPToolLockErr != "" {
+		return nil, o.MCPToolLockErr
+	}
+	if o.MCPToolLock == nil {
+		return nil, ""
+	}
+	var raw struct {
+		Servers map[string]struct {
+			Tools []struct {
+				Name   string `json:"name"`
+				Digest string `json:"digest"`
+			} `json:"tools"`
+		} `json:"servers"`
+	}
+	if err := json.Unmarshal(o.MCPToolLock, &raw); err != nil {
+		return nil, fmt.Sprintf("%s: %v", MCPLockFile, err)
+	}
+	out := mcpLockTools{}
+	for id, s := range raw.Servers {
+		out[id] = map[string]string{}
+		for _, t := range s.Tools {
+			out[id][t.Name] = t.Digest
+		}
+	}
+	return out, ""
+}
+
+// mcpToolPins checks one registry server's pinTools and allowToolFindings
+// against the lock file. It reads the repo only: no server is contacted.
+func (v *validator) mcpToolPins(p string, s RegistryServer) {
+	if !s.PinTools {
+		if len(s.AllowToolFindings) > 0 {
+			v.errf(p+".allowToolFindings", "set pinTools: true; findings are only acknowledged for pinned tool definitions")
+		}
+		return
+	}
+	lock, bad := v.org.lockTools()
+	switch {
+	case bad != "":
+		v.errf(p+".pinTools", "cannot read the tool lock: %s", bad)
+	case lock[s.ID] == nil:
+		v.errf(p+".pinTools", "%s has no entry for %q; run `halo mcp tools lock --apply` and review the lock in the pull request", MCPLockFile, s.ID)
+	}
+	for i, al := range s.AllowToolFindings {
+		ap := fmt.Sprintf("%s.allowToolFindings[%d]", p, i)
+		switch {
+		case !mcpToolRe.MatchString(al.Tool):
+			v.errf(ap+".tool", "%q is not an MCP tool name", al.Tool)
+		case !supplychain.KnownToolRule(al.Rule):
+			v.errf(ap+".rule", "unknown rule %q (see the MCP tool pinning guide for the rule ids)", al.Rule)
+		case !sha256Re.MatchString(al.Digest):
+			v.errf(ap+".digest", "%q must be the tool's digest sha256:<64 hex> from the lock", al.Digest)
+		case strings.TrimSpace(al.Reason) == "":
+			v.errf(ap+".reason", "a reason is required")
+		case lock[s.ID] != nil && lock[s.ID][al.Tool] != al.Digest:
+			v.warnf(ap, "tool %q is not locked with digest %s: the entry suppresses nothing; remove it", al.Tool, al.Digest)
+		}
+	}
+
 }

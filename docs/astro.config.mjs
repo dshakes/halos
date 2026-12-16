@@ -123,7 +123,7 @@ export default defineConfig({
             },
             {
               label: 'Deliver to machines',
-              items: ['guides/dev-containers', 'guides/coder-workspaces', 'guides/laptops-mdm', 'guides/ci-and-cloud-agents', 'guides/cloud-agents', 'guides/agent-identity', 'guides/agent-supply-chain', 'guides/mcp-registry', 'guides/egress-and-sandbox'],
+              items: ['guides/dev-containers', 'guides/coder-workspaces', 'guides/laptops-mdm', 'guides/ci-and-cloud-agents', 'guides/cloud-agents', 'guides/agent-identity', 'guides/agent-supply-chain', 'guides/mcp-registry', 'guides/mcp-tool-pinning', 'guides/egress-and-sandbox'],
             },
             {
               label: 'Run the gateway',

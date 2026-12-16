@@ -103,6 +103,10 @@ type Fetcher struct {
 	RootCAs *x509.CertPool
 }
 
+// HTTPClient is the SSRF-safe client Get uses, for callers that need other
+// request methods (MCP tool pinning, ADR-0044).
+func (f Fetcher) HTTPClient() *http.Client { return f.client() }
+
 func (f Fetcher) client() *http.Client {
 	d := &net.Dialer{Timeout: 5 * time.Second}
 	if !f.AllowPrivate {
