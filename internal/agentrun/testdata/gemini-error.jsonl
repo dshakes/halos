@@ -1,0 +1,2 @@
+{"type":"init","timestamp":"2026-12-15T10:00:00Z","session_id":"g2","model":"m"}
+{"type":"result","timestamp":"2026-12-15T10:00:01Z","status":"error","error":{"type":"api","message":"quota exceeded"}}

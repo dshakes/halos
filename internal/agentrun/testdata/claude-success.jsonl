@@ -1,0 +1,8 @@
+banner noise, not JSON
+{"type":"system","subtype":"init","session_id":"s1","model":"claude-sonnet","cwd":"/work","future_field":1}
+{"type":"assistant","message":{"content":[{"type":"text","text":"Reading."},{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"a.go"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"package a","is_error":false}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t2","content":[{"type":"text","text":"boom"}],"is_error":true}]}}
+{"type":"stream_event","event":{"type":"content_block_delta"}}
+{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"hmm"},{"type":"text","text":"Done."}]}}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":9000,"num_turns":3,"result":"Done.","session_id":"s1","total_cost_usd":0.42,"usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":100,"cache_creation_input_tokens":20,"new_thing":9}}
