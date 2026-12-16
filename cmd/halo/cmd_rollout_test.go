@@ -104,7 +104,7 @@ func TestRolloutAdvanceRefusesBreach(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(sc, []byte(strings.Replace(string(b), `"pass1": 0.767`, `"pass1": 0.5`, 1)), 0o644); err != nil {
+	if err := os.WriteFile(sc, []byte(strings.Replace(string(b), `"pass1": 0.745`, `"pass1": 0.5`, 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	f := filepath.Join(dir, "rollouts", "claude-code-2.1.300.yaml")

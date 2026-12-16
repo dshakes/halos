@@ -9,6 +9,7 @@ engine: halo-proxy
 baseURL: https://ai.codex.example
 protocols:
   codex: openai-responses
+  grok-build: openai-responses # same wire, so the same upstreams and failover
 auth:
   helperCommand: /usr/local/bin/codex-sso-token --audience halos-gateway
   ttlSeconds: 900
