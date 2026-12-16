@@ -5,31 +5,39 @@
 #
 # Needs Go, Docker (a throwaway registry:2 on 127.0.0.1:5056 so `halo upgrade
 # start` can read the GA ring's signed pointer), vhs (with ttyd) and ffmpeg.
-# The console walkthrough is recorded separately by record-console.sh.
+# The console walkthrough is recorded separately by record-console.mjs.
+#
+#   docs/scripts/record-media.sh            record every clip
+#   docs/scripts/record-media.sh run        record only the named clips (init upgrade simulate toggle gateway run)
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 out=$root/docs/public/media
 tmp=$(mktemp -d)
 trap 'docker rm -f halos-media-reg >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 mkdir -p "$out" "$tmp/bin"
+only="$*"
+want() { [ -z "$only" ] && return 0; case " $only " in *" $1 "*) return 0 ;; esac; return 1; }
 claude=${CLAUDE_VERSION:-2.1.286} # matches docs/src/data/terminal.json
 
 (cd "$root" && go build -o "$tmp/bin/halo" ./cmd/halo)
-docker run -d --name halos-media-reg -p 127.0.0.1:5056:5000 registry:2 >/dev/null
+if want upgrade || want simulate; then docker run -d --name halos-media-reg -p 127.0.0.1:5056:5000 registry:2 >/dev/null; fi
 export HALO_REGISTRY=127.0.0.1:5056/acme/halos HALO_KEY=$tmp/k/halo.key XDG_STATE_HOME=$tmp/state
 "$tmp/bin/halo" keys generate --out "$tmp/k" >/dev/null
 
 # Hidden setup each tape sources: the real binary first on PATH and a corona prompt.
 cat > "$tmp/env.sh" <<EOF
 export PATH="$tmp/bin:\$PATH" HALO_REGISTRY=$HALO_REGISTRY HALO_KEY=$HALO_KEY XDG_STATE_HOME=$XDG_STATE_HOME
+unalias -a 2>/dev/null # a developer's aliases (some add unsafe agent flags) must never reach a clip
 export PS1='\[\e[38;2;246;196;83m\]acme\[\e[38;2;255;106;61m\] ❯ \[\e[0m\]'
 EOF
 
 # Pre-stage: a fresh repo whose GA ring is published (the upgrade's baseline),
 # and a copy of the example repo for the toggle and gateway clips.
 mkdir -p "$tmp/fresh" "$tmp/up"
-(cd "$tmp/up" && halo=$tmp/bin/halo && $halo init --org acme >/dev/null &&
-  $halo release publish --ring ring3-ga --release-version 1.0.0 --plain-http --registry "$HALO_REGISTRY" --key "$HALO_KEY" >/dev/null)
+if want upgrade || want simulate; then
+  (cd "$tmp/up" && halo=$tmp/bin/halo && $halo init --org acme >/dev/null &&
+    $halo release publish --ring ring3-ga --release-version 1.0.0 --plain-http --registry "$HALO_REGISTRY" --key "$HALO_KEY" >/dev/null)
+fi
 cp -R "$root/examples/acme-corp" "$tmp/acme"
 
 theme='{"name":"Eclipse","background":"#0c0c10","foreground":"#f4f1ea","cursor":"#ffb547","selection":"#3a2410",
@@ -39,6 +47,7 @@ theme='{"name":"Eclipse","background":"#0c0c10","foreground":"#f4f1ea","cursor":
 # tape NAME DIR WIDTH HEIGHT FONTSIZE, then "cmd|pause" lines on stdin.
 tape() {
   local name=$1 dir=$2 w=$3 h=$4 fs=$5
+  want "$name" || { cat >/dev/null; return 0; }
   {
     printf 'Output "%s/%s.mp4"\nSet Shell bash\nSet Theme %s\n' "$tmp" "$name" "$(printf '%s' "$theme" | tr -d '\n')"
     printf 'Set FontFamily "Menlo"\nSet FontSize %s\nSet Width %s\nSet Height %s\nSet Padding 28\n' "$fs" "$w" "$h"
@@ -69,9 +78,20 @@ tape gateway "$tmp/acme" 1900 400 13 <<'EOF'
 halo gateway routes --user alice@acme.com|5s
 EOF
 
+# One command line, one option set, four vendors' flags. --print-command starts
+# nothing and needs no agent binary, credentials or network, so the output is the
+# same on every machine (`halo run --list` shows PATH state, so it is left out).
+tape run "$tmp/fresh" 1360 400 15 <<'EOF'
+halo run --agent claude --permission plan --print-command 'fix the failing test'|1800ms
+halo run --agent codex --permission plan --print-command 'fix the failing test'|1800ms
+halo run --agent gemini --permission plan --print-command 'fix the failing test'|1800ms
+halo run --agent cursor --permission plan --print-command 'fix the failing test'|4s
+EOF
+
 # Encode: VP9 WebM and H.264 MP4 for the page, a palette GIF for the README,
 # and a poster from the final frame (what a reduced-motion visitor sees).
-for n in init upgrade simulate toggle gateway; do
+for n in init upgrade simulate toggle gateway run; do
+  want $n || continue
   src=$tmp/$n.mp4 w=1280
   [ $n = gateway ] && w=1600 # widest table; keep it legible
   ffmpeg -loglevel error -y -i "$src" -an -c:v libvpx-vp9 -b:v 0 -crf 40 -row-mt 1 -vf scale=$w:-2 "$out/$n.webm"

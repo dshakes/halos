@@ -92,7 +92,7 @@ func TestValidateRollouts(t *testing.T) {
 		}, path: ".steps[2].gates.scorecard.nonInferiorityAlpha", msg: "(0,0.5)"},
 		{name: "non-inferiority alpha without margin", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) {
 			a := 0.05
-			r.Steps[2].Gates.Scorecard.NonInferiorityAlpha = &a
+			r.Steps[2].Gates.Scorecard.NonInferiorityMargin, r.Steps[2].Gates.Scorecard.NonInferiorityAlpha = nil, &a
 		}, path: ".steps[2].gates.scorecard.nonInferiorityAlpha", msg: "needs nonInferiorityMargin"},
 		{name: "negative cost-of-pass ratio", rollout: "claude-code-2.1.300", mut: func(_ *Org, r *Rollout) { r.Steps[2].Gates.Scorecard.MaxCostOfPassRatio = -1 }, path: ".steps[2].gates.scorecard.maxCostOfPassRatio", msg: ">= 0"},
 	}

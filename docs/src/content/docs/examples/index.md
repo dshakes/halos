@@ -13,10 +13,10 @@ Each example is a complete policy repo that `halo validate` passes with no error
 | [`direct-anthropic`](https://github.com/dshakes/halos/tree/main/examples/direct-anthropic) | `halo-proxy` to Anthropic | Claude Code | OIDC identity, model allowlist, secret denies, a draft traffic canary for a new Opus snapshot. |
 | [`bedrock-kong`](https://github.com/dshakes/halos/tree/main/examples/bedrock-kong) | Kong + `halo-kong`, auth gateway, orchestrator, Bedrock | Claude Code | `engine: kong`, managed-only MCP and hooks, a client toggle, a draft blue-green rollout with approval gates. |
 | [`multi-provider-failover`](https://github.com/dshakes/halos/tree/main/examples/multi-provider-failover) | `halo-proxy` to Anthropic, Bedrock and Vertex | Claude Code | Priority tiers, a 70/30 weighted split sticky per user, failover on 5xx/429, a draft A/B on route order. |
-| [`codex-heavy`](https://github.com/dshakes/halos/tree/main/examples/codex-heavy) | `halo-proxy` to OpenAI, Azure OpenAI as failover | Codex | `openai-responses` wire, env-var provider credentials, a toggle that adds an MCP server to part of a ring. |
+| [`codex-heavy`](https://github.com/dshakes/halos/tree/main/examples/codex-heavy) | `halo-proxy` to OpenAI, Azure OpenAI as failover | Codex, Grok Build | `openai-responses` wire shared by both agents, env-var provider credentials, a toggle that adds an MCP server to part of a ring. |
 | [`regulated`](https://github.com/dshakes/halos/tree/main/examples/regulated) | `halo-proxy` to Bedrock in one region | Claude Code | No web fetch, network tools denied, `sandboxRequired`, managed-only MCP and hooks, egress allowlist, self-service off, approval-gated rollout. |
 
-[`acme-corp`](https://github.com/dshakes/halos/tree/main/examples/acme-corp) is the full reference repo (three harnesses, four rings, experiments, toggles, rollouts, eval scorecards) that the docs use throughout.
+[`acme-corp`](https://github.com/dshakes/halos/tree/main/examples/acme-corp) is the full reference repo (three harnesses, four rings, experiments, toggles, rollouts with eval gates, eval scorecards, `halo run` option files) that the docs use throughout.
 
 Each example has a `README.md` with who it is for, the tree, and how to adopt it.
 

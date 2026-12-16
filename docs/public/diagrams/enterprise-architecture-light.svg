@@ -140,7 +140,7 @@ text{font-family:ui-sans-serif,-apple-system,Inter,'Segoe UI',sans-serif}
 <rect class="card" x="464" y="620" width="256" height="64" rx="12" filter="url(#sh)"/>
 <rect class="dcard" x="464.75" y="620.75" width="254.5" height="62.5" rx="11.25"/>
 <text class="k" x="476" y="638.5">UNVERIFIED</text>
-<text class="t td" x="476" y="656.5">Cursor CLI · OpenCode</text>
+<text class="t td" x="476" y="656.5">Cursor · OpenCode · Grok</text>
 <text class="s" x="476" y="674.5">adapters, not in uat-clis</text>
 <path class="la" d="M380 702L380 732"/>
 <path class="la hd" d="M376.6 726.5L380 732L383.4 726.5"/>

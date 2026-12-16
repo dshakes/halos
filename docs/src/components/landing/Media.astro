@@ -9,6 +9,7 @@ const clips = [
   { id: 'init', cmd: 'halo init', d: 'Scaffold a policy repo in simple mode, then validate it.' },
   { id: 'upgrade', cmd: 'halo upgrade start', d: 'Sign a canary channel and generate the experiment, rings and rollout for a Claude Code upgrade.' },
   { id: 'simulate', cmd: 'halo rollout simulate', d: 'Replay that rollout against an injected regression: it holds, then rolls back.' },
+  { id: 'run', cmd: 'halo run', d: 'One command and one option set, four vendors\' own flags. --print-command shows each and starts nothing.' },
   { id: 'toggle', cmd: 'halo toggle eval', d: 'Which toggles are on for alice, and why; then the same with one on the kill list.' },
   { id: 'gateway', cmd: 'halo gateway routes', d: 'The model route table a verified user hits, in failover order.' },
 ];
@@ -35,11 +36,11 @@ const c0 = clips[0];
 
   <figure class="mv mv-console">
     <div class="pbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">localhost:18080 · Halos console (make demo)</span></div>
-    <video data-mv controls muted loop playsinline preload="none" poster={m('console.jpg')} width="1280" height="800" aria-label="Console walkthrough: sign in, kill an experiment, open a feature toggle, propose a ramp as a PR, kill the toggle, then see both kills in the audit log">
+    <video data-mv controls muted loop playsinline preload="none" poster={m('console.jpg')} width="1280" height="800" aria-label="Console walkthrough: sign in, see what each of the seven agents enforces, kill an experiment, open a feature toggle, propose a ramp as a PR, kill the toggle, then see both kills in the audit log">
       <source src={m('console.webm')} type="video/webm" />
       <source src={m('console.mp4')} type="video/mp4" />
     </video>
-    <figcaption>Recorded on <code>make demo</code>: sign in as alice and kill the <code>opus-5-5-canary</code> experiment. Then open the <code>github-mcp</code> toggle, propose a ramp to 25% (a policy PR; a local branch in the demo), kill the toggle with a reason, and find both kills in the audit log. Kills take effect at the next kill-list poll: gateways every 10 s by default (2 s in the demo), halod every 60 s by default.</figcaption>
+    <figcaption>Recorded on <code>make demo</code>: sign in as alice and open Agents, the matrix of what each of the seven agents enforces and what Halos only warns about. Then kill the <code>opus-5-5-canary</code> experiment, open the <code>github-mcp</code> toggle, propose a ramp to 25% (a policy PR; a local branch in the demo), kill the toggle with a reason, and find both kills in the audit log. Kills take effect at the next kill-list poll: gateways every 10 s by default (2 s in the demo), halod every 60 s by default.</figcaption>
   </figure>
   <p class="media-src">Recorded from the real binaries; the orange cursor ring is the only overlay. Scripts: <a href="https://github.com/dshakes/halos/blob/main/docs/scripts/record-media.sh">record-media.sh</a> · <a href="https://github.com/dshakes/halos/blob/main/docs/scripts/record-console.mjs">record-console.mjs</a></p>
 </div>

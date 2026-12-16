@@ -16,6 +16,8 @@ Anthropic upstream for experiments.
 | `experiments/opus-5-5-canary.yaml` | Experiment | Traffic-axis canary: new Opus route for 5% of ring1 |
 | `experiments/claude-cli-2.1.3xx-ab.yaml` | Experiment | Client-axis A/B of a CLI upgrade |
 | `experiments/sonnet-next-shadow.yaml` | Experiment | Shadow: 5% of first-turn requests mirrored to a candidate |
+| `rollouts/claude-code-2.1.300.yaml` | Rollout | Client-axis upgrade ramp; its `canary-25` scorecard gate uses `nonInferiorityMargin` (pass rate) and `maxCostOfPassRatio` (cost per solved task), judged on `evals/claude-code-2.1.300.scorecard.json` (200 paired tasks, the least the cost gate will pass on) |
+| `.halos/run/review.yaml`, `.halos/run/edit.yaml` | `halo run` options | A read-only review and a workspace-edit run for `halo run --file`; check one with `halo run --file .halos/run/edit.yaml --agent claude --print-command "p"` (starts nothing). Review is refused for `grok`, which has no read-only mode. Kept in `.halos/` because the policy loader skips dot-dirs |
 | `units/payments/unit.yaml` | Unit | Business unit (IdP group `payments-eng`): narrower models, PCI deny rules, owned by `@acme/payments-platform` |
 | `units/payments/checkout/unit.yaml` | Unit | Team inside payments (`checkout-eng`): plan mode, push confirmation; tightens its parent only |
 
@@ -24,5 +26,5 @@ All experiments use mSPRT stopping with the `halo.*` metrics
 `halo.edit.accept_rate`, `halo.latency.p95_ms`).
 
 Each file carries a `yaml-language-server` comment pointing at `schemas/` for
-IDE autocomplete. ARNs, hostnames and versions are illustrative.
+IDE autocomplete. ARNs, hostnames, versions and the eval scorecard numbers are illustrative.
 Check it with `halo validate examples/acme-corp` (or `policy.Load` + `Validate`).

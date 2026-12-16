@@ -1,5 +1,5 @@
 // Records the console walkthrough on the landing page from a live `make demo`
-// stack: sign in as alice, open experiments, kill one, open a feature toggle and
+// stack: sign in as alice, open Agents (what each of the seven agents enforces), open experiments, kill one, open a feature toggle and
 // kill it too, then see the kills in the audit log. Drives headless Chrome over CDP (Node 22's WebSocket, no deps),
 // captures a screencast and encodes WebM + MP4 + GIF + a JPEG poster into
 // docs/public/media/console.*. Never hand-edit those.
@@ -84,7 +84,10 @@ try {
   await sleep(900);
   await click('a', 'alice@acme.com');                 // -> back to the console as alice
   await until(`location.port !== '18081' && document.body.innerText.includes('Running experiments')`);
-  await sleep(1800);
+  await sleep(1400);
+  await click('a', 'Agents');                         // the matrix: what each agent enforces vs only warns about
+  await until(`location.hash.includes('agents') && document.body.innerText.includes('Warns only')`);
+  await sleep(5000);
   await click('a', 'Experiments');
   await until(`document.body.innerText.includes('KILL SWITCH') || document.body.innerText.includes('Kill switch')`);
   await sleep(1400);

@@ -3126,7 +3126,7 @@ def enterprise_architecture():
     y = zb + GAP
     d.zone(X0, y, 712, 120, "Coding agents · wherever they run")
     box(IN, y + 40, 408, 64, "Claude Code · Codex · Gemini · Copilot", "real CLIs, pinned versions", "ci")
-    box(IN + 424, y + 40, 256, 64, "Cursor CLI · OpenCode", "adapters, not in uat-clis", "unv")
+    box(IN + 424, y + 40, 256, 64, "Cursor · OpenCode · Grok", "adapters, not in uat-clis", "unv")
     zb = y + 120
     down(380, zb + 2, zb + GAP - 4, "all model traffic", "accent")
 

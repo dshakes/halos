@@ -138,7 +138,7 @@ Fields the adapters cannot render are listed by `halo render` and `halo release 
 | Windows | No system-wide location, so nothing is rendered and the adapter warns that not even the always-approve lock applies |
 | Not rendered (warns) | `env`, `egress.*`, `sandbox.writableRoots`, `sandbox.protectedPaths`, `telemetry.attributes`, `mcp.tools.allow`, `mcp.auth`, `extensions.plugins.*`, `extensions.blockedMarketplaces`, `extensions.skills.pluginOnly`, `extensions.subagents.pluginOnly`, `extensions.outputStyle`, `extensions.artifacts`, `permissions.mode` values `acceptEdits` and `plan` |
 | MDM | macOS preference domain `ai.x.grok` (`requirements_toml_base64`) exists; **not rendered** by Halos |
-| Install | The adapter records the vendor's documented install command, but `Meta.Installer` is unset because the install script is not a verified artifact |
+| Install | The adapter records the vendor's documented install command, but `Meta.Installer` is unset because the install script is not a verified artifact. A release that pins Grok Build therefore carries no install artifact for it: `halod` governs a Grok Build already installed at the pinned version, and fails its install step ("no verified install artifact") when it is absent or at another version, unless `allowShellInstall` is on |
 | Headless | `grok --output-format=streaming-messages-json --single=<prompt>` through [`halo run`](/halos/guides/run-any-agent/) |
 | Status | Read from docs and source on 2026-12-15, never run. Unconfirmed: which Grok Build release first reads each key, that a Responses request reaches the gateway at `<base_url>/responses`, and whether `[permission]` rules and `[paths]` in the requirements layer are honored |
 
