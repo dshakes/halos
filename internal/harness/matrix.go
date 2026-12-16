@@ -10,3 +10,14 @@ func Matrix() map[string][]Capability {
 	}
 	return out
 }
+
+// AllCapabilities lists every capability an adapter can declare, in display
+// order. Matrix only reports what adapters support, so a capability no adapter
+// supports yet would otherwise be invisible; TestAllCapabilitiesCoversAdapters
+// keeps this list and the adapters in step.
+func AllCapabilities() []Capability {
+	return []Capability{
+		CapVersionPin, CapModelLock, CapMCPAllowlist, CapHooksLock, CapPermissions, CapGateway,
+		CapTelemetry, CapInstructions, CapHeaders, CapExtensions, CapSandbox, CapEgress,
+	}
+}

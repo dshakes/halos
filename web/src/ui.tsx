@@ -50,6 +50,14 @@ export function ago(iso: string, now = Date.now()): string {
 
 export const Empty = ({ children }: { children: ReactNode }) => <div className="px-4 py-10 text-center text-mute">{children}</div>;
 
+/** Text filter for a list page's card header: the same input Fleet and Toggles use. */
+export const FilterInput = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => (
+  <input className="h-8 w-44 rounded-md border border-line bg-panel px-2.5 text-[13px] outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40" placeholder={label} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+);
+
+/** Case-insensitive substring match of a filter over the given fields; an empty filter matches everything. */
+export const matches = (q: string, ...fields: (string | undefined)[]) => !q || fields.join(" ").toLowerCase().includes(q.toLowerCase());
+
 /** Turns transport failures into a sentence with a fix; server messages are already sentences and pass through. */
 export function humanError(error: unknown): string {
   const msg = error instanceof Error ? error.message : String(error);

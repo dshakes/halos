@@ -8,7 +8,7 @@ export function Debugger({ self }: { self?: string }) {
   const [user, setUser] = useState(self ?? "");
   const [groups, setGroups] = useState("");
   const [q, setQ] = useState({ user: self ?? "", groups: "" });
-  const { data, error, isFetching } = useWhoami(q.user, q.groups);
+  const { data, error, isFetching, isLoading } = useWhoami(q.user, q.groups);
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <Card title={self === undefined ? "Assignment debugger" : "Why do I get this setup?"} right={self === undefined && <span className="text-mute">resolve any user's ring and experiment variants</span>}>
@@ -19,6 +19,7 @@ export function Debugger({ self }: { self?: string }) {
         </form>
       </Card>
       {error && <ErrorBox error={error} />}
+      {isLoading && <Empty>Loading…</Empty>}
       {data && (
         <>
           <Card title="Ring" right={<span className="text-mute">from the user's IdP groups and the ring order in policy</span>}>

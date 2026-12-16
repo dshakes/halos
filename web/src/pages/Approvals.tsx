@@ -1,19 +1,23 @@
+import { useState } from "react";
 import { useDecide, useMe, useRequests } from "../api";
-import { Card, Empty, ErrorBox, Pill, ago, statusTone } from "../ui";
+import { Card, Empty, ErrorBox, FilterInput, Pill, ago, matches, statusTone } from "../ui";
 
 export function Approvals() {
   const { data, error, isLoading } = useRequests();
   const decide = useDecide();
   const me = useMe().data;
+  const [q, setQ] = useState("");
   if (error) return <ErrorBox error={error} />;
   if (isLoading || !data) return <Empty>Loading…</Empty>;
-  const pending = data.filter((r) => r.status === "pending" || r.status === "approving");
-  const done = data.filter((r) => !pending.includes(r));
+  const shown = data.filter((r) => matches(q, r.user, r.kind, r.item, r.ring, r.status));
+  const pending = shown.filter((r) => r.status === "pending" || r.status === "approving");
+  const done = shown.filter((r) => !pending.includes(r));
   return (
     <div className="space-y-5">
+      <div className="flex justify-end"><FilterInput value={q} onChange={setQ} label="Filter requests" /></div>
       {decide.error && <ErrorBox error={decide.error} />}
       <Card title={`Pending · ${pending.length}`} right={<span className="text-mute">approving opens a policy PR; a human merges it</span>}>
-        {pending.length === 0 ? <Empty>Inbox zero. Developers' requests from the Kiosk land here.</Empty> : pending.map((r) => (
+        {pending.length === 0 ? <Empty>{q ? "No pending request matches this filter." : "Inbox zero. Developers' requests from the Kiosk land here."}</Empty> : pending.map((r) => (
           <div key={r.id} className="grid items-center gap-3 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[1fr_auto] md:gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{r.user}</span><Pill>{r.kind}</Pill><span className="font-mono text-[12px]">{r.item}</span><span className="text-mute">{r.ring} · {ago(r.createdAt)}</span></div>
@@ -30,7 +34,7 @@ export function Approvals() {
         ))}
       </Card>
       <Card title="Decided">
-        {done.length === 0 ? <Empty>Nothing decided yet.</Empty> : done.map((r) => (
+        {done.length === 0 ? <Empty>{q ? "No decided request matches this filter." : "Nothing decided yet."}</Empty> : done.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5 last:border-0">
             <Pill tone={statusTone(r.status === "approved" ? "pass" : "fail")} dot>{r.status}</Pill>
             <span>{r.user}</span><span className="text-mute">{r.kind}</span><span className="font-mono text-[12px]">{r.item}</span>
