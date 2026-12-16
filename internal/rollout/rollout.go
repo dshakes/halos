@@ -371,6 +371,8 @@ func costOfPassCheck(g *GateResult, limit float64, c eval.Comparison) {
 		g.Status, g.Detail = GateFail, s+": confidently over the limit"
 	case r.CIHi > limit:
 		holdUnlessFailed(g, s+": interval straddles the limit; inconclusive")
+	case r.Tasks < stats.CostOfPassMinTasks:
+		holdUnlessFailed(g, fmt.Sprintf("%s: only %d tasks; the interval's upper bound is too optimistic below %d to pass a gate", s, r.Tasks, stats.CostOfPassMinTasks))
 	}
 }
 

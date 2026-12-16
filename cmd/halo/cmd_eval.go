@@ -203,7 +203,7 @@ func (a *app) cmdEvalCalibrate() *cobra.Command {
 		Use:   "calibrate",
 		Short: "Correct a scorecard's judged pass rate for the judge's own error rates, from human labels",
 		Long: "Reads a scorecard and a JSONL file of human verdicts on judged trials (one object per line: " +
-			"{\"task\": ..., \"variant\": ..., \"repeat\": N, \"pass\": true|false}, the keys the scorecard's trials carry). " +
+			"{\"task\": ..., \"variant\": ..., \"repeat\": N, \"pass\": true|false, \"rubric\": \"id@version\"}: the keys the scorecard's trials carry plus the rubric version the human judged against, which is required). " +
 			"From the labelled trials it estimates the judge's sensitivity (P(judge pass | human pass)) and specificity " +
 			"(P(judge fail | human fail)) and reports each variant's judged pass rate corrected by Rogan-Gladen with an interval " +
 			"(arXiv 2511.21140). It refuses when sensitivity + specificity <= 1, with fewer than 10 labels of either kind, when a label " +

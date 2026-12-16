@@ -202,7 +202,7 @@ func TestCostOfPassCoverage(t *testing.T) {
 	if testing.Short() {
 		runs = 200
 	}
-	for _, n := range []int{CostOfPassMinTasks, 100} {
+	for _, n := range []int{50, 100} {
 		rng := rand.New(rand.NewPCG(7, uint64(n)))
 		cover := 0
 		for r := range runs {
@@ -307,7 +307,39 @@ func TestJudgeCalibration(t *testing.T) {
 // at 4000 runs, so passing is not luck) and the upper edge guards against an
 // interval that has quietly become too wide to be useful.
 func TestJudgeCalibrationCoverage(t *testing.T) {
-	const n, m, se, sp = 200, 40, 0.9, 0.8
+	// m = 40: coverage near nominal at every true rate, including the edges
+	// (0.1 and 0.9), where an adjusted Wald interval is hardest. Measured at 20000
+	// runs: 0.957 / 0.955 / 0.956 / 0.965 at theta 0.1 / 0.3 / 0.6 / 0.9.
+	for _, theta := range []float64{0.1, 0.3, 0.6, 0.9} {
+		got := calCoverage(t, theta, 40)
+		t.Logf("theta=%.1f n=200 m1=m0=40: coverage %.4f (nominal 0.95)", theta, got)
+		if got < 0.93 || got > 0.985 {
+			t.Errorf("theta=%.1f m=40: coverage %.4f outside [0.93, 0.985]", theta, got)
+		}
+	}
+}
+
+// TestJudgeCalibrationCoverageFewLabels: at the minimum m = 10 labels per class the
+// paper's Agresti-Coull adjustment is conservative, not exact: an independent
+// 20000-run measurement gave 0.977-0.985 at theta 0.1-0.6 and 0.997-0.998 at 0.9,
+// intervals that are too wide rather than too narrow. So this asserts only
+// that coverage is not below nominal minus simulation error (0.93; 4000 runs
+// give a standard error of 0.0034), with no upper bound.
+func TestJudgeCalibrationCoverageFewLabels(t *testing.T) {
+	for _, theta := range []float64{0.1, 0.3, 0.6, 0.9} {
+		got := calCoverage(t, theta, CalMinLabels)
+		t.Logf("theta=%.1f n=200 m1=m0=%d: coverage %.4f (nominal 0.95; conservative is allowed)", theta, CalMinLabels, got)
+		if got < 0.93 {
+			t.Errorf("theta=%.1f m=%d: coverage %.4f < 0.93", theta, CalMinLabels, got)
+		}
+	}
+}
+
+// calCoverage is the share of runs whose 95% calibrated interval covers theta:
+// n = 200 judged trials, m labels per class, se = 0.9, sp = 0.8, seed 11 (4000 runs).
+func calCoverage(t *testing.T, theta float64, m int) float64 {
+	t.Helper()
+	const n, se, sp = 200, 0.9, 0.8
 	runs := 4000
 	if testing.Short() {
 		runs = 1000
@@ -321,23 +353,125 @@ func TestJudgeCalibrationCoverage(t *testing.T) {
 		}
 		return x
 	}
-	for _, theta := range []float64{0.3, 0.6} {
-		rng := rand.New(rand.NewPCG(11, 12))
-		cover := 0
-		for range runs {
-			x := draw(rng, n, theta*se+(1-theta)*(1-sp))
-			c, err := JudgeCalibration(x, n, draw(rng, m, se), m, draw(rng, m, sp), m, 0.05)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if c.CILo <= theta && theta <= c.CIHi {
-				cover++
+	rng := rand.New(rand.NewPCG(11, 12))
+	cover, refused := 0, 0
+	for range runs {
+		x := draw(rng, n, theta*se+(1-theta)*(1-sp))
+		c, err := JudgeCalibration(x, n, draw(rng, m, se), m, draw(rng, m, sp), m, 0.05)
+		if err != nil { // the code refuses a draw whose labels show no better than chance: the operator sees an error, not an interval
+			refused++
+			continue
+		}
+		if c.CILo <= theta && theta <= c.CIHi {
+			cover++
+		}
+	}
+	if refused > runs/100 {
+		t.Fatalf("theta=%.1f m=%d: %d of %d runs refused (expected about 1 in 10000 at m=10)", theta, m, refused, runs)
+	}
+	return float64(cover) / float64(runs-refused)
+}
+
+// costTask draws one task's shared effects: a cost scale lognormal(0, sd) and a
+// pass probability Beta(3,2) (the 3rd smallest of 4 uniforms).
+func costTask(rng *rand.Rand, sd float64) (scale, p float64) {
+	scale = math.Exp(sd * rng.NormFloat64())
+	u := []float64{rng.Float64(), rng.Float64(), rng.Float64(), rng.Float64()}
+	for a := range u {
+		for b := a + 1; b < len(u); b++ {
+			if u[b] < u[a] {
+				u[a], u[b] = u[b], u[a]
 			}
 		}
-		got := float64(cover) / float64(runs)
-		t.Logf("theta=%.1f n=%d m1=m0=%d: coverage %.4f of %d runs (nominal 0.95)", theta, n, m, got, runs)
-		if got < 0.93 || got > 0.985 {
-			t.Errorf("theta=%.1f: coverage %.4f outside [0.93, 0.985]", theta, got)
+	}
+	return scale, u[2]
+}
+
+// costAttempts is 3 attempts of one task: cost mult*scale*lognormal(0,1), pass with probability p.
+func costAttempts(rng *rand.Rand, scale, p, mult float64) (cost, passes float64) {
+	for range 3 {
+		cost += mult * scale * math.Exp(rng.NormFloat64())
+		if rng.Float64() < p {
+			passes++
+		}
+	}
+	return cost, passes
+}
+
+// TestCostOfPassBoundaryErrorRate states the direction the maxCostOfPassRatio
+// gate depends on. The gate passes when the paired ratio interval's upper bound
+// is at or under the limit, so with the true ratio equal to the limit (1.2) its
+// false-pass rate is P(upper bound <= 1.2), nominal 0.025 for a 95% interval.
+// Tasks are the same in both arms (shared cost scale and pass probability,
+// independent attempts: correlated attempts within a task). The variant costs
+// 1.2x per attempt; in "heterogeneous" the multiplier also varies by task
+// (1.2 * lognormal with mean 1), the hardest case measured.
+//
+// Measured, percentile interval, 2000 runs, 400 resamples, seed 7 (rng PCG(7, n)),
+// false-pass rate (cells: shared sd 0.5 / shared sd 1.0 / heterogeneous sd 0.5 /
+// heterogeneous sd 1.0):
+//
+//	n=20   0.049 / 0.046 / 0.062 / 0.065
+//	n=50   0.029 / 0.032 / 0.037 / 0.047
+//	n=100  0.026 / 0.032 / 0.036 / 0.035
+//	n=200  0.029 / 0.032 / 0.045 / 0.054
+//	n=400  0.025 / 0.029 / 0.035 / 0.044
+//
+// A BCa interval (jackknife over tasks, Efron 1987) measured on the same seeds
+// was no better for this ratio: 0.055/0.067/0.080/0.087 at n=20, 0.035/0.046/
+// 0.043/0.058 at 50, 0.035/0.044/0.042/0.053 at 100, 0.033/0.045/0.051/0.064 at
+// 200 and two-sided coverage 0.88-0.94 versus 0.90-0.95 for the percentile, so
+// it was not adopted. The single-arm interval is worse (upper bound at or under
+// the truth: 0.061 / 0.107 at 50 tasks, 0.036 / 0.062 at 200, sd 0.5 / 1.0; BCa
+// 0.052 / 0.090 and 0.035 / 0.048), which is why its warning stands until 200.
+//
+// The gate's stated level is therefore not nominal: it is at most about 0.055 at
+// 200 tasks. This test asserts that figure (<= 0.065 = the worst measured cell
+// plus two standard errors at 1000 runs) at 200 tasks, and asserts that the
+// error at 20 tasks really is above nominal (> 0.04), the reason for the
+// minimum task count. It runs 1000 runs, not 2000, to stay within seconds.
+func TestCostOfPassBoundaryErrorRate(t *testing.T) {
+	const limit = 1.2
+	runs := 1000
+	if testing.Short() {
+		runs = 300
+	}
+	cells := []struct {
+		name   string
+		sd     float64
+		hetero bool
+	}{{"shared sd 0.5", 0.5, false}, {"heterogeneous sd 1.0", 1.0, true}}
+	for _, n := range []int{20, CostOfPassMinTasks} {
+		for _, c := range cells {
+			rng := rand.New(rand.NewPCG(7, uint64(n)))
+			pass := 0
+			for r := range runs {
+				nc, dc, nt, dt := make([]float64, n), make([]float64, n), make([]float64, n), make([]float64, n)
+				for i := range n {
+					scale, p := costTask(rng, c.sd)
+					nc[i], dc[i] = costAttempts(rng, scale, p, 1)
+					mult := limit
+					if c.hetero {
+						mult *= math.Exp(0.5*rng.NormFloat64() - 0.125)
+					}
+					nt[i], dt[i] = costAttempts(rng, scale, p, mult)
+				}
+				q, _, err := PairedRatioOfRatiosBootstrap(nc, dc, nt, dt, 300, uint64(r+1), 0.05)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if q.CIHi <= limit {
+					pass++
+				}
+			}
+			got := float64(pass) / float64(runs)
+			t.Logf("n=%d %s: false-pass rate %.3f of %d runs (nominal 0.025)", n, c.name, got, runs)
+			switch {
+			case n == CostOfPassMinTasks && got > 0.065:
+				t.Errorf("n=%d %s: false-pass rate %.3f > 0.065", n, c.name, got)
+			case n == 20 && c.hetero && !testing.Short() && got <= 0.04:
+				t.Errorf("n=20 %s: false-pass rate %.3f is not above nominal; revisit CostOfPassMinTasks", c.name, got)
+			}
 		}
 	}
 }

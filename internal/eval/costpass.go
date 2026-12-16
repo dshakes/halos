@@ -55,7 +55,7 @@ func smallTasksWarning(n int) string {
 	if n >= stats.CostOfPassMinTasks {
 		return ""
 	}
-	return fmt.Sprintf("rests on %d tasks; below %d the percentile bootstrap interval is too narrow (measured coverage 88-93%% of a nominal 95%%)", n, stats.CostOfPassMinTasks)
+	return fmt.Sprintf("rests on %d tasks; below %d the percentile bootstrap upper bound is optimistic on skewed costs (measured chance of a bound at or under the truth: 3-6%% at 50-100 tasks, up to 13%% at 20, nominal 2.5%%), so a cost-of-pass gate stays pending", n, stats.CostOfPassMinTasks)
 }
 
 // isFlaky: the baseline outcome varies across its trials of the task.
