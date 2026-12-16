@@ -108,7 +108,7 @@ halo-server flags: `--saml-idp-metadata-file` or `--saml-idp-metadata-url` (http
 
 - **Good.** Enterprises on SAML-only IdPs can sign in without a broker; the security overview's "No SAML" gap closes.
 - **Good.** One identity path after verification: directory, grants, revocation, sessions and audit cannot drift between protocols.
-- **Bad.** Five new modules (`crewjam/saml`, `beevik/etree`, `russellhaering/goxmldsig`, `mattermost/xml-roundtrip-validator`, `jonboulle/clockwork`) and `golang.org/x/crypto` (crewjam's xmlenc imports `ripemd160`) in the server binary. x/crypto is held at v0.55.0, the newest release that keeps `go 1.25.0` (v0.56.0 and later require Go 1.26).
+- **Bad.** Five new modules (`crewjam/saml`, `beevik/etree`, `russellhaering/goxmldsig`, `mattermost/xml-roundtrip-validator`, `jonboulle/clockwork`) and `golang.org/x/crypto` (crewjam's xmlenc imports `ripemd160`) in the server binary. x/crypto is held at v0.55.0, the newest release that keeps `go 1.25.0` (v0.56.0 and later require Go 1.26). Update 2026-12-15: the hold is lifted. `crewjam/saml` v0.5.2, the release that fixes GO-2026-6909, requires x/crypto v0.58.0, so `go.mod` now says `go 1.26.0`; the toolchain was already 1.26.
 - **Bad.** No SAML single logout: `POST /auth/logout` ends Halos sessions; the IdP session is the IdP's.
 - **Neutral.** FIPS builds: the SAML path uses only standard-library crypto, but an IdP signing with RSA-SHA1 or encrypting with RSA-OAEP-SHA1 may be refused in `fips140=only` mode. Use SHA-256.
 
