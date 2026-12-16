@@ -48,7 +48,7 @@ func TestStreams(t *testing.T) {
 		want              []string
 	}{
 		{"claude success", "claude", "claude-success.jsonl", true, []string{
-			`{"type":"session.start","agent":"claude","session":"s1","model":"claude-sonnet","cwd":"/work"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"claude","session":"s1","model":"claude-sonnet","cwd":"/work"}`,
 			`{"type":"message","role":"assistant","text":"Reading."}`,
 			`{"type":"tool.call","id":"t1","name":"Read","input":{"file_path":"a.go"}}`,
 			`{"type":"tool.result","id":"t1","ok":true,"output":"package a"}`,
@@ -57,7 +57,7 @@ func TestStreams(t *testing.T) {
 			`{"type":"result","session":"s1","text":"Done.","ok":true,"turns":3,"durationMs":9000,"usage":{"inputTokens":130,"outputTokens":5,"cachedTokens":100},"costUSD":0.42}`,
 		}},
 		{"claude error_max_turns", "claude", "claude-max-turns.jsonl", true, []string{
-			`{"type":"session.start","agent":"claude","session":"s2","model":"claude-sonnet","cwd":"/work"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"claude","session":"s2","model":"claude-sonnet","cwd":"/work"}`,
 			`{"type":"error","message":"error_max_turns"}`,
 			`{"type":"result","session":"s2","ok":false,"turns":30,"costUSD":1}`,
 		}},
@@ -69,21 +69,21 @@ func TestStreams(t *testing.T) {
 			`{"type":"result","ok":false}`,
 		}},
 		{"codex tool success", "codex", "codex-tool-success.jsonl", true, []string{
-			`{"type":"session.start","agent":"codex","session":"01a0f7ec-6768-79e0-8d75-d2f691bb0380"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"codex","session":"01a0f7ec-6768-79e0-8d75-d2f691bb0380"}`,
 			`{"type":"tool.call","id":"item_0","name":"command_execution","input":{"command":"/bin/bash -lc 'echo 42 > answer.txt'"}}`,
 			`{"type":"tool.result","id":"item_0","ok":true}`,
 			`{"type":"message","role":"assistant","text":"UAT-MOCK-ANSWER tool step done"}`,
 			`{"type":"result","session":"01a0f7ec-6768-79e0-8d75-d2f691bb0380","text":"UAT-MOCK-ANSWER tool step done","ok":true,"usage":{"inputTokens":24,"outputTokens":14,"cachedTokens":0}}`,
 		}},
 		{"codex command failed", "codex", "codex-command-failed.jsonl", true, []string{
-			`{"type":"session.start","agent":"codex","session":"01a0f7ec-686f-7482-bbd1-f570dc0b0bcc"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"codex","session":"01a0f7ec-686f-7482-bbd1-f570dc0b0bcc"}`,
 			`{"type":"tool.call","id":"item_0","name":"command_execution","input":{"command":"/bin/bash -lc 'echo 42 > answer.txt'"}}`,
 			`{"type":"tool.result","id":"item_0","ok":false,"output":"/bin/bash: line 1: answer.txt: Is a directory\n"}`,
 			`{"type":"message","role":"assistant","text":"UAT-MOCK-ANSWER tool step done"}`,
 			`{"type":"result","session":"01a0f7ec-686f-7482-bbd1-f570dc0b0bcc","text":"UAT-MOCK-ANSWER tool step done","ok":true,"usage":{"inputTokens":24,"outputTokens":14,"cachedTokens":0}}`,
 		}},
 		{"gemini success", "gemini", "gemini-success.jsonl", true, []string{
-			`{"type":"session.start","agent":"gemini","session":"g1","model":"gemini-2.5-pro"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"gemini","session":"g1","model":"gemini-2.5-pro"}`,
 			`{"type":"message","role":"assistant","text":"Let me look."}`,
 			`{"type":"tool.call","id":"c1","name":"read_file","input":{"path":"a.go"}}`,
 			`{"type":"tool.result","id":"c1","ok":true,"output":"package a"}`,
@@ -94,12 +94,12 @@ func TestStreams(t *testing.T) {
 			`{"type":"result","session":"g1","text":"All fixed.","ok":true,"durationMs":8000,"usage":{"inputTokens":40,"outputTokens":10,"cachedTokens":30}}`,
 		}},
 		{"gemini error", "gemini", "gemini-error.jsonl", true, []string{
-			`{"type":"session.start","agent":"gemini","session":"g2","model":"m"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"gemini","session":"g2","model":"m"}`,
 			`{"type":"error","message":"quota exceeded"}`,
 			`{"type":"result","session":"g2","ok":false}`,
 		}},
 		{"grok streaming-messages-json", "grok", "grok-success.jsonl", true, []string{
-			`{"type":"session.start","agent":"grok","session":"abc123","model":"grok-4.6","cwd":"/repo"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"grok","session":"abc123","model":"grok-4.6","cwd":"/repo"}`,
 			`{"type":"message","role":"assistant","text":"Let me read the file."}`,
 			`{"type":"tool.call","id":"call_1","name":"read_file","input":{"path":"src/main.rs"}}`,
 			`{"type":"tool.result","id":"call_1","ok":true,"output":"fn main() {}"}`,
@@ -134,7 +134,7 @@ func TestCodexStreamEdges(t *testing.T) {
 	}{
 		{"cut off mid tool call", `{"type":"thread.started","thread_id":"t"}
 {"type":"item.started","item":{"id":"c1","type":"command_execution","command":"ls"}}`, false, false, []string{
-			`{"type":"session.start","agent":"codex","session":"t"}`,
+			`{"type":"session.start","schema":"halo.run/v1","agent":"codex","session":"t"}`,
 			`{"type":"tool.call","id":"c1","name":"command_execution","input":{"command":"ls"}}`,
 			`{"type":"tool.result","id":"c1","ok":false,"output":"no result: the run ended before the tool call completed"}`,
 		}},

@@ -47,7 +47,6 @@ func (grok) Command(o Options) (Command, []Unmapped, error) {
 		b.add("--deny=" + r)
 	}
 	u.no(OptMaxBudgetUSD, "Grok Build has no spend cap flag")
-	b.add(o.Extra...)
 	b.text("--single=", o.Prompt)
 	return b.command("", ""), u.out, nil
 }

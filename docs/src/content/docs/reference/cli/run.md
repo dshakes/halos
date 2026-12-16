@@ -8,7 +8,9 @@ Run a coding agent headlessly with one option set and one event stream (ADR-0043
 Starts the agent's own binary, which still reads its managed configuration, and
 translates its output into halo.run/v1 events. The prompt is the argument; - reads it from stdin.
 Without --json, only the final result text is printed. --print-command shows the command line
-and starts nothing. --file reads the same options from YAML; flags win.
+and starts nothing. --file reads the same options from YAML; flags win. Arguments after -- are
+refused: only mapped options reach the agent, and the agent starts without the environment
+variables that switch on auto-approval (a warning names each one dropped).
 
 Exit codes: 0 the agent reported success, 1 it did not (or could not start), 2 the request
 could not be run as given (usage, an option the agent cannot honour under --strict, or an
@@ -17,7 +19,7 @@ argument that selects a bypass-permissions or full-access mode, which is never p
 ## Usage
 
 ```console
-halo run [flags] <prompt|-> [-- agent args...]
+halo run [flags] <prompt|->
 ```
 
 ## Flags
@@ -40,6 +42,7 @@ halo run [flags] <prompt|-> [-- agent args...]
 | `--print-command` |  | bool | false | print the command line, environment additions and warnings; start nothing |
 | `--resume` |  | string |  | session id to continue |
 | `--strict` |  | bool | false | refuse to start when the agent cannot honour an option |
+| `--timeout` |  | duration | 0s | stop the agent and fail the run after this long, for example 10m (default: no limit) |
 
 ## Global flags
 

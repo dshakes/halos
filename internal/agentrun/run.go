@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"sort"
 	"strings"
 	"time"
 )
@@ -37,10 +38,19 @@ func Run(ctx context.Context, o Options, sink func(Event), stderr io.Writer) (Ev
 	for _, u := range unmapped {
 		sink(warning(fmt.Sprintf("%s: option %s not applied: %s", o.Agent, u.Option, u.Reason)))
 	}
+	env, dropped := childEnv(c.Env)
+	for _, k := range dropped { // the name only, never the value
+		sink(warning(fmt.Sprintf("%s: dropped %s from the agent's environment: it %s", o.Agent, k, forbiddenEnv[strings.ToUpper(k)])))
+	}
+	if o.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, o.Timeout)
+		defer cancel()
+	}
 	if stderr == nil {
 		stderr = os.Stderr
 	}
-	res := runProcess(ctx, d, o, c, sink, stderr)
+	res := runProcess(ctx, d, o, c, env, sink, stderr)
 	sink(res)
 	return res, nil
 }
@@ -54,7 +64,7 @@ func joinUnmapped(un []Unmapped) string {
 }
 
 // runProcess runs the command and returns the result event without sending it.
-func runProcess(ctx context.Context, d Driver, o Options, c Command, sink func(Event), stderr io.Writer) Event {
+func runProcess(ctx context.Context, d Driver, o Options, c Command, env []string, sink func(Event), stderr io.Writer) Event {
 	start := time.Now()
 	fail := func(msg string) Event {
 		sink(errorEvent(msg))
@@ -66,26 +76,30 @@ func runProcess(ctx context.Context, d Driver, o Options, c Command, sink func(E
 	}
 	cmd := exec.CommandContext(ctx, bin, c.Args[1:]...)
 	cmd.Dir = c.Dir
-	if len(c.Env) > 0 {
-		cmd.Env = append(os.Environ(), c.Env...)
-	}
+	cmd.Env = env
 	if c.Stdin != "" {
 		cmd.Stdin = strings.NewReader(c.Stdin)
 	}
 	cmd.Stderr = stderr
 	cmd.WaitDelay = killGrace
 	p := d.NewParser(o)
-	cmd.Stdout = &lineWriter{fn: func(line []byte) {
-		for _, ev := range p.Feed(line) {
-			sink(ev)
-		}
-	}}
+	lw := &lineWriter{
+		fn: func(line []byte) {
+			for _, ev := range p.Feed(line) {
+				sink(ev)
+			}
+		},
+		overflow: func() {
+			sink(warning(fmt.Sprintf("%s: dropped a stdout line longer than %d bytes", d.Name(), maxLine)))
+		},
+	}
+	cmd.Stdout = lw
 	err = cmd.Start()
 	if err != nil {
 		return fail(fmt.Sprintf("%s: start %s: %v", d.Name(), bin, err))
 	}
 	err = cmd.Wait()
-	cmd.Stdout.(*lineWriter).flush()
+	lw.flush()
 
 	evs, vendor := p.Finish()
 	for _, ev := range evs {
@@ -99,6 +113,8 @@ func runProcess(ctx context.Context, d Driver, o Options, c Command, sink func(E
 	failMsg := ""
 	var ee *exec.ExitError
 	switch {
+	case o.Timeout > 0 && errors.Is(ctx.Err(), context.DeadlineExceeded):
+		failMsg = fmt.Sprintf("%s: timed out after %s", d.Name(), o.Timeout)
 	case ctx.Err() != nil:
 		failMsg = fmt.Sprintf("%s: cancelled: %v", d.Name(), ctx.Err())
 	case errors.As(err, &ee):
@@ -124,30 +140,73 @@ func runProcess(ctx context.Context, d Driver, o Options, c Command, sink func(E
 	return res
 }
 
+// maxLine caps one stdout line. A longer line is dropped whole (a truncated
+// JSON fragment must not reach the parser) and the next line is read normally.
+const maxLine = 8 << 20
+
 // lineWriter splits what the child writes into lines for the parser, as it
 // arrives. Wait copies stdout through it, so Wait returning means every Write
 // is done.
 type lineWriter struct {
-	buf []byte
-	fn  func(line []byte)
+	buf      []byte
+	drop     bool // inside an over-long line, discarding until its newline
+	fn       func(line []byte)
+	overflow func() // called once per dropped line
 }
 
 func (w *lineWriter) Write(b []byte) (int, error) {
-	w.buf = append(w.buf, b...)
-	for {
-		i := bytes.IndexByte(w.buf, '\n')
-		if i < 0 {
-			return len(b), nil
+	n := len(b)
+	for len(b) > 0 {
+		i := bytes.IndexByte(b, '\n')
+		if w.drop {
+			if i < 0 {
+				break
+			}
+			w.drop, b = false, b[i+1:]
+			continue
 		}
-		w.fn(bytes.TrimRight(w.buf[:i], "\r"))
-		w.buf = w.buf[i+1:]
+		end := i
+		if i < 0 {
+			end = len(b)
+		}
+		if len(w.buf)+end > maxLine {
+			w.buf, w.drop = nil, i < 0
+			w.overflow()
+			if i < 0 {
+				break
+			}
+			b = b[i+1:]
+			continue
+		}
+		w.buf = append(w.buf, b[:end]...)
+		if i < 0 {
+			break
+		}
+		w.fn(bytes.TrimRight(w.buf, "\r"))
+		w.buf, b = w.buf[:0], b[i+1:]
 	}
+	return n, nil
 }
 
 // flush passes on a final line that had no newline.
 func (w *lineWriter) flush() {
-	if len(w.buf) > 0 {
+	if len(w.buf) > 0 && !w.drop {
 		w.fn(bytes.TrimRight(w.buf, "\r"))
-		w.buf = nil
 	}
+	w.buf = nil
+}
+
+// childEnv is the agent's environment: ours without the variables in
+// forbiddenEnv (returned by name), plus the driver's additions.
+func childEnv(add []string) (env, dropped []string) {
+	for _, e := range os.Environ() {
+		k, _, _ := strings.Cut(e, "=")
+		if _, bad := forbiddenEnv[strings.ToUpper(k)]; bad {
+			dropped = append(dropped, k)
+			continue
+		}
+		env = append(env, e)
+	}
+	sort.Strings(dropped)
+	return append(env, add...), dropped
 }

@@ -52,22 +52,29 @@ halo run --agent gemini --print-command "fix the failing test"
 | `agent` | `claude`, `codex`, `gemini`, `grok`, `copilot`, `cursor`, `opencode` |
 | `model` | Model name, passed through to the agent |
 | `cwd` | Working directory |
-| `permission` | `plan` (read only), `ask` (the agent's default; in headless mode an action that needs approval is denied), `edit` (file edits in the workspace without asking) |
+| `permission` | `plan` (read only), `ask` (the agent's default; in headless mode an action that needs approval is denied, except where the agent's default allows it, see below), `edit` (file edits in the workspace without asking) |
 | `allowTools`, `denyTools` | Tool rules in the agent's own syntax |
 | `appendSystemPrompt` | Text added to the agent's instructions |
 | `maxTurns`, `maxBudgetUSD` | Limits |
 | `effort` | Reasoning effort |
 | `resume` | Session id to continue |
+| `timeout` | Overall time limit for the run (for example `10m`); no limit by default |
 
-There is no option that maps to a bypass or full-access mode, and extra arguments after `--` are refused if they contain one.
+**No bypass, and no passthrough.** There is no option that maps to a bypass or full-access mode, and `halo run` accepts no passthrough arguments: anything after `--` is a usage error (exit 2). An earlier draft refused only passthrough arguments that selected a bypass mode. That cannot be sound: each vendor has flags that carry whole configurations (`--settings`, `--mcp-config` and their equivalents), and a denylist cannot bound seven vendors' flags. `halo run` is the common denominator; a caller who needs a vendor-specific flag runs the vendor CLI. The same refusal applies in the YAML file (there is no `extra` key). The drivers' own command lines still pass a bypass guard as defence in depth.
 
-**Unsupported options.** Each driver declares which options it maps. An option the chosen agent cannot honour produces a `warning` event and a line on stderr; with `--strict` the run is refused before the agent starts.
+**Environment.** The agent starts with the caller's environment minus the variables that by themselves switch on auto-approval (`COPILOT_ALLOW_ALL`, `COPILOT_ASSISTED_APPROVAL`, `OPENCODE_PERMISSION`; the list and its sources are in `internal/harness/FACTS.md`). One `warning` event names each variable dropped, never its value. Config-location variables (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME` and the like) are passed through: they are legitimate, and the vendor CLI run directly honours them too.
+
+**Allow rules.** An `allowTools` rule that grants an agent's shell tool with no restriction (the tool name alone, or an empty, `*` or `:*` specifier) or a bare `*` is refused with exit 2, because it auto-approves every command. Scoped rules such as `Bash(npm test:*)` and all deny rules are accepted.
+
+**Unsupported options.** Each driver declares which options it maps. An option the chosen agent cannot honour produces a `warning` event and a line on stderr; with `--strict` the run is refused before the agent starts. One exception: `permission: plan` that the agent cannot express (Grok Build documents no headless read-only mode) is refused outright, with or without `--strict`, because falling back to the agent's default would grant more than read only. An unmapped `edit` only falls back to less access, so it stays a warning.
+
+**Mode caveats.** `ask` is whatever the agent does by default: OpenCode's default agent allows tools, so `ask` there may still edit. Claude Code's `acceptEdits` (the `edit` mapping) also auto-approves a small set of filesystem commands (`mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`) inside the working directory, as the vendor defines that mode. Pair `edit` with a deny rule where that matters.
 
 **Events.** With `--json`, stdout is one JSON object per line, schema `halo.run/v1`:
 
 | `type` | Fields |
 |---|---|
-| `session.start` | `agent`, `session`, `model`, `cwd` |
+| `session.start` | `schema` (always `halo.run/v1`), `agent`, `session`, `model`, `cwd` |
 | `message` | `role`, `text` |
 | `tool.call` | `id`, `name`, `input` |
 | `tool.result` | `id`, `ok`, `output` |
@@ -75,7 +82,7 @@ There is no option that maps to a bypass or full-access mode, and extra argument
 | `error` | `message` |
 | `result` | `ok`, `text`, `session`, `turns`, `durationMs`, `usage` (`inputTokens`, `outputTokens`, `cachedTokens`), `costUSD` |
 
-`result` is always the last event and is emitted exactly once, including when the agent crashes or prints nothing parseable. Without `--json`, `halo run` prints the final text. The exit code is 0 when `result.ok` is true, 1 otherwise, 2 for a usage error.
+`result` is always the last event and is emitted exactly once, including when the agent crashes or prints nothing parseable. Without `--json`, `halo run` prints the final text, with control characters in it (and in warning and error lines) replaced by a visible escape so agent output cannot drive the terminal. The exit code is 0 when `result.ok` is true, 1 otherwise, 2 for a usage error. When `timeout` expires the agent is killed and the result is `ok: false` after an `error` event saying the run timed out after the duration, which a user cancel does not say. A single stdout line over 8 MiB is dropped whole with a `warning` event, never parsed in part.
 
 **Drivers** build the vendor command line and translate the vendor stream. `--print-command` prints the exact argv and environment additions and runs nothing, so the mapping can be reviewed and tested without spending credentials.
 

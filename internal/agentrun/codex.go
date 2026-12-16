@@ -36,7 +36,6 @@ func (codex) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptDenyTools, "codex exec takes no tool rules; they are config.toml or requirements.toml only")
 	u.no(OptMaxTurns, "codex exec has no turn limit")
 	u.no(OptMaxBudgetUSD, "codex exec has no spend cap")
-	b.add(o.Extra...)
 	if o.Resume != "" {
 		b.add("resume", o.Resume)
 	}
@@ -89,7 +88,7 @@ func (p *codexParser) Feed(line []byte) []Event {
 	switch str(m, "type") {
 	case "thread.started":
 		p.session = str(m, "thread_id")
-		return []Event{{Type: EvSessionStart, Agent: "codex", Session: p.session}}
+		return []Event{sessionStart("codex", p.session, "", "")}
 	case "turn.completed":
 		p.completed, p.errored = true, false
 		us := obj(m, "usage")

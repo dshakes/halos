@@ -77,7 +77,7 @@ func (p *plain) Feed(line []byte) []Event {
 
 func (p *plain) Finish() ([]Event, *Event) {
 	text := strings.TrimSpace(strings.Join(p.lines, "\n"))
-	evs := []Event{{Type: EvSessionStart, Agent: p.agent, Model: p.o.Model, Cwd: p.o.Cwd, Session: p.o.Resume}}
+	evs := []Event{sessionStart(p.agent, p.o.Resume, p.o.Model, p.o.Cwd)}
 	if text != "" {
 		evs = append(evs, Event{Type: EvMessage, Role: "assistant", Text: text})
 	}

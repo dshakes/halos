@@ -44,8 +44,8 @@ func TestRunPrintCommand(t *testing.T) {
 			[]string{"claude -p --output-format=stream-json --verbose", "dir: /w", "stdin: the prompt (3 bytes)"}, nil},
 		{"unmapped options are warnings", []string{"run", "--agent", "codex", "--max-turns", "3", "--allow-tool", "Edit", "--print-command", "fix"},
 			[]string{"warning: codex: option allowTools not applied: ", "warning: codex: option maxTurns not applied: "}, nil},
-		{"repeatable tool flags and extra args", []string{"run", "--agent", "claude", "--allow-tool", "Bash(git *)", "--allow-tool", "Edit", "--deny-tool", "Bash(rm *)", "--print-command", "fix", "--", "--add-dir=/x"},
-			[]string{"'--allowedTools=Bash(git *)' --allowedTools=Edit '--disallowedTools=Bash(rm *)' --add-dir=/x"}, nil},
+		{"repeatable tool flags", []string{"run", "--agent", "claude", "--allow-tool", "Bash(git *)", "--allow-tool", "Edit", "--deny-tool", "Bash(rm *)", "--print-command", "fix"},
+			[]string{"'--allowedTools=Bash(git *)' --allowedTools=Edit '--disallowedTools=Bash(rm *)'"}, nil},
 		{"every mapped option", []string{"run", "--agent", "claude", "--model", "sonnet", "--permission", "plan", "--append-system-prompt", "brief", "--max-turns", "4", "--max-budget-usd", "1.5", "--effort", "high", "--resume", "s1", "--print-command", "fix"},
 			[]string{"--permission-mode=plan --model=sonnet --effort=high --max-turns=4 --max-budget-usd=1.5 --append-system-prompt=brief --resume=s1"}, nil},
 	} {
@@ -136,6 +136,10 @@ func TestRunUsageErrors(t *testing.T) {
 	if err := os.WriteFile(badFile, []byte("agent: claude\nmodle: x\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	extraFile := filepath.Join(dir, "extra.yaml")
+	if err := os.WriteFile(extraFile, []byte("agent: claude\nextra: [--yolo]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
 		name string
 		args []string
@@ -150,9 +154,14 @@ func TestRunUsageErrors(t *testing.T) {
 		{"bad number", []string{"run", "--agent", "claude", "--max-turns", "many", "fix"}, "invalid argument"},
 		{"strict with unmapped option", []string{"run", "--agent", "gemini", "--max-turns", "3", "--strict", "--print-command", "fix"}, "--strict: gemini cannot honour maxTurns"},
 		{"plan the agent cannot enforce", []string{"run", "--agent", "grok", "--permission", "plan", "fix"}, "cannot enforce permission plan"},
-		{"bypass flag in extra", []string{"run", "--agent", "claude", "fix", "--", "--dangerously-skip-permissions"}, "refusing"},
-		{"bypass mode value in extra", []string{"run", "--agent", "claude", "fix", "--", "--permission-mode=bypassPermissions"}, "refusing"},
-		{"codex approval_policy never in extra", []string{"run", "--agent", "codex", "fix", "--", "-c", "approval_policy=never"}, "refusing"},
+		{"passthrough: bypass flag", []string{"run", "--agent", "claude", "fix", "--", "--dangerously-skip-permissions"}, "arguments after -- are not supported"},
+		{"passthrough: config-carrying flag", []string{"run", "--agent", "claude", "fix", "--", "--settings", "/tmp/s.json"}, "arguments after -- are not supported"},
+		{"passthrough: even a harmless one", []string{"run", "--agent", "claude", "--print-command", "fix", "--", "--add-dir=/x"}, "run the agent's own CLI"},
+		{"unscoped shell allow rule", []string{"run", "--agent", "claude", "--allow-tool", "Bash", "fix"}, "refusing allow rule"},
+		{"match-all shell allow rule", []string{"run", "--agent", "copilot", "--allow-tool", "shell(*)", "fix"}, "refusing allow rule"},
+		{"negative timeout", []string{"run", "--agent", "claude", "--timeout=-1s", "fix"}, "must not be negative"},
+		{"bad duration", []string{"run", "--agent", "claude", "--timeout", "soon", "fix"}, "invalid argument"},
+		{"extra key in file", []string{"run", "--agent", "claude", "--file", extraFile, "fix"}, "extra"},
 		{"unknown key in file", []string{"run", "--agent", "claude", "--file", badFile, "fix"}, "modle"},
 		{"missing file", []string{"run", "--agent", "claude", "--file", filepath.Join(dir, "nope.yaml"), "fix"}, "read --file"},
 	} {
@@ -168,7 +177,7 @@ func TestRunUsageErrors(t *testing.T) {
 // --file supplies options; flags win; the positional prompt wins over the file's.
 func TestRunFileMerge(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "run.yaml")
-	yaml := "agent: codex\nprompt: from file\nmodel: file-model\npermission: plan\nmaxTurns: 4\neffort: low\nextra: [--ephemeral]\n"
+	yaml := "agent: codex\nprompt: from file\nmodel: file-model\npermission: plan\nmaxTurns: 4\neffort: low\ntimeout: 90s\n"
 	if err := os.WriteFile(file, []byte(yaml), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -186,18 +195,18 @@ func TestRunFileMerge(t *testing.T) {
 	}
 
 	p := print() // the file alone
-	if got := strings.Join(p.Argv, " "); got != `codex exec --json --sandbox=read-only --model=file-model --config=model_reasoning_effort="low" --ephemeral -` || p.Stdin != "from file" {
+	if got := strings.Join(p.Argv, " "); got != `codex exec --json --sandbox=read-only --model=file-model --config=model_reasoning_effort="low" -` || p.Stdin != "from file" {
 		t.Errorf("file only: %q stdin %q", got, p.Stdin)
 	}
 	if len(p.Warnings) != 1 || !strings.Contains(p.Warnings[0], "maxTurns") {
 		t.Errorf("warnings %q: the file's maxTurns is unmapped for codex", p.Warnings)
 	}
 
-	p = print("--model", "flag-model", "--permission", "edit", "--effort", "high", "from flag", "--", "--skip-git-repo-check")
+	p = print("--model", "flag-model", "--permission", "edit", "--effort", "high", "from flag")
 	got := strings.Join(p.Argv, " ")
 	if !strings.Contains(got, "--model=flag-model") || !strings.Contains(got, "--sandbox=workspace-write") ||
 		!strings.Contains(got, `model_reasoning_effort="high"`) || strings.Contains(got, "file-model") ||
-		strings.Contains(got, "--ephemeral") || !strings.HasSuffix(got, "--skip-git-repo-check -") || p.Stdin != "from flag" {
+		p.Stdin != "from flag" {
 		t.Errorf("flags over file: %q stdin %q", got, p.Stdin)
 	}
 }
@@ -221,7 +230,7 @@ func TestRunExecution(t *testing.T) {
 		if code != 0 || len(lines) != 2 {
 			t.Fatalf("exit %d:\n%s", code, out)
 		}
-		if !strings.HasPrefix(lines[0], `{"type":"session.start","agent":"claude","session":"s1"`) ||
+		if !strings.HasPrefix(lines[0], `{"type":"session.start","schema":"halo.run/v1","agent":"claude","session":"s1"`) ||
 			lines[1] != `{"type":"result","session":"s1","text":"All done.","ok":true,"turns":2,"durationMs":`+durationOf(t, lines[1])+`,"costUSD":0.1}` {
 			t.Errorf("lines:\n%s", out)
 		}
@@ -266,4 +275,36 @@ func durationOf(t *testing.T, line string) string {
 		t.Fatalf("result has no durationMs: %s", line)
 	}
 	return strings.TrimSpace(strings.Split(strings.Split(line, `"durationMs":`)[1], ",")[0])
+}
+
+func TestVisible(t *testing.T) {
+	for in, want := range map[string]string{
+		"plain text\nline two\ttab":        "plain text\nline two\ttab",
+		"\x1b]0;pwned\x07":                 `\x1b]0;pwned\x07`,
+		"a\x1b[2Jb":                        `a\x1b[2Jb`,
+		"del\x7f nul\x00 cr\r":             `del\x7f nul\x00 cr\x0d`,
+		"c1 \u009b31m \u0085":              `c1 \u009b31m \u0085`,
+		"unicode \u00e9 \u4e16 \U0001f600": "unicode \u00e9 \u4e16 \U0001f600",
+	} {
+		if got := visible(in); got != want {
+			t.Errorf("visible(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// Agent text reaching a terminal is escaped in text mode; the JSON stream is
+// left to the encoder.
+func TestRunEscapesAgentText(t *testing.T) {
+	fakeAgentScript(t, "claude", `{"type":"result","subtype":"success","result":"hi \u001b[31mred"}`, 0)
+	code, out, _ := halo(t, "run", "--agent", "claude", "fix")
+	if code != 0 || out != "hi \\x1b[31mred\n" {
+		t.Errorf("exit %d stdout %q", code, out)
+	}
+}
+
+func TestRunTimeoutFlag(t *testing.T) {
+	code, out, _ := halo(t, "run", "--agent", "claude", "--timeout", "90s", "--json", "--print-command", "fix")
+	if code != 0 || !strings.Contains(out, `"argv"`) {
+		t.Errorf("exit %d %s", code, out)
+	}
 }
