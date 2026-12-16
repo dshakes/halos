@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"text/tabwriter"
+	"time"
 
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
@@ -37,14 +38,17 @@ func (a *app) cmdRun() *cobra.Command {
 		agent, model, cwd, perm, appendSys, effort string
 		resume                                     string
 		strict                                     bool
+		timeout                                    time.Duration
 	)
 	c := &cobra.Command{
-		Use:   "run [flags] <prompt|-> [-- agent args...]",
+		Use:   "run [flags] <prompt|->",
 		Short: "Run a coding agent headlessly with one option set and one event stream (ADR-0043)",
 		Long: "Starts the agent's own binary, which still reads its managed configuration, and\n" +
 			"translates its output into halo.run/v1 events. The prompt is the argument; - reads it from stdin.\n" +
 			"Without --json, only the final result text is printed. --print-command shows the command line\n" +
-			"and starts nothing. --file reads the same options from YAML; flags win.\n\n" +
+			"and starts nothing. --file reads the same options from YAML; flags win. Arguments after -- are\n" +
+			"refused: only mapped options reach the agent, and the agent starts without the environment\n" +
+			"variables that switch on auto-approval (a warning names each one dropped).\n\n" +
 			"Exit codes: 0 the agent reported success, 1 it did not (or could not start), 2 the request\n" +
 			"could not be run as given (usage, an option the agent cannot honour under --strict, or an\n" +
 			"argument that selects a bypass-permissions or full-access mode, which is never passed on).",
@@ -92,19 +96,20 @@ func (a *app) cmdRun() *cobra.Command {
 			if changed("max-budget-usd") {
 				o.MaxBudgetUSD = maxBudget
 			}
+			if changed("timeout") {
+				o.Timeout = timeout
+			}
 			if changed("strict") {
 				o.Strict = strict
 			}
-			pos, extra := args, []string(nil)
-			if d := cmd.ArgsLenAtDash(); d >= 0 {
-				pos, extra = args[:d], args[d:]
-				o.Extra = extra
+			if cmd.ArgsLenAtDash() >= 0 {
+				return usageErr(errors.New("arguments after -- are not supported: halo run passes only the options it maps, because a denylist cannot bound every vendor flag that carries configuration; to use a vendor-specific flag, run the agent's own CLI"))
 			}
-			if len(pos) > 1 {
-				return usageErr(fmt.Errorf("expected one prompt argument, got %d (quote the prompt)", len(pos)))
+			if len(args) > 1 {
+				return usageErr(fmt.Errorf("expected one prompt argument, got %d (quote the prompt)", len(args)))
 			}
-			if len(pos) == 1 {
-				o.Prompt = pos[0]
+			if len(args) == 1 {
+				o.Prompt = args[0]
 				if o.Prompt == "-" {
 					b, err := io.ReadAll(cmd.InOrStdin())
 					if err != nil {
@@ -143,6 +148,7 @@ func (a *app) cmdRun() *cobra.Command {
 	f.Float64Var(&maxBudget, "max-budget-usd", 0, "spend limit in USD")
 	f.StringVar(&effort, "effort", "", "reasoning effort")
 	f.StringVar(&resume, "resume", "", "session id to continue")
+	f.DurationVar(&timeout, "timeout", 0, "stop the agent and fail the run after this long, for example 10m (default: no limit)")
 	f.StringVar(&file, "file", "", "read options from this YAML file (flags win)")
 	f.BoolVar(&asJSON, "json", false, "write halo.run/v1 events, one JSON object per line, instead of the final text")
 	f.BoolVar(&strict, "strict", false, "refuse to start when the agent cannot honour an option")
@@ -264,9 +270,9 @@ func (a *app) runAgent(ctx context.Context, o agentrun.Options, asJSON bool) err
 		}
 		switch ev.Type {
 		case agentrun.EvWarning:
-			fmt.Fprintln(errw, "warning:", ev.Message)
+			fmt.Fprintln(errw, "warning:", visible(ev.Message))
 		case agentrun.EvError:
-			fmt.Fprintln(errw, "error:", ev.Message)
+			fmt.Fprintln(errw, "error:", visible(ev.Message))
 		}
 	}
 	res, err := agentrun.Run(ctx, o, sink, errw)
@@ -274,10 +280,30 @@ func (a *app) runAgent(ctx context.Context, o agentrun.Options, asJSON bool) err
 		return usageErr(err)
 	}
 	if !asJSON && res.Text != "" {
-		fmt.Fprintln(a.out, res.Text)
+		fmt.Fprintln(a.out, visible(res.Text))
 	}
 	if res.OK == nil || !*res.OK {
 		return &exitErr{code: exitError}
 	}
 	return nil
+}
+
+// visible replaces control characters in agent-originated text with a visible
+// escape, so printing it to a terminal cannot move the cursor, retitle the
+// window or inject input. Newline and tab are kept.
+func visible(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r == '\n' || r == '\t':
+			b.WriteRune(r)
+		case r < 0x20 || r == 0x7f:
+			fmt.Fprintf(&b, `\x%02x`, r)
+		case r >= 0x80 && r <= 0x9f:
+			fmt.Fprintf(&b, `\u%04x`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }

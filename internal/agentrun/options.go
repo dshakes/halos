@@ -9,10 +9,11 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // ErrUsage marks a request that cannot be run as given (bad option, refused
-// extra argument, unsupported option under Strict). Nothing was started.
+// allow rule that grants every shell command, unsupported option under Strict). Nothing was started.
 var ErrUsage = errors.New("usage")
 
 // Permission modes. Ask is the agent's own default; in a headless run an
@@ -55,9 +56,8 @@ type Options struct {
 	MaxBudgetUSD       float64  `yaml:"maxBudgetUSD,omitempty" json:"maxBudgetUSD,omitempty"`
 	Effort             string   `yaml:"effort,omitempty" json:"effort,omitempty"`
 	Resume             string   `yaml:"resume,omitempty" json:"resume,omitempty"` // session id to continue
-	// Extra is passed to the agent unchanged, after the mapped options. It is
-	// refused when it selects a bypass or full-access mode (see Guard).
-	Extra []string `yaml:"extra,omitempty" json:"extra,omitempty"`
+	// Timeout bounds the whole run; 0 means no limit.
+	Timeout time.Duration `yaml:"timeout,omitempty" json:"timeout,omitempty"`
 	// Strict refuses the run when the agent cannot honour an option.
 	Strict bool `yaml:"strict,omitempty" json:"strict,omitempty"`
 }
@@ -83,10 +83,10 @@ func (o Options) Validate() error {
 	if strings.TrimSpace(o.Prompt) == "" {
 		return fmt.Errorf("%w: prompt is empty", ErrUsage)
 	}
-	if o.MaxTurns < 0 || o.MaxBudgetUSD < 0 {
-		return fmt.Errorf("%w: maxTurns and maxBudgetUSD must not be negative", ErrUsage)
+	if o.MaxTurns < 0 || o.MaxBudgetUSD < 0 || o.Timeout < 0 {
+		return fmt.Errorf("%w: maxTurns, maxBudgetUSD and timeout must not be negative", ErrUsage)
 	}
-	return nil
+	return checkAllowRules(o.Agent, o.AllowTools)
 }
 
 // set reports which mappable options o sets.

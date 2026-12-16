@@ -33,7 +33,6 @@ func (gemini) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptMaxTurns, "gemini sets its turn limit in settings (model.maxSessionTurns), not by flag")
 	u.no(OptMaxBudgetUSD, "gemini has no spend cap")
 	u.no(OptEffort, "gemini has no reasoning-effort flag")
-	b.add(o.Extra...)
 	b.text("--prompt=", o.Prompt)
 	return b.command("", o.Cwd), u.out, nil
 }
@@ -79,7 +78,7 @@ func (p *geminiParser) Feed(line []byte) []Event {
 	switch typ {
 	case "init":
 		p.session = str(m, "session_id")
-		evs = append(evs, Event{Type: EvSessionStart, Agent: "gemini", Session: p.session, Model: str(m, "model")})
+		evs = append(evs, sessionStart("gemini", p.session, str(m, "model"), ""))
 	case "tool_use":
 		evs = append(evs, Event{Type: EvToolCall, ID: str(m, "tool_id"), Name: str(m, "tool_name"), Input: rawJSON(m["parameters"])})
 	case "tool_result":

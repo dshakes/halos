@@ -21,7 +21,7 @@ func base(agent string, mut func(*Options)) Options {
 func allSet(agent, perm string) Options {
 	return Options{Agent: agent, Prompt: "do it", Model: "m", Cwd: "/w", Permission: perm,
 		AllowTools: []string{"a"}, DenyTools: []string{"d"}, AppendSystemPrompt: "s",
-		MaxTurns: 3, MaxBudgetUSD: 0.5, Effort: "high", Resume: "abc", Extra: []string{"--foo"}}
+		MaxTurns: 3, MaxBudgetUSD: 0.5, Effort: "high", Resume: "abc"}
 }
 
 // Command mapping per driver: each permission mode, each option, and the
@@ -46,7 +46,7 @@ func TestCommandMapping(t *testing.T) {
 		{name: "claude all options", o: allSet("claude", "edit"), stdin: "do it", dir: "/w",
 			args: []string{"claude", "-p", "--output-format=stream-json", "--verbose", "--permission-mode=acceptEdits", "--model=m",
 				"--effort=high", "--max-turns=3", "--max-budget-usd=0.5", "--append-system-prompt=s", "--resume=abc",
-				"--allowedTools=a", "--disallowedTools=d", "--foo"}},
+				"--allowedTools=a", "--disallowedTools=d"}},
 
 		// codex: prompt on stdin ("-"), -C as --cd, resume is a subcommand placed after the options.
 		{name: "codex ask", o: base("codex", nil), stdin: "do it", args: []string{"codex", "exec", "--json", "-"}},
@@ -56,7 +56,7 @@ func TestCommandMapping(t *testing.T) {
 			args: []string{"codex", "exec", "--json", "--sandbox=workspace-write", "-"}},
 		{name: "codex all options", o: allSet("codex", "edit"), stdin: "do it",
 			args: []string{"codex", "exec", "--json", "--sandbox=workspace-write", "--model=m", "--cd=/w",
-				`--config=model_reasoning_effort="high"`, `--config=developer_instructions="s"`, "--foo", "resume", "abc", "-"},
+				`--config=model_reasoning_effort="high"`, `--config=developer_instructions="s"`, "resume", "abc", "-"},
 			unmapped: []string{"allowTools", "denyTools", "maxTurns", "maxBudgetUSD"}},
 		{name: "codex system prompt is a TOML string", o: base("codex", func(o *Options) { o.AppendSystemPrompt = "say \"hi\"\nnow" }), stdin: "do it",
 			args: []string{"codex", "exec", "--json", `--config=developer_instructions="say \"hi\"\nnow"`, "-"}},
@@ -70,7 +70,7 @@ func TestCommandMapping(t *testing.T) {
 			args: []string{"gemini", "--output-format=stream-json", "--approval-mode=auto_edit", "--prompt=do it"}},
 		{name: "gemini all options", o: allSet("gemini", "edit"), dir: "/w",
 			args: []string{"gemini", "--output-format=stream-json", "--approval-mode=auto_edit", "--model=m", "--resume=abc",
-				"--allowed-tools=a", "--foo", "--prompt=do it"},
+				"--allowed-tools=a", "--prompt=do it"},
 			unmapped: []string{"denyTools", "appendSystemPrompt", "maxTurns", "maxBudgetUSD", "effort"}},
 
 		// grok: --single=TEXT, --cwd; plan has no headless read-only mode.
@@ -83,7 +83,7 @@ func TestCommandMapping(t *testing.T) {
 			args: []string{"grok", "--output-format=streaming-messages-json", "--permission-mode=acceptEdits", "--single=do it"}},
 		{name: "grok all options", o: allSet("grok", "edit"),
 			args: []string{"grok", "--output-format=streaming-messages-json", "--permission-mode=acceptEdits", "--model=m", "--cwd=/w",
-				"--effort=high", "--max-turns=3", "--rules=s", "--resume=abc", "--allow=a", "--deny=d", "--foo", "--single=do it"},
+				"--effort=high", "--max-turns=3", "--rules=s", "--resume=abc", "--allow=a", "--deny=d", "--single=do it"},
 			unmapped: []string{"maxBudgetUSD"}},
 
 		// copilot: --prompt=TEXT, -C; edit is the "write" tool kind only.
@@ -94,7 +94,7 @@ func TestCommandMapping(t *testing.T) {
 			args: []string{"copilot", "-s", "--allow-tool=write", "--prompt=do it"}},
 		{name: "copilot all options", o: allSet("copilot", "edit"),
 			args: []string{"copilot", "-s", "--allow-tool=write", "--model=m", "-C", "/w", "--effort=high", "--resume=abc",
-				"--allow-tool=a", "--deny-tool=d", "--foo", "--prompt=do it"},
+				"--allow-tool=a", "--deny-tool=d", "--prompt=do it"},
 			unmapped: []string{"appendSystemPrompt", "maxTurns", "maxBudgetUSD"}},
 
 		// cursor: positional prompt last; edit would need --force, so it is unmapped.
@@ -104,7 +104,7 @@ func TestCommandMapping(t *testing.T) {
 		{name: "cursor edit is unmapped", o: base("cursor", func(o *Options) { o.Permission = "edit" }),
 			args: []string{"cursor-agent", "-p", "do it"}, unmapped: []string{"permission"}},
 		{name: "cursor all options", o: allSet("cursor", "plan"),
-			args:     []string{"cursor-agent", "-p", "--mode=plan", "--model=m", "--workspace=/w", "--resume=abc", "--foo", "do it"},
+			args:     []string{"cursor-agent", "-p", "--mode=plan", "--model=m", "--workspace=/w", "--resume=abc", "do it"},
 			unmapped: []string{"allowTools", "denyTools", "appendSystemPrompt", "maxTurns", "maxBudgetUSD", "effort"}},
 		{name: "cursor prompt that looks like a flag follows --", o: base("cursor", func(o *Options) { o.Prompt = "-x" }),
 			args: []string{"cursor-agent", "-p", "--", "-x"}},
@@ -116,7 +116,7 @@ func TestCommandMapping(t *testing.T) {
 		{name: "opencode edit is unmapped", o: base("opencode", func(o *Options) { o.Permission = "edit" }),
 			args: []string{"opencode", "run", "do it"}, unmapped: []string{"permission"}},
 		{name: "opencode all options", o: allSet("opencode", "plan"), dir: "/w",
-			args:     []string{"opencode", "run", "--agent=plan", "--model=m", "--session=abc", "--foo", "do it"},
+			args:     []string{"opencode", "run", "--agent=plan", "--model=m", "--session=abc", "do it"},
 			unmapped: []string{"allowTools", "denyTools", "appendSystemPrompt", "maxTurns", "maxBudgetUSD", "effort"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -214,8 +214,9 @@ func TestNoBypassInAnyMapping(t *testing.T) {
 	}
 }
 
-// What Extra and the request itself may not carry, whichever agent runs.
-func TestForbiddenExtraIsRefused(t *testing.T) {
+// Guard refuses these in any argv, whichever agent runs: it is the backstop
+// behind the drivers (halo run takes no passthrough arguments).
+func TestGuardRefusesBypassArgs(t *testing.T) {
 	forbidden := [][]string{
 		{"--dangerously-skip-permissions"},
 		{"--dangerously-skip-permissions=true"},
@@ -253,16 +254,14 @@ func TestForbiddenExtraIsRefused(t *testing.T) {
 		{"--force"},
 		{"--force=true"},
 		{"--auto"},
-		{"--settings", `{"permissions":{"defaultMode":"bypassPermissions"}}`},
 		{"--config", `permission_mode = "always-approve"`},
 		{"--ok", "--yolo"}, // after a benign argument
 		{"--", "--yolo"},   // after the end-of-options marker
 	}
 	for _, d := range Drivers() {
-		for _, extra := range forbidden {
-			o := base(d.Name(), func(o *Options) { o.Extra = extra })
-			if _, _, _, err := BuildCommand(o); !errors.Is(err, ErrUsage) {
-				t.Errorf("%s %q: err = %v, want a refusal", d.Name(), extra, err)
+		for _, args := range forbidden {
+			if err := Guard(d.Name(), args); !errors.Is(err, ErrUsage) {
+				t.Errorf("%s %q: err = %v, want a refusal", d.Name(), args, err)
 			}
 		}
 	}
@@ -279,9 +278,9 @@ func TestForbiddenExtraIsRefused(t *testing.T) {
 		{"cursor", []string{"-fp"}, true},
 		{"opencode", []string{"-f", "notes.txt"}, false}, // -f is --file there
 		{"codex", []string{"-y"}, false},
-		{"claude", []string{"--add-dir=/x", "--model-note=y"}, false},
+		{"claude", []string{"--add-dir=/x", "--model-note=y", "--settings-note"}, false},
 	} {
-		_, _, _, err := BuildCommand(base(tc.agent, func(o *Options) { o.Extra = tc.extra }))
+		err := Guard(tc.agent, tc.extra)
 		if got := errors.Is(err, ErrUsage); got != tc.want {
 			t.Errorf("%s %q: refused = %v (%v), want %v", tc.agent, tc.extra, got, err, tc.want)
 		}
@@ -293,7 +292,6 @@ func TestForbiddenExtraIsRefused(t *testing.T) {
 func TestFreeTextIsNotGuarded(t *testing.T) {
 	for _, d := range Drivers() {
 		o := allSet(d.Name(), "ask")
-		o.Extra = nil
 		o.Prompt = "explain mode=yolo and --yolo and bypassPermissions"
 		o.AppendSystemPrompt = "never use --dangerously-skip-permissions or approval_policy=never"
 		if _, _, _, err := BuildCommand(o); err != nil {
@@ -338,6 +336,7 @@ func TestValidate(t *testing.T) {
 		{"bad permission", Options{Agent: "claude", Prompt: "p", Permission: "yolo"}, "permission must be"},
 		{"empty prompt", Options{Agent: "claude", Prompt: "  "}, "prompt is empty"},
 		{"negative turns", Options{Agent: "claude", Prompt: "p", MaxTurns: -1}, "must not be negative"},
+		{"negative timeout", Options{Agent: "claude", Prompt: "p", Timeout: -1}, "must not be negative"},
 		{"negative budget", Options{Agent: "claude", Prompt: "p", MaxBudgetUSD: -1}, "must not be negative"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -349,5 +348,64 @@ func TestValidate(t *testing.T) {
 	}
 	if err := (Options{Agent: "claude", Prompt: "p"}).Validate(); err != nil {
 		t.Errorf("valid options: %v", err)
+	}
+}
+
+// An allow rule that grants a shell tool with no restriction is a bypass in
+// all but name; scoped rules and deny rules are fine.
+func TestAllowRules(t *testing.T) {
+	for _, tc := range []struct {
+		agent string
+		rule  string
+		want  bool // refused
+	}{
+		{"claude", "Bash", true},
+		{"claude", "bash", true},
+		{"claude", "Bash(*)", true},
+		{"claude", "Bash(:*)", true},
+		{"claude", "Bash()", true},
+		{"claude", "Bash( * )", true},
+		{"claude", "Bash(*:*)", true},
+		{"claude", "PowerShell", true},
+		{"claude", "Monitor", true},
+		{"claude", "Edit,Bash", true}, // two rules in one value
+		{"claude", "Edit Bash", true},
+		{"claude", "Edit Bash(git *)", false},
+		{"claude", "*", true},
+		{"claude", "Bash(npm test:*)", false},
+		{"claude", "Bash(git *)", false},
+		{"claude", "Bash(git commit, push)", false}, // a comma inside the parens is part of the specifier
+		{"claude", "Edit", false},
+		{"claude", "Read(*)", false},
+		{"gemini", "run_shell_command", true},
+		{"gemini", "run_shell_command(*)", true},
+		{"gemini", "run_shell_command(git)", false},
+		{"gemini", "read_file", false},
+		{"grok", "Bash", true},
+		{"grok", "Bash(*)", true},
+		{"grok", "run_terminal_cmd", true},
+		{"grok", "Bash(git commit:*)", false},
+		{"grok", "Read", false},
+		{"copilot", "shell", true},
+		{"copilot", "shell(*)", true},
+		{"copilot", "shell(:*)", true},
+		{"copilot", "shell(git:*)", false},
+		{"copilot", "shell(npm test)", false},
+		{"copilot", "write", false},
+		{"copilot", "*", true},
+		{"codex", "*", true},
+	} {
+		t.Run(tc.agent+" "+tc.rule, func(t *testing.T) {
+			_, _, _, err := BuildCommand(base(tc.agent, func(o *Options) { o.AllowTools = []string{tc.rule} }))
+			if got := errors.Is(err, ErrUsage); got != tc.want {
+				t.Errorf("refused = %v (%v), want %v", got, err, tc.want)
+			}
+		})
+	}
+	// Deny rules are unaffected.
+	for _, a := range []string{"claude", "grok", "gemini", "copilot"} {
+		if _, _, _, err := BuildCommand(base(a, func(o *Options) { o.DenyTools = []string{"Bash", "shell", "run_shell_command"} })); err != nil {
+			t.Errorf("%s deny: %v", a, err)
+		}
 	}
 }

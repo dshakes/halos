@@ -7,7 +7,9 @@ import (
 
 // Repo invariant 1: nothing rendered or launched by Halos selects a
 // bypass-permissions or full-access mode. These tables are the one place the
-// launcher enforces it, for driver output and for Options.Extra alike.
+// launcher enforces it. halo run takes no passthrough arguments (a denylist
+// cannot bound every vendor flag that carries configuration), so Guard is
+// defence in depth over what the drivers build.
 
 // forbiddenFlags are long flags that select such a mode in some agent. A flag
 // is matched in `--flag` and `--flag=value` spellings.
@@ -42,10 +44,17 @@ var forbiddenValues = map[string]bool{
 	"bypasspermissions": true, "danger-full-access": true, "yolo": true, "always-approve": true,
 }
 
-// forbiddenEnv are environment variables that switch a bypass mode on.
-var forbiddenEnv = map[string]bool{"COPILOT_ALLOW_ALL": true}
+// forbiddenEnv are environment variables that by themselves switch on
+// auto-approval. Run removes them from the agent's inherited environment (and
+// says so) because the child would otherwise start in that mode.
+// Sources: internal/harness/FACTS.md, "Headless run (halo run)".
+var forbiddenEnv = map[string]string{
+	"COPILOT_ALLOW_ALL":         "allows every tool, path and URL",
+	"COPILOT_ASSISTED_APPROVAL": "auto-approves permission requests",
+	"OPENCODE_PERMISSION":       "overrides the managed permission block",
+}
 
-func unquote(s string) string { return strings.Trim(s, `"'`) }
+func unquote(s string) string { return strings.Trim(strings.TrimSpace(s), `"'`) }
 
 // Guard refuses an argv element that selects a bypass or full-access mode for
 // agent. It also refuses `approval_policy=never` (codex -c). It returns an
@@ -82,8 +91,10 @@ func guardArg(agent, a string) error {
 			return refused(a, "selects a bypass or full-access mode")
 		}
 	}
-	if len(segs) == 2 && segs[0] == "approval_policy" && unquote(segs[1]) == "never" {
-		return refused(a, "never asks for approval")
+	for i := 0; i+1 < len(segs); i++ {
+		if strings.TrimSpace(segs[i]) == "approval_policy" && unquote(segs[i+1]) == "never" {
+			return refused(a, "never asks for approval")
+		}
 	}
 	return nil
 }
@@ -97,33 +108,12 @@ func isLetters(s string) bool {
 	return true
 }
 
-// GuardExtra is Guard plus a substring check, for arguments the caller wrote:
-// `--settings '{"permissions":{"defaultMode":"bypassPermissions"}}'` hides the
-// mode inside a JSON value.
-func GuardExtra(agent string, extra []string) error {
-	if err := Guard(agent, extra); err != nil {
-		return err
-	}
-	for _, a := range extra {
-		l := strings.ToLower(a)
-		for v := range forbiddenValues {
-			if strings.Contains(l, v) {
-				return refused(a, "mentions "+v)
-			}
-		}
-		if strings.Contains(l, "approval_policy") && strings.Contains(l, "never") {
-			return refused(a, "never asks for approval")
-		}
-	}
-	return nil
-}
-
 // GuardEnv refuses an environment addition that switches a bypass mode on.
 func GuardEnv(env []string) error {
 	for _, e := range env {
 		k, _, _ := strings.Cut(e, "=")
-		if forbiddenEnv[k] {
-			return refused(k, "switches a bypass mode on")
+		if why, ok := forbiddenEnv[strings.ToUpper(k)]; ok {
+			return refused(k, why)
 		}
 	}
 	return nil

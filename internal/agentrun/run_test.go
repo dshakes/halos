@@ -48,6 +48,19 @@ func fakeAgent(scenario string) int {
 		in, _ := os.ReadFile("/dev/stdin")
 		wd, _ := os.Getwd()
 		fmt.Printf("{\"type\":\"result\",\"subtype\":\"success\",\"result\":%q}\n", "stdin="+string(in)+" wd="+wd)
+	case "envdump": // plain agents: which of these variables the child inherited
+		for _, k := range []string{"COPILOT_ALLOW_ALL", "COPILOT_ASSISTED_APPROVAL", "OPENCODE_PERMISSION", "CLAUDE_CONFIG_DIR"} {
+			v, ok := os.LookupEnv(k)
+			fmt.Printf("%s set=%v value=%s\n", k, ok, v)
+		}
+	case "bigline": // a line over the cap with no newline, then a valid result
+		os.Stdout.Write([]byte(`{"type":"assistant","message":{"content":[{"type":"text","text":"`))
+		chunk := bytes.Repeat([]byte("x"), 1<<20)
+		for i := 0; i < 9; i++ {
+			os.Stdout.Write(chunk)
+		}
+		fmt.Println(`"}]}}`)
+		fmt.Println(`{"type":"result","subtype":"success","result":"after the big line"}`)
 	case "args": // plain agents: stdout is the answer
 		fmt.Println(strings.Join(os.Args[1:], "\n"))
 	}
@@ -329,12 +342,110 @@ func TestRunRefusals(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	for name, o := range map[string]Options{
 		"unknown agent": {Agent: "vim", Prompt: "p"},
-		"bypass extra":  {Agent: "claude", Prompt: "p", Extra: []string{"--dangerously-skip-permissions"}},
+		"shell allow":   {Agent: "claude", Prompt: "p", AllowTools: []string{"Bash"}},
 		"no prompt":     {Agent: "claude"},
 	} {
 		var c collected
 		if _, err := Run(context.Background(), o, c.sink, &bytes.Buffer{}); !errors.Is(err, ErrUsage) || len(c.evs) != 0 {
 			t.Errorf("%s: err %v events %v", name, err, c.types())
 		}
+	}
+}
+
+// The child never inherits a variable that switches on auto-approval: the run
+// drops it, says which (by name), and still passes other variables through.
+func TestRunDropsForbiddenEnv(t *testing.T) {
+	installFake(t, "copilot", "envdump", nil)
+	t.Setenv("COPILOT_ALLOW_ALL", "secret-value-1")
+	t.Setenv("COPILOT_ASSISTED_APPROVAL", "true")
+	t.Setenv("OPENCODE_PERMISSION", `{"bash":"allow"}`)
+	t.Setenv("CLAUDE_CONFIG_DIR", "/keep/me") // config location: not stripped
+	var c collected
+	res, err := Run(context.Background(), base("copilot", nil), c.sink, &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"COPILOT_ALLOW_ALL", "COPILOT_ASSISTED_APPROVAL", "OPENCODE_PERMISSION"} {
+		if !strings.Contains(res.Text, k+" set=false") {
+			t.Errorf("%s reached the child:\n%s", k, res.Text)
+		}
+	}
+	if !strings.Contains(res.Text, "CLAUDE_CONFIG_DIR set=true value=/keep/me") {
+		t.Errorf("config variable was stripped:\n%s", res.Text)
+	}
+	var warned []string
+	for _, ev := range c.evs {
+		if ev.Type == EvWarning {
+			warned = append(warned, ev.Message)
+		}
+	}
+	if len(warned) != 3 {
+		t.Fatalf("warnings %q, want one per dropped variable", warned)
+	}
+	for i, k := range []string{"COPILOT_ALLOW_ALL", "COPILOT_ASSISTED_APPROVAL", "OPENCODE_PERMISSION"} {
+		if !strings.Contains(warned[i], k) {
+			t.Errorf("warning %d = %q", i, warned[i])
+		}
+	}
+	if strings.Contains(strings.Join(warned, ""), "secret-value-1") || strings.Contains(strings.Join(warned, ""), `"bash"`) {
+		t.Errorf("a warning leaked a value: %q", warned)
+	}
+}
+
+// A line over the cap is dropped whole with one warning; the next line is read.
+func TestRunOverlongLine(t *testing.T) {
+	installFake(t, "claude", "bigline", nil)
+	var c collected
+	res, err := Run(context.Background(), base("claude", nil), c.sink, &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !*res.OK || res.Text != "after the big line" {
+		t.Errorf("result %+v", res)
+	}
+	var warns int
+	for _, ev := range c.evs {
+		if ev.Type == EvWarning && strings.Contains(ev.Message, "longer than") {
+			warns++
+		}
+		if ev.Type == EvMessage {
+			t.Errorf("a fragment of the long line was parsed: %.60s", ev.Text)
+		}
+	}
+	if warns != 1 {
+		t.Errorf("%d overflow warnings, want 1", warns)
+	}
+}
+
+func TestLineWriterCap(t *testing.T) {
+	var got []string
+	over := 0
+	w := &lineWriter{fn: func(l []byte) { got = append(got, string(l)) }, overflow: func() { over++ }}
+	big := bytes.Repeat([]byte("y"), maxLine+1)
+	w.Write([]byte("a\nb"))
+	w.Write([]byte("c\n"))
+	w.Write(big)           // no newline: dropped
+	w.Write([]byte("zzz")) // still the same line
+	w.Write([]byte("\nok\n"))
+	w.Write(append(append([]byte(nil), big...), '\n')) // over the cap in one write, newline included
+	w.Write([]byte("tail"))
+	w.flush()
+	if strings.Join(got, "|") != "a|bc|ok|tail" || over != 2 {
+		t.Errorf("lines %q overflow %d", got, over)
+	}
+}
+
+// --timeout ends the run with ok false and an error that says so, which is
+// not what a cancel says.
+func TestRunTimeout(t *testing.T) {
+	installFake(t, "claude", "hang", nil)
+	var c collected
+	res, err := Run(context.Background(), base("claude", func(o *Options) { o.Timeout = 300 * time.Millisecond }), c.sink, &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.finalResult(t)
+	if *res.OK || len(c.errors()) != 1 || !strings.Contains(c.errors()[0], "timed out after 300ms") || strings.Contains(c.errors()[0], "cancelled") {
+		t.Errorf("result %+v errors %q", res, c.errors())
 	}
 }

@@ -42,7 +42,6 @@ func (copilot) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptAppendSystemPrompt, "copilot reads instructions from files, it has no system-prompt flag")
 	u.no(OptMaxTurns, "copilot has no turn limit flag")
 	u.no(OptMaxBudgetUSD, "copilot's --max-ai-credits is AI credits per response, not USD")
-	b.add(o.Extra...)
 	b.text("--prompt=", o.Prompt)
 	return b.command("", ""), u.out, nil
 }
@@ -81,7 +80,6 @@ func (cursor) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptMaxTurns, "cursor has no turn limit flag")
 	u.no(OptMaxBudgetUSD, "cursor has no spend cap")
 	u.no(OptEffort, "cursor has no reasoning-effort flag")
-	b.add(o.Extra...)
 	b.positional(o.Prompt)
 	return b.command("", ""), u.out, nil
 }
@@ -117,7 +115,6 @@ func (opencode) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptMaxTurns, "opencode has no turn limit flag")
 	u.no(OptMaxBudgetUSD, "opencode has no spend cap")
 	u.no(OptEffort, "opencode has no reasoning-effort flag (a model #variant is the nearest control)")
-	b.add(o.Extra...)
 	b.positional(o.Prompt)
 	return b.command("", o.Cwd), u.out, nil
 }

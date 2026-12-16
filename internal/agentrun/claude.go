@@ -43,7 +43,6 @@ func (claude) Command(o Options) (Command, []Unmapped, error) {
 	for _, r := range o.DenyTools {
 		b.add("--disallowedTools=" + r)
 	}
-	b.add(o.Extra...)
 	return b.command(o.Prompt, o.Cwd), nil, nil
 }
 
@@ -64,7 +63,7 @@ func (p *claudeParser) Feed(line []byte) []Event {
 	switch str(m, "type") {
 	case "system":
 		if str(m, "subtype") == "init" {
-			return []Event{{Type: EvSessionStart, Agent: p.agent, Session: str(m, "session_id"), Model: str(m, "model"), Cwd: str(m, "cwd")}}
+			return []Event{sessionStart(p.agent, str(m, "session_id"), str(m, "model"), str(m, "cwd"))}
 		}
 	case "assistant":
 		var evs []Event

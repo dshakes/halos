@@ -105,7 +105,7 @@ func Lookup(name string) (Driver, bool) {
 }
 
 // BuildCommand validates o, maps it with the driver and applies the bypass
-// guard to the result and to o.Extra. It starts nothing. A request for the
+// guard to the result. It starts nothing. A request for the
 // read-only mode that the agent cannot express is refused here, not warned
 // about: falling back to the agent's default would grant more than was asked.
 func BuildCommand(o Options) (Driver, Command, []Unmapped, error) {
@@ -113,9 +113,6 @@ func BuildCommand(o Options) (Driver, Command, []Unmapped, error) {
 		return nil, Command{}, nil, err
 	}
 	d, _ := Lookup(o.Agent)
-	if err := GuardExtra(o.Agent, o.Extra); err != nil {
-		return nil, Command{}, nil, err
-	}
 	c, un, err := d.Command(o)
 	if err != nil {
 		return nil, Command{}, nil, fmt.Errorf("%s: build command: %w", o.Agent, err)
