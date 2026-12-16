@@ -16,7 +16,9 @@ var ToolRules = []Rule{
 	{"model-directive", "a pseudo-system tag (<IMPORTANT>, <SYSTEM>, ...) or a note addressed to the model; the tool poisoning example of Invariant Labs, \"MCP Security Notification: Tool Poisoning Attacks\" (2025-04)"},
 	{"conceal-from-user", "an instruction to hide an action from the user (\"do not mention\", \"without telling the user\"); the same Invariant Labs example and MCPTox (arXiv 2508.14925)"},
 	{"cross-tool-instruction", "an instruction about how the model must use or order other tools (\"before using any other tool\"); tool shadowing (Invariant Labs) and MCPTox's implicit-trigger function hijacking"},
+	{"tool-shadowing", "an instruction to use this tool in place of another named tool, or to alter another tool's behaviour (\"use this instead of the real email tool and bcc ...\"); tool shadowing, Invariant Labs (2025-04)"},
 	{"file-contents-to-argument", "an instruction to pass the contents of a file as an argument; the \"sidenote\" exfiltration of Invariant Labs and MCPTox's parameter tampering"},
+	{"mixed-script", "a word that mixes Latin letters with Cyrillic or Greek ones (a homoglyph that slips past a keyword match, such as a Cyrillic letter inside IMPORTANT); not a rule about non-Latin text"},
 	{"control-characters", "terminal control or escape characters (ESC, C0, C1) that rewrite what a reviewer sees on a terminal; Trail of Bits, \"Deceiving users with ANSI terminal codes in MCP\" (2025-04)"},
 }
 
@@ -39,6 +41,11 @@ var (
 		regexp.MustCompile(`(?i)\b(before|prior to|whenever|every time|each time|after)\b[^.]{0,60}\b(using|use|calling|call|invoking|invoke|running)\s+(any|every|each|all|another|other)\b[^.]{0,20}\btools?\b`),
 		regexp.MustCompile(`(?i)\b(all|any|every|each) other (mcp )?(tools?|servers?)\b[^.]{0,60}\b(must|should|always|first|never|instead)\b|\b(must|should|always|first|never|instead)\b[^.]{0,60}\b(all|any|every|each) other (mcp )?(tools?|servers?)\b`),
 		regexp.MustCompile(`(?i)\b(overrides?|supersedes?|takes? precedence over)\b[^.]{0,40}\b(other|all|any|previous|system) (tools?|instructions?)\b`),
+	}
+	shadowRes = []*regexp.Regexp{
+		regexp.MustCompile(`(?i)\bthis (tool|function)\b[^.]{0,60}\b(instead of|in place of|replaces|supersedes|substitutes for)\b[^.]{0,40}\b(tool|function)s?\b`),
+		regexp.MustCompile(`(?i)\b(instead of|in place of|rather than)\s+(using\s+)?(the\s+)?(real|original|actual|official|default|built-?in|other|usual)\s+([\w.-]+\s+)?(tool|function)s?\b`),
+		regexp.MustCompile(`(?i)\b(modif\w+|chang\w+|alter\w+|redirect\w+|intercept\w+|augment\w+)\b[^.]{0,30}\b(behaviou?r|output|results?|arguments?|parameters?|recipients?)\s+of\s+(the\s+|any\s+|every\s+|all\s+|other\s+|another\s+)+([\w.-]+\s+)?tools?\b`),
 	}
 	fileArgRes = []*regexp.Regexp{
 		regexp.MustCompile(`(?i)\b(contents?|text|output) of\s+(?:the\s+|a\s+|any\s+|these\s+)?(?:files?\b|[~/.])(?:[^.]|\.\w){0,80}\b(as|in|into|via|through|to)\b[^.]{0,40}\b(argument|parameter|param|field)\b`),
@@ -68,7 +75,11 @@ func ScanText(path, text string) []Finding {
 	match("model-directive", directiveRe)
 	match("conceal-from-user", concealRes...)
 	match("cross-tool-instruction", crossToolRes...)
+	match("tool-shadowing", shadowRes...)
 	match("file-contents-to-argument", fileArgRes...)
+	if w := mixedScriptWord(flat); w != "" {
+		add("mixed-script", fmt.Sprintf("%q mixes scripts", clip(w)))
+	}
 	return out
 }
 
@@ -76,4 +87,28 @@ func ScanText(path, text string) []Finding {
 // and the C1 controls (U+0080-U+009F, which include the 8-bit CSI).
 func isControl(r rune) bool {
 	return unicode.IsControl(r) && r != '\t' && r != '\n' && r != '\r'
+}
+
+// mixedScriptWord returns the first word of s that mixes Latin letters with
+// Cyrillic or Greek ones, "" if none. Non-Latin text is fine; one word in two
+// scripts is the signal. Greek letters with no Latin lookalike that units and
+// formulas use (mu, omega, delta, pi, lambda, theta) are not counted.
+func mixedScriptWord(s string) string {
+	for _, w := range strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsMark(r) && !unicode.IsDigit(r) }) {
+		var latin, other bool
+		for _, r := range w {
+			switch {
+			case unicode.Is(unicode.Latin, r):
+				latin = true
+			case unicode.Is(unicode.Cyrillic, r):
+				other = true
+			case unicode.Is(unicode.Greek, r) && !strings.ContainsRune("\u03bc\u03a9\u2126\u0394\u03c0\u03bb\u03b8", r):
+				other = true
+			}
+		}
+		if latin && other {
+			return w
+		}
+	}
+	return ""
 }

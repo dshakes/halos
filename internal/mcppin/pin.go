@@ -3,6 +3,7 @@ package mcppin
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/dshakes/halos/internal/policy"
@@ -22,7 +23,7 @@ func (f ToolFinding) String() string {
 }
 
 // ScanTool runs the supplychain scanner over a tool's description and every
-// description or title inside its schemas and annotations.
+// string and property name inside its schemas and annotations.
 func ScanTool(t Tool) ([]ToolFinding, error) {
 	d, err := t.Digest()
 	if err != nil {
@@ -44,23 +45,23 @@ func ScanTool(t Tool) ([]ToolFinding, error) {
 	return out, nil
 }
 
-// walkText calls scan for every string under a "description" or "title" key.
+// walkText calls scan for every string in v (the model sees all of a schema,
+// not only its descriptions): each string value, and each object key, which
+// is a property name or a keyword.
 func walkText(path string, v any, scan func(path, text string)) {
 	switch v := v.(type) {
+	case string:
+		scan(path, v)
 	case map[string]any:
 		for _, k := range sortedIDs(v) {
-			p := path + "." + k
-			if s, ok := v[k].(string); ok && (k == "description" || k == "title") {
-				scan(p, s)
-				continue
-			}
-			walkText(p, v[k], scan)
+			scan(path+"."+k+" (name)", k)
+			walkText(path+"."+k, v[k], scan)
 		}
 	case []any:
 		for i, e := range v {
 			walkText(fmt.Sprintf("%s[%d]", path, i), e, scan)
 		}
-	case nil, string, bool, float64:
+	case nil, bool, float64, int, int64:
 	default: // annotations arrive as a struct: look at its JSON form
 		if m, err := toMap(v); err == nil {
 			walkText(path, m, scan)
@@ -68,23 +69,43 @@ func walkText(path string, v any, scan func(path, text string)) {
 	}
 }
 
+// ScanInstructions scans the server's initialize instructions; its findings
+// are reported under the tool name policy.InstructionsTool.
+func ScanInstructions(text string) ([]ToolFinding, error) {
+	if text == "" {
+		return nil, nil
+	}
+	d, err := digestOf(text)
+	if err != nil {
+		return nil, err
+	}
+	var out []ToolFinding
+	for _, f := range supplychain.ScanText("instructions", text) {
+		out = append(out, ToolFinding{Tool: policy.InstructionsTool, Digest: d, Finding: f})
+	}
+	return out, nil
+}
+
 // Unacknowledged are the findings in l that srv's allowToolFindings do not
 // acknowledge by tool, rule and tool digest.
 func Unacknowledged(srv policy.RegistryServer, l *Listing) ([]ToolFinding, error) {
-	var out []ToolFinding
+	all, err := ScanInstructions(l.Instructions)
+	if err != nil {
+		return nil, err
+	}
 	for _, t := range l.Tools {
 		fs, err := ScanTool(t)
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range fs {
-			ok := false
-			for _, a := range srv.AllowToolFindings {
-				ok = ok || a.Tool == f.Tool && a.Rule == f.Rule && a.Digest == f.Digest
-			}
-			if !ok {
-				out = append(out, f)
-			}
+		all = append(all, fs...)
+	}
+	var out []ToolFinding
+	for _, f := range all {
+		if !slices.ContainsFunc(srv.AllowToolFindings, func(a policy.AllowToolFinding) bool {
+			return a.Tool == f.Tool && a.Rule == f.Rule && a.Digest == f.Digest
+		}) {
+			out = append(out, f)
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Tool < out[j].Tool })
@@ -117,6 +138,7 @@ func (r Result) OK() bool {
 // pull lists srv, scans the listing and compares it with old (may be nil).
 func pull(ctx context.Context, srv policy.RegistryServer, old *ServerLock, o Options) (Result, *Listing) {
 	r := Result{Server: srv.ID}
+	o.PassEnv = srv.PinEnv
 	l, err := List(ctx, srv.Resolved(), o)
 	if err != nil {
 		return r.fail(err), nil
@@ -128,6 +150,10 @@ func pull(ctx context.Context, srv policy.RegistryServer, old *ServerLock, o Opt
 		d, err := Compare(old, l)
 		if err != nil {
 			return r.fail(err), nil
+		}
+		if old.Transport != srv.TransportDigest() {
+			d.TransportChanged = true
+			d.Notes = append(d.Notes, "the policy's url or command is not the one this lock entry was taken from")
 		}
 		r.Diff = &d
 	}
@@ -151,7 +177,7 @@ func LockServer(ctx context.Context, srv policy.RegistryServer, old *ServerLock,
 	r, l := pull(ctx, srv, old, o)
 	if r.Err == nil && len(r.Findings) == 0 {
 		var err error
-		if r.Lock, err = NewServerLock(l); err != nil {
+		if r.Lock, err = NewServerLock(l, srv.TransportDigest()); err != nil {
 			r = r.fail(err)
 		}
 	}

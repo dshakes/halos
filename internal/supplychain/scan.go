@@ -149,16 +149,15 @@ func scanFile(p string, b []byte) []Finding {
 func hiddenRunes(line string, first bool) string {
 	var found []string
 	for i, r := range line {
-		switch {
-		case r == 0xFEFF && first && i == 0:
-		case r >= 0x200B && r <= 0x200D, r == 0x2060, r >= 0x2061 && r <= 0x2064, r == 0xFEFF, r == 0x180E:
-			found = append(found, fmt.Sprintf("U+%04X zero-width", r))
-		case r >= 0x202A && r <= 0x202E, r >= 0x2066 && r <= 0x2069:
-			found = append(found, fmt.Sprintf("U+%04X bidi control", r))
-		case r >= 0xE0000 && r <= 0xE007F:
-			found = append(found, fmt.Sprintf("U+%05X tag character", r))
-		case r >= 0xE0100 && r <= 0xE01EF:
-			found = append(found, fmt.Sprintf("U+%05X variation selector", r))
+		if r == 0xFEFF && first && i == 0 {
+			continue
+		}
+		if d := hiddenKind(r); d != "" {
+			if r >= 0x10000 {
+				found = append(found, fmt.Sprintf("U+%05X %s", r, d))
+			} else {
+				found = append(found, fmt.Sprintf("U+%04X %s", r, d))
+			}
 		}
 	}
 	if len(found) == 0 {
@@ -169,6 +168,30 @@ func hiddenRunes(line string, first bool) string {
 	}
 	return strings.Join(found, ", ")
 }
+
+// hiddenKind names why r is invisible to a reviewer ("" if it is not): the
+// zero-width and format characters, every Unicode Bidi_Control character
+// (U+061C, U+200E, U+200F, U+202A-U+202E, U+2066-U+2069), the line and
+// paragraph separators, tag characters and variation selectors.
+func hiddenKind(r rune) string {
+	switch {
+	case r >= 0x200B && r <= 0x200D, r == 0x2060, r >= 0x2061 && r <= 0x2064, r == 0xFEFF, r == 0x180E, r >= 0x206A && r <= 0x206F:
+		return "zero-width"
+	case r == 0x061C, r == 0x200E, r == 0x200F, r >= 0x202A && r <= 0x202E, r >= 0x2066 && r <= 0x2069:
+		return "bidi control"
+	case r == 0x2028, r == 0x2029:
+		return "line separator"
+	case r >= 0xE0000 && r <= 0xE007F:
+		return "tag character"
+	case r >= 0xE0100 && r <= 0xE01EF:
+		return "variation selector"
+	}
+	return ""
+}
+
+// HiddenRune reports whether r is an invisible or bidirectional-control
+// character (see hiddenKind).
+func HiddenRune(r rune) bool { return hiddenKind(r) != "" }
 
 // longBase64 returns the length of the longest base64 run in line of at
 // least minBase64 characters, skipping data:image/...;base64, payloads.

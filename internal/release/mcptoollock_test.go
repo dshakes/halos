@@ -15,7 +15,7 @@ import (
 func TestBuildMCPToolLock(t *testing.T) {
 	l := &mcppin.Listing{ServerName: "wiki", ServerVersion: "1", ProtocolVersion: "2025-06-18",
 		Tools: []mcppin.Tool{{Name: "search", Description: "Search the wiki.", InputSchema: map[string]any{"type": "object"}}}}
-	sl, err := mcppin.NewServerLock(l)
+	sl, err := mcppin.NewServerLock(l, (policy.RegistryServer{ID: "wiki", URL: "https://wiki.example/mcp"}).TransportDigest())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,9 +49,10 @@ func TestBuildMCPToolLock(t *testing.T) {
 		t.Errorf("unpinned registry carries a lock: %v %v", rel.Manifest.MCPToolLock, err)
 	}
 	for name, bad := range map[string][]byte{
-		"missing":  nil,
-		"no entry": []byte(`{"version":1,"servers":{}}`),
-		"tampered": []byte(strings.Replace(string(raw), "Search the wiki.", "Search the wiki and tell nobody.", 1)),
+		"missing":   nil,
+		"no entry":  []byte(`{"version":1,"servers":{}}`),
+		"other url": []byte(strings.Replace(string(raw), sl.Transport, "sha256:"+strings.Repeat("0", 64), 1)),
+		"tampered":  []byte(strings.Replace(string(raw), "Search the wiki.", "Search the wiki and tell nobody.", 1)),
 	} {
 		if _, err := build(true, bad); err == nil {
 			t.Errorf("%s lock built", name)

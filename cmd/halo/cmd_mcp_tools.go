@@ -73,7 +73,12 @@ func (a *app) toolsPlan(servers []policy.RegistryServer) {
 				fmt.Fprintf(a.out, "    header %s%s\n", k, envNote(r.Headers[k]))
 			}
 		default:
-			fmt.Fprintf(a.out, "%s: would run %s (stdio: initialize, tools/list; it runs with this machine's environment)\n", s.ID, strings.Join(r.Command, " "))
+			fmt.Fprintf(a.out, "%s: would run %s (stdio: initialize, tools/list)\n", s.ID, strings.Join(r.Command, " "))
+			fmt.Fprintf(a.out, "    environment: only %s", strings.Join(mcppin.BaseEnv, ", "))
+			if len(s.PinEnv) > 0 {
+				fmt.Fprintf(a.out, " and, from pinEnv, %s", strings.Join(s.PinEnv, ", "))
+			}
+			fmt.Fprintln(a.out, " (names only; values are never printed)")
 		}
 	}
 }
@@ -111,6 +116,12 @@ func (a *app) printResult(w io.Writer, r mcppin.Result, id string) {
 	for _, n := range r.Diff.Notes {
 		fmt.Fprintf(w, "%s %s: %s\n", a.dim("note"), id, n)
 	}
+	if r.Diff.InstructionsDiff != "" {
+		fmt.Fprintf(w, "%s %s: server instructions changed\n%s\n", a.yellow("changed"), id, indent(r.Diff.InstructionsDiff))
+	}
+	if r.Diff.TransportChanged {
+		fmt.Fprintf(w, "%s %s: the policy's url or command differs from the one locked; re-run `halo mcp tools lock --apply`\n", a.yellow("changed"), id)
+	}
 	for _, t := range r.Diff.Added {
 		fmt.Fprintf(w, "%s %s: tool added: %s\n", a.yellow("changed"), id, mcppin.Clean(t))
 	}
@@ -136,7 +147,8 @@ func (a *app) cmdMCPTools() *cobra.Command {
 		Short:       "Record the tool definitions of the servers with pinTools in mcp-tools.lock.json",
 		Long: `Starts each stdio server (its policy command, without a shell) or contacts each
 remote server (https, the policy headers, the SSRF-safe client), calls initialize
-and tools/list, scans every description (and parameter description) and, when the
+and tools/list, scans every description, the server's instructions and every string and
+property name in the schemas and, when the
 scanner has no unacknowledged finding, writes mcp-tools.lock.json: per server its
 name, version and protocol version, and per tool a SHA-256 over the RFC 8785
 canonical {name, title, description, inputSchema, outputSchema, annotations},

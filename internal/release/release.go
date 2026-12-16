@@ -316,8 +316,11 @@ func addMCPToolLock(m *Manifest, org *policy.Org, blobs map[string][]byte) error
 		return err
 	}
 	for _, id := range ids {
-		if lock.Servers[id] == nil {
+		switch e := lock.Servers[id]; {
+		case e == nil:
 			return fmt.Errorf("%s has no entry for pinned mcp server %q: run `halo mcp tools lock --apply`", policy.MCPLockFile, id)
+		case e.Transport != org.MCP.Server(id).TransportDigest():
+			return fmt.Errorf("%s entry for mcp server %q was taken from another url or command than the policy has: re-run `halo mcp tools lock --apply` and review the lock", policy.MCPLockFile, id)
 		}
 	}
 	sum := sha256.Sum256(org.MCPToolLock)
