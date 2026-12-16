@@ -26,3 +26,17 @@ func TestMatrix(t *testing.T) {
 		t.Errorf("names = %v", got)
 	}
 }
+
+func TestAllCapabilitiesCoversAdapters(t *testing.T) {
+	all := map[harness.Capability]bool{}
+	for _, c := range harness.AllCapabilities() {
+		all[c] = true
+	}
+	for n, caps := range harness.Matrix() {
+		for _, c := range caps {
+			if !all[c] {
+				t.Errorf("adapter %s declares %q, missing from AllCapabilities", n, c)
+			}
+		}
+	}
+}

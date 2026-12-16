@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useReleases, useRollout, useRollouts, type RolloutStep, type RolloutView } from "../api";
-import { Card, Empty, ErrorBox, Mono, Pill, ago, shortDigest, type Tone } from "../ui";
+import { Card, Empty, ErrorBox, FilterInput, Mono, Pill, ago, matches, shortDigest, type Tone } from "../ui";
 
 const rolloutTone = (s: string): Tone => (s === "active" ? "ok" : s === "paused" ? "warn" : s === "aborted" ? "bad" : s === "completed" ? "info" : "mute");
 const gateTone = (s: string): Tone => (s === "pass" ? "ok" : s === "fail" ? "bad" : "warn");
@@ -67,13 +68,15 @@ export function Rollouts({ name }: { name?: string }) {
 
 function RolloutList() {
   const { data, error, isLoading } = useRollouts();
+  const [q, setQ] = useState("");
   if (error) return <ErrorBox error={error} />;
   if (isLoading || !data) return <Empty>Loading…</Empty>;
+  const rows = data.filter((v) => matches(q, v.rollout.name, v.timeline.status, v.timeline.axis, v.timeline.change));
   return (
-    <Card title={`Rollouts · ${data.length}`} right={<span className="text-mute">changes are driven by PRs; the controller never merges</span>}>
-      {data.length === 0 ? <Empty>No rollouts defined. Add a <Mono>Rollout</Mono> to the policy repo, then run <Mono>halo rollout plan</Mono>.</Empty> : (
+    <Card title={`Rollouts · ${rows.length}/${data.length}`} right={<div className="flex flex-wrap items-center gap-2"><span className="text-mute">changes are driven by PRs; the controller never merges</span><FilterInput value={q} onChange={setQ} label="Filter rollouts" /></div>}>
+      {data.length === 0 ? <Empty>No rollouts defined. Add a <Mono>Rollout</Mono> to the policy repo, then run <Mono>halo rollout plan</Mono>.</Empty> : rows.length === 0 ? <Empty>No rollout matches this filter.</Empty> : (
         <ul>
-          {data.map((v) => {
+          {rows.map((v) => {
             const status = v.timeline.status;
             const steps = v.timeline.steps;
             const live = steps.find((s) => s.live);

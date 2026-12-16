@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useReleases, type ChannelRelease, type RingRelease } from "../api";
-import { Card, Empty, ErrorBox, Mono, Pill, StackBar, ago, shortDigest, type Tone } from "../ui";
+import { Card, Empty, ErrorBox, FilterInput, Mono, Pill, StackBar, ago, matches, shortDigest, type Tone } from "../ui";
 
 function span(sec: number): string {
   const s = Math.abs(sec);
@@ -91,16 +92,19 @@ function RingCard({ r }: { r: RingRelease }) {
 
 export function Releases() {
   const { data, error, isLoading } = useReleases();
+  const [q, setQ] = useState("");
   if (error) return <ErrorBox error={error} />;
   if (isLoading || !data) return <Empty>Loading…</Empty>;
+  const rings = data.rings.filter((r) => matches(q, r.ring, r.digest, ...r.channels.map((c) => c.channel)));
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3 text-mute">
+      <div className="flex flex-wrap items-center gap-3 text-mute">
         <span>Registry <Mono>{data.registry || "not configured"}</Mono></span>
         {data.stale && <Pill tone="warn" dot>showing cached state</Pill>}
         <span>Pointers are signature-verified before display.</span>
+        <span className="ml-auto"><FilterInput value={q} onChange={setQ} label="Filter rings or digests" /></span>
       </div>
-      {data.rings.length === 0 ? <Empty>No rings in policy.</Empty> : <div className="grid gap-5 lg:grid-cols-2">{data.rings.map((r) => <RingCard key={r.ring} r={r} />)}</div>}
+      {data.rings.length === 0 ? <Empty>No rings in policy.</Empty> : rings.length === 0 ? <Empty>No ring matches this filter.</Empty> : <div className="grid gap-5 lg:grid-cols-2">{rings.map((r) => <RingCard key={r.ring} r={r} />)}</div>}
     </div>
   );
 }

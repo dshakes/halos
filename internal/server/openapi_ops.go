@@ -303,6 +303,9 @@ var sessionOps = []apiOp{
 		errs: errMap(403, "Not a person, or the requester's own request.", 404, "Request not found.", 409, "Already decided or being decided.", 500, "The decision could not be stored or audited.", 503, msgStore)},
 
 	// ---- fleet, devices, releases ----
+	{route: "GET /api/v1/agents", id: "getAgents", tag: "Fleet", summary: "Harness adapters and the capabilities each enforces",
+		desc: "Every registered adapter with its executable, plus the full capability list. A capability an agent does not list is not enforced for it: the adapter warns in the release manifest instead.",
+		ok:   jsonOK(Agents{}, `{"capabilities":["version-pin","model-lock"],"agents":[{"name":"claude-code","binary":"claude","capabilities":["version-pin","model-lock"]}]}`)},
 	{route: "GET /api/v1/fleet", id: "getFleet", tag: "Fleet", summary: "Hosts, per-ring stats and drift", ok: jsonOK(FleetResponse{}, `{"hosts":[],"rings":[],"total":0,"driftHosts":0}`)},
 	{route: "GET /api/v1/devices", id: "listDevices", tag: "Devices", summary: "Enrolled devices", ok: jsonOK([]Device{}, `[]`)},
 	{route: "GET /api/v1/devices/{id}", id: "getDevice", tag: "Devices", summary: "One device with its recent reports",
