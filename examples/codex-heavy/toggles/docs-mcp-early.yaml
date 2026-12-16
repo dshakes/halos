@@ -6,7 +6,7 @@ kind: Toggle
 name: docs-mcp-early
 description: API-reference MCP server for part of the early ring
 owner: ai-platform
-expires: "2027-03-31"
+expires: "2099-12-31" # far future so the example never goes stale; real toggles expire in weeks
 default: false
 axis: client
 rules:

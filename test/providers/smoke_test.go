@@ -71,7 +71,7 @@ func providers() []provider {
 			upstream: func(*testing.T) string {
 				return "{kind: openai, url: https://api.openai.com, credential: {env: OPENAI_API_KEY}}"
 			},
-			model: envOr("HALO_SMOKE_OPENAI_MODEL", "gpt-5-nano"),
+			model: envOr("HALO_SMOKE_OPENAI_MODEL", "gpt-6-luna"),
 		},
 		{
 			name: "gemini", kind: "gemini", harness: "gemini-cli", wire: "gemini",
@@ -303,7 +303,7 @@ func smoke(t *testing.T, bins map[string]string, p provider) {
 	case "openai-responses":
 		path = "/v1/responses"
 		streamPath = path
-		// 256, not 16: reasoning models (gpt-5-nano) spend the budget on reasoning
+		// 256, not 16: reasoning models (gpt-6-luna) spend the budget on reasoning
 		// first, and a stream with no output_text.delta proves nothing.
 		body = `{"model":"smoke","max_output_tokens":256,"input":"Say hi."}`
 		streamBody = `{"model":"smoke","max_output_tokens":256,"stream":true,"input":"Say hi."}`

@@ -47,16 +47,16 @@ warning toggles[linear-mcp].expires  no expiry date; toggles are temporary, set 
 OK: policy valid (1 warnings)
 ```
 
-Add `expires: "2026-12-31"` under `owner`, then:
+Add `expires: "2027-06-30"` under `owner`, then:
 
 ```console
 $ halo validate
 OK: policy valid (0 warnings)
 $ halo toggle list
-format-hook                  client  default=false rules=1 owner=ai-platform expires=2026-11-30
-github-mcp                   client  default=false rules=1 owner=ai-platform expires=2026-12-31
-linear-mcp                   client  default=false rules=1 owner=ai-platform expires=2026-12-31
-sonnet-next-route            traffic default=false rules=1 owner=ai-platform expires=2026-12-15
+format-hook                  client  default=false rules=1 owner=ai-platform expires=2099-12-31
+github-mcp                   client  default=false rules=1 owner=ai-platform expires=2099-12-31
+linear-mcp                   client  default=false rules=1 owner=ai-platform expires=2027-06-30
+sonnet-next-route            traffic default=false rules=1 owner=ai-platform expires=2099-12-31
 ```
 
 ## 3. See who gets it, and why
