@@ -4,44 +4,21 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
+Halos is now one interface over seven coding agents: `halo run` starts any of them with one option set and one event stream, and Grok Build joins the adapters. Also new: evaluation gates with stated error rates, MCP tool pinning, and a console page for what each agent enforces. This release includes the changes prepared as 0.6.2, which was not published. Existing policies, suites and scorecards work unchanged; see Changed for `pinTools` and the new `halo run` command.
+
 ### Added
 
-- `halo run`: one command, one option set and one JSON event stream (`halo.run/v1`) for Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode (`internal/agentrun`, ADR-0043). Options are `--agent`, `--model`, `--cwd`, `--permission plan|ask|edit`, `--allow-tool`, `--deny-tool`, `--append-system-prompt`, `--max-turns`, `--max-budget-usd`, `--effort`, `--resume`, `--timeout`, `--strict`, `--file`, `--print-command` and `--list`. There is no bypass mode and no passthrough arguments, unscoped shell allow rules are refused, and bypass environment variables are dropped. No driver has been run against a real agent with a prompt: four are `docs` and three (Copilot CLI, Cursor CLI, OpenCode) are UNVERIFIED in `internal/harness/FACTS.md`. Guide: [Run any coding agent](https://dshakes.github.io/halos/guides/run-any-agent/).
+- `halo run`: one command, one option set and one JSON event stream (`halo.run/v1`) for Claude Code, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor CLI and OpenCode (`internal/agentrun`, ADR-0043). Options are `--agent`, `--model`, `--cwd`, `--permission plan|ask|edit`, `--allow-tool`, `--deny-tool`, `--append-system-prompt`, `--max-turns`, `--max-budget-usd`, `--effort`, `--resume`, `--timeout`, `--strict`, `--file`, `--print-command` and `--list`. There is no bypass mode and no passthrough arguments, unscoped shell allow rules are refused, and bypass environment variables are dropped. One text-only prompt ran end to end through Claude Code; no other driver has completed a live run, and none has run a tool call live: four are `docs` and three (Copilot CLI, Cursor CLI, OpenCode) are UNVERIFIED in `internal/harness/FACTS.md`. Guide: [Run any coding agent](https://dshakes.github.io/halos/guides/run-any-agent/).
 - Grok Build adapter (`grok-build`, binary `grok`, `internal/harness/grok`): renders `/etc/grok/requirements.toml`, `/etc/grok/managed_config.toml` and `/etc/grok/rules/halos-instructions.md`, locks always-approve off for every profile, and warns for what Grok Build cannot express. It was read from the vendor's docs and source and never run; it is not in `make uat-clis`. Nothing is rendered on Windows (no system-wide location), and the adapter warns.
 - Evals: cost-of-pass with a bootstrap interval and a paired ratio against the control (`costOfPassCI`, `costOfPassRatio`), a non-inferiority gate on the pass rate with a declared margin (rollout gate `nonInferiorityMargin`, `nonInferiorityAlpha`) and a cost-of-pass gate (`maxCostOfPassRatio`), and `halo eval calibrate` to correct the judge's pass rate from a human-labelled subset (`judgeCalibration` in the scorecard). See [evals](https://dshakes.github.io/halos/concepts/evals/) and [rollouts](https://dshakes.github.io/halos/concepts/rollouts/).
 - MCP tool pinning (ADR-0044): `pinTools: true` on an MCP registry server records its tool definitions in `mcp-tools.lock.json`; `halo mcp tools lock` and `halo mcp tools verify` write and check the lock, and `allowToolFindings` records reviewed scanner findings. Tested only against fake MCP servers. See [MCP tool pinning](https://dshakes.github.io/halos/guides/mcp-tool-pinning/).
 - Console: an Agents page shows the seven adapters and what each enforces or only warns about, served by `GET /api/v1/agents` (any signed-in user, like `/api/v1/harnesses`). Releases, Rollouts, Budgets and Approvals have a text filter. `halo harnesses` now prints the `extensions` column it was missing.
-
-### Changed
-
-- `halo run` is a new top-level command. A script or alias that relied on `halo run` being unknown must change.
-- Policy schemas: `grok-build` is a valid harness name (profile `harnesses` and MCP registry server `harnesses`), MCP registry servers accept `pinTools` and `allowToolFindings`, and rollout gates accept `nonInferiorityMargin`, `nonInferiorityAlpha` and `maxCostOfPassRatio`. A new schema, `mcp-tools.lock.schema.json`, describes the lock file. Existing policies validate unchanged.
-- A server with `pinTools: true` makes `halo validate` and `halo release build` fail until `mcp-tools.lock.json` has an entry for it (run `halo mcp tools lock --apply`). A release built from such a policy carries `mcpToolLock` in its manifest and the lock as a blob.
-- Docs: the supported-CLI lists, the harness matrix and the architecture diagrams now include Grok Build and `halo run`.
-
-### Security
-
-- Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`, and the compose, demo and eval images build on `golang:1.26.12`. `make vuln` reports 0 called vulnerabilities.
-
-### Fixed
-
-- Example policies: toggle `expires` dates are far in the future, so `halo validate` on the examples stays clean; `format-hook` expired on 2026-11-30 and four tests on `main` failed from that day.
-- Nightly provider smoke: OpenAI defaults to `gpt-6-luna` (`gpt-5-nano` is retired and returned 404 since 2026-12-08).
-- `TestBenignCorpus` no longer fails after a local docs build copies the ADRs into `docs/src/content/docs/adr`.
-
-## [0.6.2] - 2026-11-14
-
-**This version was prepared but never tagged or published. The latest release is v0.6.1, and the contents of this section ship with the next release.**
-
-Patch release: a SAML login security fix (GO-2026-6909), new eval metrics and gate limits, Coder and Dev Container options, one halo-shadow fix. Existing suites and policies work unchanged; Codex trials now record 0 turns instead of 1.
-
-### Added
-
 - Rollout gate `gates.minCacheReadRatio` (0 to 1, optional): a step fails, and follows its `onFailure` (rollback by default), when the treatment arm's mean `halo.cache_read_ratio` (cache reads / all input tokens, from `halo.tokens`) is below the floor; no data keeps the gate pending. `eval.TokenUsage` now counts cache-creation and cache-read input tokens (#138).
 - LLM judge: `GradeAll` sends cache misses as one Message Batches API request (`POST /v1/messages/batches`, polled until ended, results mapped by `custom_id`); a failed or expired item fails only that item, and a failed batch falls back to realtime grading. Each result records its tier (#137).
 - LLM judge: `CacheSystem` marks the system prompt with an ephemeral `cache_control` breakpoint (Anthropic only, prompts of 2048 bytes or more); the per-call fence nonce moved to the user turn so the cached prefix is identical per rubric; judge `promptVersion` 2 to 3, so earlier cached grades are not reused (#134).
 - Evals: efficiency metrics in every scorecard: cost-of-pass (total cost / solved trials), turns per task (mean, p50, p95), cost and tokens per turn, output share and prompt-cache hit rate, from a new input/cached/output token split for Claude Code, Codex and Gemini CLI. New gate limits `max_turns_increase`, `max_cost_per_turn_increase` and `max_cost_of_pass_increase`; ratio metrics use a paired ratio-of-sums bootstrap (`stats.PairedRatioBootstrap`). A suite `pricing` table estimates cost for harnesses that report none (marked `~`/`costEstimated`). Gemini turns come from API requests; Codex turns are now reported as missing instead of a constant 1.
-
 - CI executes the MDM exports: `delivery-macos` runs the `halo export jamf` postinstall as root (launchd daemon, managed settings, release digest) and lints the `.mobileconfig`; `delivery-windows` runs the `halo export intune` script elevated under Windows PowerShell 5.1 (registry policy, halod SYSTEM task). No real Jamf, Kandji or Intune tenant; docs say so.
 - `make uat-coder` and CI job `uat-coder`: `features/coder` applied by a real Coder v2.38.6 server with a docker template (signed release applied; refused on a wrong halod sha256, a wrong release key and an archive whose `halod` is a symlink).
 - Coder module variable `subject` and Dev Container Feature option `subject`: written to `halod.yaml` for client-axis experiments; the Coder module defaults to the workspace owner's email. Requires coder provider >= 2.0.0.
@@ -49,19 +26,26 @@ Patch release: a SAML login security fix (GO-2026-6909), new eval metrics and ga
 
 ### Changed
 
+- `halo run` is a new top-level command. A script or alias that relied on `halo run` being unknown must change.
+- Policy schemas: `grok-build` is a valid harness name (profile `harnesses` and MCP registry server `harnesses`), MCP registry servers accept `pinTools` and `allowToolFindings`, and rollout gates accept `nonInferiorityMargin`, `nonInferiorityAlpha` and `maxCostOfPassRatio`. A new schema, `mcp-tools.lock.schema.json`, describes the lock file. Existing policies validate unchanged.
+- A server with `pinTools: true` makes `halo validate` and `halo release build` fail until `mcp-tools.lock.json` has an entry for it (run `halo mcp tools lock --apply`). A release built from such a policy carries `mcpToolLock` in its manifest and the lock as a blob.
+- Docs: the supported-CLI lists, the harness matrix and the architecture diagrams now include Grok Build and `halo run`.
 - CI: AI audits run on `ready_for_review` or the `agent:audit` label and skip drafts and ignored paths; the audit model is pinned; the required `review` check skips the model call on docs-only diffs and still reports (#134).
 - Docs: the Dev Container Feature was run by hand in a real GitHub Codespace (release archive install, signed release applied, wrong key refused); a failed Codespaces build starts an ungoverned recovery container, and the guide says what controls still hold.
 - Release workflow: npm publishing uses trusted publishing only; the `NPM_TOKEN` secret and its gate check are gone (v0.6.1 published every package through OIDC). Docs point at v0.6.1.
 
-### Fixed
-
-- `halo-shadow` waits for the startup prune before closing the pair store; it could still be writing a `.pairs-prune-*` temp file after shutdown (seen as a flaky `TestRunServesAndStops` in the `fips` job).
-
 ### Security
 
-- SAML login refuses a response in which a SAML element (`NameID`, `Attribute`, `AttributeValue`, `Issuer`, ...) sits in a foreign XML namespace, including inside encrypted assertions. crewjam/saml through v0.5.1 decodes those namespace-blind, so a signed assertion carrying a look-alike `<x:NameID>` could set the login subject (GO-2026-6909; no fixed release yet). The advisory's nil-`Issuer` panic was already recovered.
+- Dependencies: `crewjam/saml` v0.5.2 (fixes GO-2026-6909; the acceptance in `.govulncheck-accept` is removed, the pre-parse screen in `internal/server/saml.go` stays), `go-jose/v4` v4.1.6 (GO-2026-6810, -6812, -6813), `beevik/etree` v1.8.1 (GO-2026-6817), Go toolchain 1.26.12 (five `net/http` advisories). `go.mod` now says `go 1.26.0`, and the compose, demo and eval images build on `golang:1.26.12`. `make vuln` reports 0 called vulnerabilities.
+- SAML login refuses a response in which a SAML element (`NameID`, `Attribute`, `AttributeValue`, `Issuer`, ...) sits in a foreign XML namespace, including inside encrypted assertions. crewjam/saml through v0.5.1 decodes those namespace-blind, so a signed assertion carrying a look-alike `<x:NameID>` could set the login subject (GO-2026-6909; this release also moves to crewjam/saml v0.5.2, which fixes it). The advisory's nil-`Issuer` panic was already recovered.
 - `make vuln` and the CI `vuln` job run `scripts/vuln.sh`: govulncheck v1.1.4, failing on any called vulnerability not listed in `.govulncheck-accept` with a mitigation and an expiry date.
 
+### Fixed
+
+- Example policies: toggle `expires` dates are far in the future, so `halo validate` on the examples stays clean; `format-hook` expired on 2026-11-30 and four tests on `main` failed from that day.
+- Nightly provider smoke: OpenAI defaults to `gpt-6-luna` (`gpt-5-nano` is retired and returned 404 since 2026-12-08).
+- `TestBenignCorpus` no longer fails after a local docs build copies the ADRs into `docs/src/content/docs/adr`.
+- `halo-shadow` waits for the startup prune before closing the pair store; it could still be writing a `.pairs-prune-*` temp file after shutdown (seen as a flaky `TestRunServesAndStops` in the `fips` job).
 ## [0.6.1] - 2026-11-03
 
 Patch release: no server, CLI or policy changes. Upgrading from 0.6.0 needs no action.
