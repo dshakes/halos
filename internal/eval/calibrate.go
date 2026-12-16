@@ -19,18 +19,19 @@ const CalibrationMethod = "Rogan-Gladen correction with the Agresti-Coull-adjust
 
 // HumanLabel is one line of a labels JSONL file: a human's verdict on one
 // judged trial. A trial is keyed the way a scorecard keys it: task, variant
-// and repeat. Rubric is optional; when present it must be the rubric ref
-// (id@version) the calibration is for.
+// and repeat. Rubric is required: the rubric ref (id@version) the human judged
+// against, which must be the one the calibration is for. A label without it
+// cannot be told apart from one made under an older rubric version.
 type HumanLabel struct {
 	Task    string `json:"task"`
 	Variant string `json:"variant"`
 	Repeat  int    `json:"repeat"`
 	Pass    *bool  `json:"pass"`
-	Rubric  string `json:"rubric,omitempty"`
+	Rubric  string `json:"rubric"`
 }
 
 // LoadLabels reads human labels from a JSONL file. Unknown fields, a missing
-// pass, and a trial labelled twice are errors.
+// pass or rubric (id@version), and a trial labelled twice are errors.
 func LoadLabels(path string) ([]HumanLabel, error) {
 	f, err := os.Open(path) //nolint:gosec // operator-supplied path
 	if err != nil {
@@ -59,6 +60,9 @@ func ReadLabels(r io.Reader) ([]HumanLabel, error) {
 		}
 		if l.Task == "" || l.Variant == "" || l.Pass == nil {
 			return nil, fmt.Errorf("labels line %d: task, variant and pass are required", line)
+		}
+		if id, ver, ok := strings.Cut(l.Rubric, "@"); !ok || id == "" || ver == "" {
+			return nil, fmt.Errorf("labels line %d: rubric (id@version) is required: a calibration is valid only for the rubric version the labels were made under, and a label without one could have been made under an older version", line)
 		}
 		k := trialKey{l.Task, l.Variant, l.Repeat}
 		if seen[k] {
@@ -152,7 +156,7 @@ func (sc *Scorecard) Calibrate(labels []HumanLabel, rubric string) error {
 		case !ok:
 			problems = append(problems, fmt.Sprintf("%s is not in the scorecard", k))
 			continue
-		case l.Rubric != "" && l.Rubric != rubric:
+		case l.Rubric != rubric:
 			problems = append(problems, fmt.Sprintf("%s was labelled under rubric %s, not %s", k, l.Rubric, rubric))
 			continue
 		}

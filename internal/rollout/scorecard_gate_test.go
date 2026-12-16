@@ -116,7 +116,10 @@ func TestScorecardGateCostOfPass(t *testing.T) {
 		in     string
 	}{
 		{"confidently over fails", niCard(t, 60, never, 1.5), 1.2, GateFail, "confidently over the limit"},
-		{"inside passes", niCard(t, 60, never, 1.1), 1.2, GatePass, "cost-of-pass 1.10x control"},
+		{"inside passes", niCard(t, 200, never, 1.1), 1.2, GatePass, "cost-of-pass 1.10x control"},
+		// Interval [1.10, 1.10] is inside the limit, but 60 tasks is below the minimum
+		// at which the upper bound is trusted (its false-pass rate is above nominal there).
+		{"inside but too few tasks stays pending", niCard(t, 60, never, 1.1), 1.2, GatePending, "too optimistic below 200"},
 		{"no ratio in an old scorecard is pending", plainCard(), 1.2, GatePending, "no cost-of-pass ratio"},
 		{"a ratio that cannot be estimated is pending", func() *eval.Scorecard {
 			c := plainCard()

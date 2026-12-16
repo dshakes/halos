@@ -43,7 +43,7 @@ Cost-of-pass is total cost / solved trials: the expected spend per solved task. 
 | wall_ms | 33500 | +0 (+0 to +0) |
 | tool_calls | 12.5 | +0.0 (+0.0 to +0.0) |
 
-Cost-of-pass vs control: 1.05x (95% CI 1.05 to 1.05) over 3 tasks. Warning: rests on 3 tasks; below 50 the percentile bootstrap interval is too narrow (measured coverage 88-93% of a nominal 95%).
+Cost-of-pass vs control: 1.05x (95% CI 1.05 to 1.05) over 3 tasks. Warning: rests on 3 tasks; below 200 the percentile bootstrap upper bound is optimistic on skewed costs (measured chance of a bound at or under the truth: 3-6% at 50-100 tasks, up to 13% at 20, nominal 2.5%), so a cost-of-pass gate stays pending.
 
 Deltas are paired by task over non-flaky tasks (95% bootstrap CI), so a baseline here can differ from the efficiency table.
 
@@ -65,7 +65,7 @@ Flaky tasks (excluded from the gate):
 | wall_ms | 33500 | +0 (+0 to +0) |
 | tool_calls | 12.5 | +0.0 (+0.0 to +0.0) |
 
-Cost-of-pass vs control: 2.33x (95% CI 1.17 to 5.25) over 3 tasks. Warning: rests on 3 tasks; below 50 the percentile bootstrap interval is too narrow (measured coverage 88-93% of a nominal 95%).
+Cost-of-pass vs control: 2.33x (95% CI 1.17 to 5.25) over 3 tasks. Warning: rests on 3 tasks; below 200 the percentile bootstrap upper bound is optimistic on skewed costs (measured chance of a bound at or under the truth: 3-6% at 50-100 tasks, up to 13% at 20, nominal 2.5%), so a cost-of-pass gate stays pending.
 
 Deltas are paired by task over non-flaky tasks (95% bootstrap CI), so a baseline here can differ from the efficiency table.
 
@@ -90,7 +90,7 @@ Flaky tasks (excluded from the gate):
 | wall_ms | 33500 | +33500 (+31000 to +36000) |
 | tool_calls | 12.5 | +0.0 (+0.0 to +0.0) |
 
-Cost-of-pass vs control: 0.53x (95% CI 0.40 to 0.60) over 3 tasks. Warning: rests on 3 tasks; below 50 the percentile bootstrap interval is too narrow (measured coverage 88-93% of a nominal 95%).
+Cost-of-pass vs control: 0.53x (95% CI 0.40 to 0.60) over 3 tasks. Warning: rests on 3 tasks; below 200 the percentile bootstrap upper bound is optimistic on skewed costs (measured chance of a bound at or under the truth: 3-6% at 50-100 tasks, up to 13% at 20, nominal 2.5%), so a cost-of-pass gate stays pending.
 
 Deltas are paired by task over non-flaky tasks (95% bootstrap CI), so a baseline here can differ from the efficiency table.
 

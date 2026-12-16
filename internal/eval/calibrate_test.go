@@ -41,7 +41,7 @@ func calLabels() []HumanLabel {
 	var ls []HumanLabel
 	for i := range 40 {
 		p := i < 20
-		ls = append(ls, HumanLabel{Task: fmt.Sprintf("t%02d", i), Variant: "base", Pass: &p})
+		ls = append(ls, HumanLabel{Task: fmt.Sprintf("t%02d", i), Variant: "base", Pass: &p, Rubric: calRubric})
 	}
 	return ls
 }
@@ -78,7 +78,7 @@ func TestCalibrate(t *testing.T) {
 func TestCalibrateRefusals(t *testing.T) {
 	yes := true
 	lab := func(task, variant string, pass bool) HumanLabel {
-		return HumanLabel{Task: task, Variant: variant, Pass: &pass}
+		return HumanLabel{Task: task, Variant: variant, Pass: &pass, Rubric: calRubric}
 	}
 	with := func(extra ...HumanLabel) []HumanLabel { return append(calLabels(), extra...) }
 	programmatic := func(sc *Scorecard) { // a trial graded only by a command grader: no judge verdict
@@ -92,7 +92,7 @@ func TestCalibrateRefusals(t *testing.T) {
 		want   string
 	}{
 		{"label for a trial not in the scorecard", nil, with(lab("t99", "base", true)), "", "base/t99#0 is not in the scorecard"},
-		{"label for a repeat not in the scorecard", nil, with(HumanLabel{Task: "t00", Variant: "base", Repeat: 3, Pass: &yes}), "", "base/t00#3 is not in the scorecard"},
+		{"label for a repeat not in the scorecard", nil, with(HumanLabel{Task: "t00", Variant: "base", Repeat: 3, Pass: &yes, Rubric: calRubric}), "", "base/t00#3 is not in the scorecard"},
 		{"label for a programmatic-only trial", programmatic, with(lab("prog", "base", true)), "", "has no judge verdict"},
 		{"label made under another rubric", nil, with(HumanLabel{Task: "t40", Variant: "base", Pass: &yes, Rubric: "quality@2"}), "", "labelled under rubric quality@2"},
 		{"trials judged under another version", func(sc *Scorecard) {
@@ -144,17 +144,20 @@ func TestCalibrateRefusals(t *testing.T) {
 }
 
 func TestReadLabels(t *testing.T) {
-	good := `{"task":"a","variant":"v","repeat":1,"pass":true}` + "\n\n" + `{"task":"b","variant":"v","pass":false,"rubric":"q@1"}` + "\n"
+	good := `{"task":"a","variant":"v","repeat":1,"pass":true,"rubric":"q@1"}` + "\n\n" + `{"task":"b","variant":"v","pass":false,"rubric":"q@1"}` + "\n"
 	ls, err := ReadLabels(strings.NewReader(good))
 	if err != nil || len(ls) != 2 || ls[0].Repeat != 1 || *ls[1].Pass || ls[1].Rubric != "q@1" {
 		t.Fatalf("got %+v, %v", ls, err)
 	}
 	for name, in := range map[string]string{
-		"missing pass":  `{"task":"a","variant":"v"}`,
-		"missing task":  `{"variant":"v","pass":true}`,
-		"unknown field": `{"task":"a","variant":"v","pass":true,"verdict":"ok"}`,
-		"duplicate":     `{"task":"a","variant":"v","pass":true}` + "\n" + `{"task":"a","variant":"v","pass":false}`,
-		"not json":      `task a passes`,
+		"missing pass":      `{"task":"a","variant":"v","rubric":"q@1"}`,
+		"missing task":      `{"variant":"v","pass":true,"rubric":"q@1"}`,
+		"unknown field":     `{"task":"a","variant":"v","pass":true,"rubric":"q@1","verdict":"ok"}`,
+		"duplicate":         `{"task":"a","variant":"v","pass":true,"rubric":"q@1"}` + "\n" + `{"task":"a","variant":"v","pass":false,"rubric":"q@1"}`,
+		"missing rubric":    `{"task":"a","variant":"v","pass":true}`,
+		"rubric no version": `{"task":"a","variant":"v","pass":true,"rubric":"q"}`,
+		"rubric no id":      `{"task":"a","variant":"v","pass":true,"rubric":"@1"}`,
+		"not json":          `task a passes`,
 	} {
 		if _, err := ReadLabels(strings.NewReader(in)); err == nil || !strings.Contains(err.Error(), "line") {
 			t.Errorf("%s: err = %v, want a line-numbered error", name, err)

@@ -10,6 +10,7 @@ import (
 	"github.com/dshakes/halos/internal/eval"
 	"github.com/dshakes/halos/internal/policy"
 	"github.com/dshakes/halos/internal/promote"
+	"github.com/dshakes/halos/internal/stats"
 )
 
 // Simulation scenarios.
@@ -246,7 +247,7 @@ func simScorecard(g *policy.ScorecardGate) *eval.Scorecard {
 	sc := &eval.Scorecard{Suite: "simulated", Control: "control",
 		Variants: []eval.VariantScore{{Name: g.Variant, Pass1: p}, {Name: "control", Pass1: p - 0.01}},
 		Comparisons: []eval.Comparison{{Variant: g.Variant, Control: "control", Delta: 0.01, CILo: -0.02, CIHi: 0.04, Verdict: eval.VerdictNoDiff,
-			CostOfPassRatio: &eval.CostOfPassRatio{Ratio: 1, CILo: 0.95, CIHi: 1.05, Level: 0.95}}}}
+			CostOfPassRatio: &eval.CostOfPassRatio{Ratio: 1, CILo: 0.95, CIHi: 1.05, Level: 0.95, Tasks: stats.CostOfPassMinTasks}}}}
 	if g.NonInferiorityMargin != nil { // a non-inferiority decision needs per-task trials: enough identical ones to clear it
 		for i := range 100 {
 			for _, v := range []string{g.Variant, "control"} {

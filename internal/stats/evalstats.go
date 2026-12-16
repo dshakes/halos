@@ -68,11 +68,16 @@ func NonInferiority(control, treatment []float64, margin, alpha float64, iters i
 	return r, nil
 }
 
-// CostOfPassMinTasks is the task count below which a RatioBootstrap interval
-// should carry a warning: TestCostOfPassCoverage measures 88% coverage of a
-// nominal 95% interval at 10 tasks and 90% at 20 on skewed costs, about 93% from
-// 50 tasks up.
-const CostOfPassMinTasks = 50
+// CostOfPassMinTasks is the fewest tasks on which a cost-of-pass interval may
+// pass a gate. Measured on skewed costs with correlated attempts (see
+// TestCostOfPassBoundaryErrorRate), the chance that the percentile interval's
+// upper bound lies at or under the truth (a false pass when the true ratio
+// equals the limit; nominal 0.025) for the paired ratio is 0.046-0.065 at 20
+// tasks, 0.029-0.047 at 50, 0.026-0.036 at 100, 0.029-0.054 at 200, 0.025-0.044 at 400. A BCa
+// interval was tried and was worse for the paired ratio, so it was not adopted.
+// 200 follows the reviewer's suggestion and is where the single-arm interval
+// is also nearest nominal; the level is stated in the warning and the docs.
+const CostOfPassMinTasks = 200
 
 // RatioBootstrap is a percentile bootstrap CI of sum(num)/sum(den) (e.g. total
 // cost / passing attempts) resampling whole units: pass one entry per task,

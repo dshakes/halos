@@ -243,7 +243,7 @@ func TestEvalCalibrate(t *testing.T) {
 	card, labels, out := filepath.Join(dir, "sc.json"), filepath.Join(dir, "labels.jsonl"), filepath.Join(dir, "cal.json")
 	var lb strings.Builder
 	for i := range 40 {
-		fmt.Fprintf(&lb, "{\"task\":\"t%02d\",\"variant\":\"base\",\"repeat\":0,\"pass\":%v}\n", i, i < 20)
+		fmt.Fprintf(&lb, "{\"task\":\"t%02d\",\"variant\":\"base\",\"repeat\":0,\"pass\":%v,\"rubric\":\"q@1\"}\n", i, i < 20)
 	}
 	for f, body := range map[string]string{card: string(b), labels: lb.String()} {
 		if err := os.WriteFile(f, []byte(body), 0o644); err != nil {
@@ -275,7 +275,7 @@ func TestEvalCalibrate(t *testing.T) {
 
 	// A label for a trial the scorecard does not have is refused, and nothing is written.
 	bad := filepath.Join(dir, "bad.jsonl")
-	_ = os.WriteFile(bad, []byte(lb.String()+"{\"task\":\"zz\",\"variant\":\"base\",\"pass\":true}\n"), 0o644)
+	_ = os.WriteFile(bad, []byte(lb.String()+"{\"task\":\"zz\",\"variant\":\"base\",\"pass\":true,\"rubric\":\"q@1\"}\n"), 0o644)
 	out2 := filepath.Join(dir, "none.json")
 	if code, _, e = halo(t, "eval", "calibrate", "--scorecard", card, "--labels", bad, "--out", out2); code != 1 || !strings.Contains(e, "not in the scorecard") {
 		t.Fatalf("code %d stderr %q", code, e)
