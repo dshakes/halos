@@ -5,8 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -45,7 +47,7 @@ func fakeAgent(scenario string) int {
 		fmt.Println(`{"type":"system","subtype":"init","session_id":"h1","model":"m"}`)
 		time.Sleep(time.Minute)
 	case "echo": // a claude result whose text is what the agent saw
-		in, _ := os.ReadFile("/dev/stdin")
+		in, _ := io.ReadAll(os.Stdin)
 		wd, _ := os.Getwd()
 		fmt.Printf("{\"type\":\"result\",\"subtype\":\"success\",\"result\":%q}\n", "stdin="+string(in)+" wd="+wd)
 	case "envdump": // plain agents: which of these variables the child inherited
@@ -74,6 +76,9 @@ func installFake(t *testing.T, name, scenario string, env map[string]string) {
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
+	}
+	if runtime.GOOS == "windows" {
+		name += ".exe" // exec.LookPath wants an extension from PATHEXT
 	}
 	if err := os.Symlink(exe, filepath.Join(dir, name)); err != nil {
 		t.Skipf("symlink: %v", err)
