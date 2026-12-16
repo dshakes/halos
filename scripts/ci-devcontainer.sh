@@ -22,7 +22,10 @@ dc() { devcontainer "$@"; }
 echo "== A: repo .devcontainer"
 dc up --workspace-folder "$ROOT" --remove-existing-container
 dcx() { dc exec --workspace-folder "$ROOT" "$@"; }
-dcx go version | grep -q 'go1\.26\.10' || fail "go toolchain is not the pinned 1.26.10"
+# The pin is go.mod's toolchain line; .devcontainer/devcontainer.json must install the same one.
+tc="$(awk '$1=="toolchain"{print $2}' "$ROOT/go.mod")"
+[ -n "$tc" ] || fail "no toolchain line in go.mod"
+dcx go version | grep -qF "$tc " || fail "go toolchain is not go.mod's $tc (update .devcontainer/devcontainer.json)"
 dcx node --version
 dcx bin/halo version
 dcx bin/halo validate examples/acme-corp
