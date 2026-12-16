@@ -7,7 +7,8 @@ Record the tool definitions of the servers with pinTools in mcp-tools.lock.json
 
 Starts each stdio server (its policy command, without a shell) or contacts each
 remote server (https, the policy headers, the SSRF-safe client), calls initialize
-and tools/list, scans every description (and parameter description) and, when the
+and tools/list, scans every description, the server's instructions and every string and
+property name in the schemas and, when the
 scanner has no unacknowledged finding, writes mcp-tools.lock.json: per server its
 name, version and protocol version, and per tool a SHA-256 over the RFC 8785
 canonical {name, title, description, inputSchema, outputSchema, annotations},

@@ -302,8 +302,8 @@ Generated from `schemas/halos.schema.json`; do not edit. Nested fields use dotte
 | `mcp.servers[].allowToolFindings[]` | object |  |  |  |  |  |
 | `mcp.servers[].allowToolFindings[].digest` | string | yes |  |  | pattern ^sha256:[0-9a-f]&#123;64}$ | The tool's digest in mcp-tools.lock.json. |
 | `mcp.servers[].allowToolFindings[].reason` | string | yes |  |  | minLength 1 | Why the finding is acceptable. |
-| `mcp.servers[].allowToolFindings[].rule` | string | yes |  |  |  | A supply-chain scan rule id, or a tool rule: model-directive, conceal-from-user, cross-tool-instruction, file-contents-to-argument, control-characters. |
-| `mcp.servers[].allowToolFindings[].tool` | string | yes |  |  | pattern ^[A-Za-z0-9_.-]&#123;1,128}$ | The MCP tool name. |
+| `mcp.servers[].allowToolFindings[].rule` | string | yes |  |  |  | A supply-chain scan rule id, or a tool rule: model-directive, conceal-from-user, cross-tool-instruction, tool-shadowing, file-contents-to-argument, mixed-script, control-characters. |
+| `mcp.servers[].allowToolFindings[].tool` | string | yes |  |  | pattern ^([A-Za-z0-9_.-]&#123;1,128}\|@instructions)$ | The MCP tool name, or @instructions for the server's initialize instructions. |
 | `mcp.servers[].auth` | object |  |  |  |  | How clients authorize to a remote server (ADR-0029). |
 | `mcp.servers[].auth.clientID` | string |  |  |  |  | Pre-registered OAuth client id (oauth, enterprise). |
 | `mcp.servers[].auth.clientIDMetadataURL` | string |  |  |  | format uri; pattern ^https:// | https URL of an org-hosted Client ID Metadata Document (oauth); the URL is the client id. |
@@ -323,6 +323,8 @@ Generated from `schemas/halos.schema.json`; do not edit. Nested fields use dotte
 | `mcp.servers[].package.sha256` | string |  |  |  | pattern ^sha256:[0-9a-f]&#123;64}$ | Image digest (oci) or executable digest (binary); required for both. |
 | `mcp.servers[].package.type` | string | yes |  | npm, pypi, oci, binary |  |  |
 | `mcp.servers[].package.version` | string |  |  |  |  | Exact version (npm, pypi): no range, tag or latest. |
+| `mcp.servers[].pinEnv` | array of string |  |  |  |  | Environment variable names a stdio server gets while `halo mcp tools lock\|verify` lists it, besides a minimal base (PATH, HOME, temp dir, locale). Values come from the operator's environment; nothing else is passed. |
+| `mcp.servers[].pinEnv[]` | string |  |  |  | pattern ^[A-Za-z_][A-Za-z0-9_]*$ |  |
 | `mcp.servers[].pinTools` | boolean |  |  |  |  | Pin the server's tool definitions (name, description, schemas, annotations) in mcp-tools.lock.json (ADR-0044). Validation fails when the lock has no entry for the server; `halo mcp tools lock --apply` writes it and `halo mcp tools verify --apply` detects a changed definition. |
 | `mcp.servers[].registryName` | string |  |  |  |  | Official MCP Registry server.json name it was imported from. |
 | `mcp.servers[].rings` | array of string |  |  |  |  | Rings whose members get it. |
