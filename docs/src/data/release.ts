@@ -4,13 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const log = readFileSync(resolve(process.cwd(), '..', 'CHANGELOG.md'), 'utf8');
-// A section that says it was "never tagged" was prepared but not released: skip it.
-const m = log
-  .split(/^(?=## \[)/m)
-  .filter((sec) => !/never tagged/i.test(sec.slice(0, 400)))
-  .map((sec) => sec.match(/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}/))
-  .find(Boolean);
-if (!m) throw new Error('release: no released "## [x.y.z] - date" heading in CHANGELOG.md');
+const m = log.match(/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}/m);
+if (!m) throw new Error('release: no "## [x.y.z] - date" heading in CHANGELOG.md');
 
 export const release = `v${m[1]}`;
 export const releaseUrl = `https://github.com/dshakes/halos/releases/tag/${release}`;
