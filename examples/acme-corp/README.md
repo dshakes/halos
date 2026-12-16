@@ -26,5 +26,5 @@ All experiments use mSPRT stopping with the `halo.*` metrics
 `halo.edit.accept_rate`, `halo.latency.p95_ms`).
 
 Each file carries a `yaml-language-server` comment pointing at `schemas/` for
-IDE autocomplete. ARNs, hostnames and versions are illustrative.
+IDE autocomplete. ARNs, hostnames, versions and the eval scorecard numbers are illustrative.
 Check it with `halo validate examples/acme-corp` (or `policy.Load` + `Validate`).
