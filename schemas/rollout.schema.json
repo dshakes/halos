@@ -108,6 +108,23 @@
                   "description": "Largest allowed pass-rate drop vs the scorecard control (0.02 = 2pp).",
                   "minimum": 0,
                   "maximum": 1
+                },
+                "nonInferiorityMargin": {
+                  "type": "number",
+                  "description": "Pre-declared non-inferiority margin on the pass rate (0.02 = 2pp), decided on a confidence bound instead of the point estimate: non-inferior when the lower bound of the two-sided (1-2*alpha) interval for variant - control is above -margin, inferior (fails) when the upper bound is below it, otherwise inconclusive (pending). Replaces maxRegression; set one of them.",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "nonInferiorityAlpha": {
+                  "type": "number",
+                  "description": "One-sided level of the non-inferiority decision (default 0.025). Needs nonInferiorityMargin.",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 0.5
+                },
+                "maxCostOfPassRatio": {
+                  "type": "number",
+                  "description": "Largest allowed cost-of-pass (total cost / passing attempts) relative to the scorecard control (1.2 = 20% more per solved task). Fails when the interval is entirely above it, pending when it straddles it.",
+                  "minimum": 0
                 }
               },
               "required": [

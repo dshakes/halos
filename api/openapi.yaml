@@ -7733,9 +7733,15 @@ components:
       properties:
         file:
           type: string
+        maxCostOfPassRatio:
+          type: number
         maxRegression:
           type: number
         minPass1:
+          type: number
+        nonInferiorityAlpha:
+          type: number
+        nonInferiorityMargin:
           type: number
         variant:
           type: string

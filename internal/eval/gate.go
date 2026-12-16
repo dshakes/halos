@@ -124,11 +124,15 @@ type TaskDiff struct {
 // Gate is the regression verdict of one comparison (or, on the scorecard,
 // the worst over all comparisons).
 type Gate struct {
-	Verdict   string     `json:"verdict"` // ship | hold | block
-	Reasons   []string   `json:"reasons"`
-	Flaky     []TaskDiff `json:"flaky,omitempty"`
-	Regressed []TaskDiff `json:"regressed,omitempty"`
-	Tasks     []TaskDiff `json:"tasks,omitempty"`
+	Verdict string `json:"verdict"` // ship | hold | block
+	// VerdictExPassRate is the verdict without the pass-rate check, for a
+	// consumer that judges the pass rate itself (a rollout step's
+	// nonInferiorityMargin). Empty in scorecards written before it existed.
+	VerdictExPassRate string     `json:"verdictExPassRate,omitempty"`
+	Reasons           []string   `json:"reasons"`
+	Flaky             []TaskDiff `json:"flaky,omitempty"`
+	Regressed         []TaskDiff `json:"regressed,omitempty"`
+	Tasks             []TaskDiff `json:"tasks,omitempty"`
 }
 
 // armTask accumulates one variant's trials on one task.
@@ -174,6 +178,7 @@ func (a *armTask) metric(m string) float64 {
 // cannot attribute a flip on the candidate.
 func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map[string]MetricDelta, error) {
 	g := Gate{Verdict: GateShip}
+	rest := GateShip // g.Verdict as it would be without the pass-rate check
 	var tasks []string
 	for t := range base {
 		if cand[t] != nil {
@@ -188,7 +193,7 @@ func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map
 		d := TaskDiff{Task: t, Baseline: b.metric(MetricPass), Candidate: c.metric(MetricPass), Status: "same"}
 		graderErrs += b.graderErrs + c.graderErrs
 		switch {
-		case b.n >= 2 && b.passes > 0 && b.passes < b.n:
+		case isFlaky(b):
 			d.Status, d.Reason = "flaky", fmt.Sprintf("baseline passed %d/%d trials", b.passes, b.n)
 			g.Flaky = append(g.Flaky, d)
 		case d.Baseline-d.Candidate >= th.TaskRegression:
@@ -204,7 +209,7 @@ func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map
 	}
 	deltas := map[string]MetricDelta{}
 	if len(gated) < th.MinTasks || len(gated) == 0 {
-		g.Verdict = GateHold
+		g.Verdict, g.VerdictExPassRate = GateHold, GateHold
 		g.Reasons = append(g.Reasons, fmt.Sprintf("only %d non-flaky tasks (%d flaky); need %d", len(gated), len(g.Flaky), max(th.MinTasks, 1)))
 		return g, deltas, nil
 	}
@@ -252,7 +257,7 @@ func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map
 		g.Reasons = append(g.Reasons, fmt.Sprintf("pass rate CI lower bound %+.1f pp is below the -%.1f pp margin; inconclusive", 100*p.CILo, 100*margin))
 	}
 	if len(g.Regressed) > th.MaxRegressedTasks {
-		g.Verdict = worse(g.Verdict, GateBlock)
+		g.Verdict, rest = worse(g.Verdict, GateBlock), worse(rest, GateBlock)
 		g.Reasons = append(g.Reasons, fmt.Sprintf("%d tasks regressed (max %d)", len(g.Regressed), th.MaxRegressedTasks))
 	}
 	for _, lim := range []struct {
@@ -269,7 +274,7 @@ func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map
 			continue
 		}
 		if !ok { // denominator 0 in an arm or in most resamples: no stable estimate
-			g.Verdict = worse(g.Verdict, GateHold)
+			g.Verdict, rest = worse(g.Verdict, GateHold), worse(rest, GateHold)
 			g.Reasons = append(g.Reasons, fmt.Sprintf("%s not measurable: %s is 0 in an arm or too sparse across tasks; add tasks or repeats", lim.m, ratioMetrics[lim.m][1]))
 			continue
 		}
@@ -281,19 +286,20 @@ func gate(base, cand map[string]*armTask, th Thresholds, seed uint64) (Gate, map
 		switch {
 		case hi <= *lim.max:
 		case lo > *lim.max:
-			g.Verdict = worse(g.Verdict, GateBlock)
+			g.Verdict, rest = worse(g.Verdict, GateBlock), worse(rest, GateBlock)
 			g.Reasons = append(g.Reasons, fmt.Sprintf("%s up %+.0f%% (CI %+.0f%% to %+.0f%%), limit +%.0f%%", lim.m, 100*d.Mean/d.Baseline, 100*lo, 100*hi, 100**lim.max))
 		default:
-			g.Verdict = worse(g.Verdict, GateHold)
+			g.Verdict, rest = worse(g.Verdict, GateHold), worse(rest, GateHold)
 			g.Reasons = append(g.Reasons, fmt.Sprintf("%s CI upper bound %+.0f%% exceeds the +%.0f%% limit; inconclusive", lim.m, 100*hi, 100**lim.max))
 		}
 	}
 	if graderErrs > 0 { // contaminated data proves nothing either way: neither ship nor block
-		g.Verdict = GateHold
+		g.Verdict, rest = GateHold, GateHold
 		g.Reasons = append(g.Reasons, fmt.Sprintf("%d trials had grader errors (counted as failures); rerun before trusting the verdict", graderErrs))
 	}
 	if g.Verdict == GateShip {
 		g.Reasons = append(g.Reasons, fmt.Sprintf("non-inferior on %d tasks: pass rate %+.1f pp (95%% CI %+.1f to %+.1f)", len(gated), 100*p.Mean, 100*p.CILo, 100*p.CIHi))
 	}
+	g.VerdictExPassRate = rest
 	return g, deltas, nil
 }
