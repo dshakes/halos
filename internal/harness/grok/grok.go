@@ -158,7 +158,7 @@ func (Adapter) Render(p *policy.Profile, c harness.Context) ([]harness.File, []s
 		if m == "auto" {
 			req["auto_mode"] = map[string]any{"enabled": true}
 		}
-		warns = append(warns, fmt.Sprintf("grok-build: permissions.mode %q is rendered as ui.permission_mode, a default a developer can switch in a session or with --permission-mode; only always-approve is locked", m))
+		warns = append(warns, fmt.Sprintf("grok-build: permissions.mode %q is rendered as ui.permission_mode (and auto_mode.enabled for auto); both are requirements keys that are not pins, so a developer can switch modes in a session or with --permission-mode; only always-approve is locked. Auto is classifier-gated review, not approval of every call", m))
 	case "acceptEdits", "plan":
 		warns = append(warns, fmt.Sprintf("grok-build: permissions.mode %q has no ui.permission_mode value (default | ask | auto | always-approve); not rendered", m))
 	default:

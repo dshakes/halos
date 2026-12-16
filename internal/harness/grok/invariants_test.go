@@ -49,6 +49,12 @@ func TestNoBypassInAnyRenderedFile(t *testing.T) {
 	if len(cases) < 5 {
 		t.Fatalf("only %d profiles found; examples moved?", len(cases))
 	}
+	// Auto is the one non-default mode rendered; run every profile as auto too.
+	for _, c := range cases[:len(cases):len(cases)] {
+		ap := *c.p
+		ap.Permissions.Mode = "auto"
+		cases = append(cases, tc{c.name + "+auto", &ap, c.g})
+	}
 	for _, c := range cases {
 		for _, os := range []harness.OS{harness.Linux, harness.Darwin, harness.Windows} {
 			files, _, err := grok.Adapter{}.Render(c.p, harness.Context{Gateway: c.g, Ring: "ga", Release: "1.0.0", OS: os})

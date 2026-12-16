@@ -297,6 +297,14 @@ func checkGrok(d map[string]any, g *policy.Gateway, requirements bool, fail func
 	ui, _ := d["ui"].(map[string]any)
 	if m := ui["permission_mode"]; m == "always-approve" || m == "bypassPermissions" {
 		return fail("ui.permission_mode = %v approves every tool call and is never allowed", m)
+	} else if m != nil && m != "default" && m != "auto" {
+		return fail("ui.permission_mode = %v, want default or auto", m)
+	}
+	// Auto is classifier-gated review (user guide 22-permissions-and-safety.md,
+	// "Auto-review mode"), allowed as for Claude Code; auto_mode.enabled only
+	// accompanies it.
+	if am, _ := d["auto_mode"].(map[string]any); am != nil && am["enabled"] == true && ui["permission_mode"] != "auto" {
+		return fail("auto_mode.enabled = true without ui.permission_mode = auto")
 	}
 	if ui["yolo"] == true {
 		return fail("ui.yolo = true approves every tool call and is never allowed")

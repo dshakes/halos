@@ -387,3 +387,55 @@ func TestInstall(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// ui.permission_mode and auto_mode.enabled come from permissions.mode and from
+// nothing else. Auto is the classifier-gated review mode (user guide
+// 22-permissions-and-safety.md, "Auto-review mode"), not always-approve; both
+// keys are `yes` (not `pin`) in the config reference, and the warning must say
+// a developer can still change them.
+func TestPermissionModeKeys(t *testing.T) {
+	tests := []struct {
+		mode     string
+		wantMode any
+		wantAuto bool
+		wantWarn string
+	}{
+		{"", nil, false, ""},
+		{"default", "default", false, "not pins"},
+		{"auto", "auto", true, "Auto is classifier-gated review, not approval of every call"},
+		{"acceptEdits", nil, false, "not rendered"},
+		{"plan", nil, false, "not rendered"},
+	}
+	for _, tt := range tests {
+		t.Run("mode="+tt.mode, func(t *testing.T) {
+			// Fixture sets every other field, so nothing else may emit the keys.
+			files, warns, err := render(func(p *policy.Profile, _ *policy.Gateway) { p.Permissions.Mode = tt.mode }, harness.Linux)
+			if err != nil {
+				t.Fatal(err)
+			}
+			req := parse(t, files, requirementsPath)
+			if got := table(t, req, "ui")["permission_mode"]; got != tt.wantMode {
+				t.Errorf("ui.permission_mode = %v, want %v", got, tt.wantMode)
+			}
+			am, has := req["auto_mode"].(map[string]any)
+			if has != tt.wantAuto || (has && am["enabled"] != true) {
+				t.Errorf("auto_mode = %v, want present=%v", req["auto_mode"], tt.wantAuto)
+			}
+			for _, f := range files {
+				if f.Path != requirementsPath && strings.Contains(string(f.Data), "auto_mode") {
+					t.Errorf("%s carries auto_mode", f.Path)
+				}
+			}
+			all := strings.Join(warns, "\n")
+			if tt.wantWarn != "" && !strings.Contains(all, tt.wantWarn) {
+				t.Errorf("missing %q in\n%s", tt.wantWarn, all)
+			}
+			if tt.wantMode == nil && strings.Contains(all, "is rendered as ui.permission_mode") {
+				t.Errorf("warns about a rendered mode that is not rendered:\n%s", all)
+			}
+		})
+	}
+	if _, _, err := render(func(p *policy.Profile, _ *policy.Gateway) { p.Permissions.Mode = "always-approve" }, harness.Linux); err == nil {
+		t.Error("always-approve was accepted")
+	}
+}
