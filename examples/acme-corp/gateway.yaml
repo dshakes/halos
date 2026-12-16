@@ -10,7 +10,6 @@ baseURL: https://ai.acme.example
 protocols:
   claude-code: anthropic-messages
   codex: openai-responses
-  grok-build: openai-responses
   gemini-cli: gemini
 auth:
   helperCommand: /usr/local/bin/acme-token

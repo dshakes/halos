@@ -16,7 +16,7 @@ Each example is a complete policy repo that `halo validate` passes with no error
 | [`codex-heavy`](https://github.com/dshakes/halos/tree/main/examples/codex-heavy) | `halo-proxy` to OpenAI, Azure OpenAI as failover | Codex, Grok Build | `openai-responses` wire shared by both agents, env-var provider credentials, a toggle that adds an MCP server to part of a ring. |
 | [`regulated`](https://github.com/dshakes/halos/tree/main/examples/regulated) | `halo-proxy` to Bedrock in one region | Claude Code | No web fetch, network tools denied, `sandboxRequired`, managed-only MCP and hooks, egress allowlist, self-service off, approval-gated rollout. |
 
-[`acme-corp`](https://github.com/dshakes/halos/tree/main/examples/acme-corp) is the full reference repo (four harnesses including Grok Build, four rings, experiments, toggles, rollouts with eval gates, eval scorecards, `halo run` option files) that the docs use throughout.
+[`acme-corp`](https://github.com/dshakes/halos/tree/main/examples/acme-corp) is the full reference repo (three harnesses, four rings, experiments, toggles, rollouts with eval gates, eval scorecards, `halo run` option files) that the docs use throughout.
 
 Each example has a `README.md` with who it is for, the tree, and how to adopt it.
 

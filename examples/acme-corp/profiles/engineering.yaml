@@ -12,6 +12,3 @@ harnesses:
   gemini-cli:
     version: 0.34.0
     model: gemini-default
-  grok-build:
-    version: 2.0.21
-    model: codex-default # Grok Build speaks only the Responses wire, which this alias serves

@@ -7,5 +7,6 @@ harnesses:
   codex:
     version: 0.99.0
   grok-build:
+    # halod has no verified installer for Grok Build: install this exact version yourself (or set allowShellInstall)
     version: 2.0.21
     model: codex-default # Grok Build reaches the gateway on the same Responses alias

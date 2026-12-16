@@ -47,7 +47,7 @@ halo render --policy-dir examples/acme-corp --ring ring1-canary --os linux --out
 find /tmp/rendered -type f
 ```
 
-**Check:** files appear under `/tmp/rendered/etc/claude-code/`, `/etc/codex/`, `/etc/gemini-cli/` and `/etc/grok/`, mirroring the absolute paths `halod` would write. Warnings such as `codex: profile field "hooks.items" is not supported and was not rendered` are expected: adapters warn instead of silently dropping settings.
+**Check:** files appear under `/tmp/rendered/etc/claude-code/`, `/etc/codex/` and `/etc/gemini-cli/`, mirroring the absolute paths `halod` would write. Warnings such as `codex: profile field "hooks.items" is not supported and was not rendered` are expected: adapters warn instead of silently dropping settings.
 
 ### 2. Start the stack
 
