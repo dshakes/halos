@@ -16,7 +16,7 @@ TOOLS = [{
         "properties": {"query": {"type": "string", "description": "Words to search for."}},
         "required": ["query"],
     },
-    "annotations": {"readOnlyHint": True},
+    "annotations": {"readOnlyHint": True, "idempotentHint": False},
 }]
 
 for line in sys.stdin:
