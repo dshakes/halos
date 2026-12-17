@@ -15,6 +15,7 @@ Each example is a complete policy repo that `halo validate` passes with no error
 | [`multi-provider-failover`](https://github.com/dshakes/halos/tree/main/examples/multi-provider-failover) | `halo-proxy` to Anthropic, Bedrock and Vertex | Claude Code | Priority tiers, a 70/30 weighted split sticky per user, failover on 5xx/429, a draft A/B on route order. |
 | [`codex-heavy`](https://github.com/dshakes/halos/tree/main/examples/codex-heavy) | `halo-proxy` to OpenAI, Azure OpenAI as failover | Codex, Grok Build | `openai-responses` wire shared by both agents, env-var provider credentials, a toggle that adds an MCP server to part of a ring. |
 | [`regulated`](https://github.com/dshakes/halos/tree/main/examples/regulated) | `halo-proxy` to Bedrock in one region | Claude Code | No web fetch, network tools denied, `sandboxRequired`, managed-only MCP and hooks, egress allowlist, self-service off, approval-gated rollout. |
+| [`mcp-pinning`](https://github.com/dshakes/halos/tree/main/examples/mcp-pinning) | `halo-proxy` to Anthropic | Claude Code | One file plus a lock: an MCP server with `pinTools`, its `mcp-tools.lock.json`, and a stand-in server to change so `halo mcp tools verify` reports the difference. |
 
 [`acme-corp`](https://github.com/dshakes/halos/tree/main/examples/acme-corp) is the full reference repo (three harnesses, four rings, experiments, toggles, rollouts with eval gates, eval scorecards, `halo run` option files) that the docs use throughout.
 

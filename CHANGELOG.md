@@ -4,6 +4,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- `examples/mcp-pinning`: MCP tool pinning on a one-file policy repo, with its lock and a stand-in stdio server to change so `halo mcp tools verify` reports the difference.
+
 ## [0.7.0] - 2026-12-16
 
 Halos is now one interface over seven coding agents: `halo run` starts any of them with one option set and one event stream, and Grok Build joins the adapters. Also new: evaluation gates with stated error rates, MCP tool pinning, and a console page for what each agent enforces. This release includes the changes prepared as 0.6.2, which was not published. Existing policies, suites and scorecards work unchanged; see Changed for `pinTools` and the new `halo run` command.

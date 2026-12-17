@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../schemas/halos.schema.json
+# MCP tool pinning (ADR-0044) on a simple-mode repo. The wiki server here is a
+# 30-line stand-in (wiki-server.py) so the example runs offline; see README.md.
+apiVersion: halos.dev/v1
+kind: Halos
+org: acme
+tools:
+  claude-code: 2.1.280
+provider: anthropic
+models:
+  default: claude-sonnet-5-5
+gateway: https://ai.acme.example
+identity: {issuer: https://login.acme.example, audience: halos, adminGroups: [ai-platform]}
+safety: standard
+rollout: standard
+mcp:
+  mode: allowlist
+  servers:
+    - id: acme-wiki
+      command: [./wiki-server.py]
+      package: {type: binary, sha256: "sha256:d0aa7b6e27428fb5f19edeb1a1586b1512396b1558f974cc93ef0c4f7fff22c8"} # the executable's digest; halod checks it
+      rings: [ring0-team]
+      pinTools: true # validate fails without an entry in mcp-tools.lock.json

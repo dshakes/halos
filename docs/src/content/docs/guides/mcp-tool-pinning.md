@@ -7,6 +7,8 @@ A pinned MCP server (`mcp.servers[].pinTools: true`, [ADR-0044](/halos/adr/0044-
 
 What it does not do: it does not make an approved description safe, and it cannot see a server that answers differently to different clients. The scanner knows a list of patterns. On an independent corpus of 32 poisoned and 66 benign descriptions it caught about 72% with no false positives (measured before the tool-shadowing and mixed-script rules were added); paraphrases and non-English payloads pass. The control that matters is a person reading the lock diff.
 
+A runnable version of this guide, with a stand-in server to change, is in [`examples/mcp-pinning`](https://github.com/dshakes/halos/tree/main/examples/mcp-pinning).
+
 ## 1. Opt a server in
 
 ```yaml
