@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "servers": {
+    "acme-wiki": {
+      "serverName": "acme-wiki",
+      "serverVersion": "2.4.0",
+      "protocolVersion": "2025-11-25",
+      "transport": "sha256:04a265e5095b637b4e7edbc09e7dc0260b1f0c59dd9b784053f723b01699de92",
+      "toolsDigest": "sha256:606cdc8e331253d36bfc91ffd4dd82a4659951ace3b3126ecd461153fdf7162c",
+      "tools": [
+        {
+          "name": "search",
+          "digest": "sha256:a5d7c2b971c5ffa0ecf5af73b4168784204e2eb69b4a68b1662413e3c1ae37ec",
+          "definition": {
+            "name": "search",
+            "description": "Search the wiki and return matching pages.",
+            "inputSchema": {
+              "properties": {
+                "query": {
+                  "description": "Words to search for.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            },
+            "annotations": {
+              "idempotentHint": false,
+              "readOnlyHint": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}
