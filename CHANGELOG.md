@@ -6,6 +6,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- `halod` device-side MCP tool check (ADR-0044): with `verifyMCPTools: true`, `halod` lists each pinned remote MCP server without credentials, at most every 6 hours per release, compares the tools with the lock in the signed release and reports `mcpToolDrift` (`changed` or `unchecked`). It never starts a stdio server and does not block; default off.
 - `examples/mcp-pinning`: MCP tool pinning on a one-file policy repo, with its lock and a stand-in stdio server to change so `halo mcp tools verify` reports the difference.
 
 ## [0.7.0] - 2026-12-16

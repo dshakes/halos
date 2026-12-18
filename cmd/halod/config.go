@@ -42,6 +42,11 @@ type Config struct {
 	// npm install -g with lifecycle scripts) run as root when no verified
 	// artifact exists. INSECURE; default false.
 	AllowShellInstall bool `yaml:"allowShellInstall"`
+	// VerifyMCPTools makes halod list the tools of each pinned remote MCP
+	// server (mcp.servers[].pinTools) and compare them with the release's
+	// lock, at most every 6 hours per release (ADR-0044). It sends no
+	// credential and never starts a stdio server. Default false.
+	VerifyMCPTools bool `yaml:"verifyMCPTools"`
 	// MaxBundleBytes caps the release tar halod downloads (default 256MiB).
 	MaxBundleBytes int64 `yaml:"maxBundleBytes"`
 	// Subject is the user id client-axis experiments are assigned by (the id

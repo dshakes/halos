@@ -65,14 +65,16 @@ Listing a stdio server runs its command (as a process, never through a shell) wi
 
 `halo release build` puts `mcp-tools.lock.json` into the bundle as a blob when any server in the release has `pinTools`, and records its digest and the pinned server ids in the manifest (`mcpToolLock`; `mcpServers[].toolPin`). The release signature covers it, so a device can check what it was approved against.
 
-### Open decision: the fleet agent
+### The fleet agent (decided 2026-12-18)
 
-`halod` is not extended. Checking a tool-definition mismatch on devices needs one of two things that are design decisions:
+`halod` checks pinned **remote** servers, when the device config sets `verifyMCPTools: true` (default off). For each pinned server the device gets, it runs `initialize` and `tools/list` against the URL in the signed release, without credentials, and compares the answer with the lock in the same release. It reports `mcpToolDrift` in its status: `changed` (tools added, removed or changed, by tool name and field; never the server's text) or `unchecked` with the reason. One release is checked at most every 6 hours, so a fleet does not poll a server on every cycle. Private addresses are allowed, because the URL comes from the signed release and internal servers are the common case.
 
-1. For stdio servers, `halod` would start the server's command on a developer machine only to list its tools. That is code execution with the daemon's privileges, outside the harness's own permission and sandbox settings. It should not happen without a decision about which user it runs as, with what environment and sandbox, and how often.
-2. For remote servers, `halod` would send requests to registry URLs on a schedule. A server that needs credentials (OAuth, enterprise or Halos tokens, or a header with a user's secret) cannot be listed without them, and the daemon has no user's credentials. An unauthenticated listing can differ from what the user's authenticated session sees, so a match would prove little. Egress from the daemon also has to pass the org's egress policy.
+What it does not do, and why:
 
-The manifest already carries what a later `halod` change needs. Until it is decided, run `halo mcp tools verify --apply` from CI on a schedule (for servers reachable there) and after each server upgrade.
+1. **It never starts a stdio server.** That is code execution with the daemon's privileges, outside the harness's own permission and sandbox settings. A pinned stdio server is reported `unchecked`; `package.sha256` (binary) and the version pin cover its code, and `halo mcp tools verify --apply` in CI covers its tools.
+2. **It sends no credential.** The daemon has no user's credentials. A server that needs authorization (OAuth, enterprise or Halos tokens, or a header with a secret) answers 401 and is reported `unchecked`. An unauthenticated listing can also differ from what an authenticated user sees, so a clean device check is weaker than the CI check with the policy headers.
+
+The check reports; it does not remove the server from the harness config or block the release. Keep running `halo mcp tools verify --apply` from CI on a schedule and after each server upgrade.
 
 ## Consequences
 
@@ -82,7 +84,7 @@ The manifest already carries what a later `halod` change needs. Until it is deci
 - Negative: **it cannot see a server that returns different tools to different clients.** The lock records what the listing client saw: a server can show the CI runner one list and a developer another, or change after listing. Servers can also change a tool's behaviour without changing its definition.
 - Neutral: the server's `instructions` are pinned, scanned and diffed like a description.
 - Negative: the scanner misses paraphrases and non-English payloads (see How strong this is).
-- Negative: no device-side check until the fleet decision above is made. A stdio server's process group is not killed as a group: a server that forks can leave a child after listing.
+- Negative: the device-side check is opt-in, covers only remote servers that answer without credentials, and reports without blocking. A stdio server's process group is not killed as a group: a server that forks can leave a child after listing.
 - Negative: servers whose authorization is OAuth, enterprise or Halos tokens can be listed only if the policy `headers` carry an `Authorization` value from the environment.
 - Neutral: remote servers that change tool descriptions on every release need a re-lock per release; that is the review the pin is for.
 
@@ -94,4 +96,4 @@ The manifest already carries what a later `halod` change needs. Until it is deci
 - **Hand-rolled JSON-RPC client.** The MCP SDK in `go.mod` has a client with stdio and streamable-HTTP transports. Used.
 - **Block on any scanner finding, no acknowledgements.** A real description with a legitimate `<instructions>` block would be unlockable. Rejected for the digest-bound acknowledgement of ADR-0028.
 - **An MCP tool that writes the lock.** Needs the `--allow-writes`, dry-run and reason conventions and a process-starting side effect behind an agent. Left out; a read-only status tool is a follow-up.
-- **Verify from `halod` now.** See the open decision above.
+- **Start stdio servers from `halod`, or give it credentials.** Rejected; see The fleet agent.

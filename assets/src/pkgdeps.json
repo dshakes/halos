@@ -103,6 +103,7 @@
         "internal/gateway",
         "internal/harness",
         "internal/harness/all",
+        "internal/mcppin",
         "internal/policy",
         "internal/release",
         "internal/toggle"

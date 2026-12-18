@@ -183,6 +183,7 @@ Flags: `--config` and `--state` default to the per-OS paths in [delivery](/halos
 | `plainHTTP` | no | Registry over HTTP (development only) |
 | `allowShellInstall` | no | **Insecure.** Permits the legacy `installCommand` when no verified artifact exists. Default `false` |
 | `maxBundleBytes` | no | Cap on the release download, default 256 MiB |
+| `verifyMCPTools` | no | Default `false`. List each pinned remote MCP server's tools without credentials (at most every 6 hours per release) and report differences from the release's lock as `mcpToolDrift`. Never starts a stdio server ([ADR-0044](/halos/adr/0044-mcp-tool-pinning/)) |
 | `immutable` | no | Set the system-immutable flag on managed files after each write (`chflags schg` on macOS, `chattr +i` on Linux) and clear it before a rewrite or removal. Default `false`; ignored on Windows; a missing tool or permission is logged once per run and ignored ([delivery](/halos/concepts/delivery/#immutable-managed-files)) |
 
 `ringEndpoint` and `reportURL` must be https (plain http only to loopback).
