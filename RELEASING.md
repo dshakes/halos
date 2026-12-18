@@ -67,8 +67,10 @@ after the `npm` job ran, the npm binaries are the earlier (equally signed) build
 
 Automated: everything above. Manual: the CHANGELOG PR, choosing the tag, the soak, and **winget**.
 GoReleaser only writes the winget manifest to `dist/winget`; build it from a checkout of the tag
-(`goreleaser release --clean --skip=publish,sign,sbom,docker`) and open a PR on
-`microsoft/winget-pkgs` by hand.
+(`goreleaser release --clean --skip=publish,sign,sbom,docker --release-notes <empty file>`), then
+replace both `InstallerSha256` values with the ones in the release's `checksums.txt` (a local
+rebuild's zips do not hash the same as the published ones) and set `ReleaseDate` to the release
+date. Open a PR on `microsoft/winget-pkgs` by hand; the first one was #510626 for v0.7.0.
 
 Local dry run of the build (no publish, signing, SBOM or Docker):
 `goreleaser release --snapshot --clean --skip=publish,sign,sbom,docker`
