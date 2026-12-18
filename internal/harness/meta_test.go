@@ -32,7 +32,7 @@ func TestEveryAdapterHasMeta(t *testing.T) {
 			if m.NPMPackage == "" {
 				t.Errorf("%s: npm installer without package", n)
 			}
-		case harness.InstallerClaudeNative, "":
+		case harness.InstallerClaudeNative, harness.InstallerGrokDownload, "":
 			if m.NPMPackage != "" {
 				t.Errorf("%s: npm package set for installer %q", n, m.Installer)
 			}
