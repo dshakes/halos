@@ -6,6 +6,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- Grok Build install artifacts: `halo release build` downloads xAI's versioned binaries for the pinned version, records each platform's SHA-256 and size in the release, and `halod` installs them like any verified binary. xAI publishes no checksum or signature, so the hash is trust on first download and the manifest carries a warning that says so. A release that pins Grok Build now fails to build when that version does not exist (before: a warning and no installer); `--no-artifacts` still builds offline.
 - `examples/mcp-pinning`: MCP tool pinning on a one-file policy repo, with its lock and a stand-in stdio server to change so `halo mcp tools verify` reports the difference.
 
 ## [0.7.0] - 2026-12-16

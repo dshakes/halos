@@ -22,10 +22,11 @@ type Adapter struct{}
 
 func (Adapter) Name() string { return name }
 
-// Meta implements harness.Describer. Meta.Installer is unset: the install
-// script is not a verified artifact, and no User-Agent prefix is documented.
+// Meta implements harness.Describer. xAI publishes no checksum, so the
+// installer hashes the versioned binary at release build (release.grok).
+// No User-Agent prefix is documented.
 func (Adapter) Meta() harness.Meta {
-	return harness.Meta{Binary: "grok",
+	return harness.Meta{Binary: "grok", Installer: harness.InstallerGrokDownload,
 		ManagedDirs: map[harness.OS][]string{harness.Darwin: {configDir}, harness.Linux: {configDir}}}
 }
 
