@@ -116,13 +116,14 @@ func Names() []string {
 const (
 	InstallerNPM          = "npm"           // npm package tarball (Meta.NPMPackage)
 	InstallerClaudeNative = "claude-native" // Anthropic's signed native-binary manifest
+	InstallerGrokDownload = "grok-download" // xAI's versioned binaries; no vendor checksum, hashed at release build
 )
 
 // Meta is optional per-adapter metadata that install and traffic code derive
 // their harness lists from, so adding an adapter needs no edits elsewhere.
 type Meta struct {
 	Binary     string   // executable name, probed with `--version`
-	Installer  string   // InstallerNPM | InstallerClaudeNative | "" (no verified installer)
+	Installer  string   // InstallerNPM | InstallerClaudeNative | InstallerGrokDownload | "" (no verified installer)
 	NPMPackage string   // npm package name when Installer is InstallerNPM
 	UAPrefixes []string // lower-case User-Agent prefixes the CLI sends (none = never seen at the gateway)
 	// ManagedDirs are the admin config directories (per OS) the adapter's

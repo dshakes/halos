@@ -2,6 +2,7 @@ package release
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -118,6 +119,49 @@ func TestArtifactValidate(t *testing.T) {
 		err := a.Validate()
 		if (tt.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tt.want)) {
 			t.Errorf("%s: %v", tt.name, err)
+		}
+	}
+}
+
+func TestResolveGrokArtifacts(t *testing.T) {
+	elf := "\x7fELF-linux-binary"
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/grok/grok-1.0.0-linux-x86_64":
+			fmt.Fprint(w, elf)
+		case "/grok/grok-1.0.0-windows-x86_64.exe":
+			fmt.Fprint(w, "MZ-windows-binary")
+		case "/grok/grok-9.9.9-linux-x86_64":
+			fmt.Fprint(w, "<html>error page served as 200</html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	r := ArtifactResolver{HTTP: srv.Client(), GrokBase: srv.URL + "/grok"}
+	out, err := r.Resolve(context.Background(), relWith(t, map[string]HarnessEntry{"grok-build": {Version: "1.0.0"}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := out.Manifest.Harnesses["grok-build"]
+	a, ok := g.ArtifactFor("linux", "amd64")
+	want := fmt.Sprintf("%x", sha256.Sum256([]byte(elf)))
+	if !ok || a.Kind != KindBinary || a.SHA256 != want || a.Size != int64(len(elf)) || a.BinPath != "grok" || a.URL != srv.URL+"/grok/grok-1.0.0-linux-x86_64" {
+		t.Fatalf("grok linux: %+v", a)
+	}
+	if w, _ := g.ArtifactFor("windows", "amd64"); w.BinPath != "grok.exe" {
+		t.Fatalf("grok windows: %+v", w)
+	}
+	if _, ok := g.ArtifactFor("darwin", "arm64"); ok {
+		t.Fatal("a platform that answers 404 must not resolve")
+	}
+	if w := strings.Join(out.Manifest.Warnings, "\n"); !strings.Contains(w, "grok-build: xAI publishes no checksum") {
+		t.Fatalf("the manifest must say where the hashes come from: %s", w)
+	}
+	for ver, want := range map[string]string{"9.9.9": "not an executable", "8.8.8": "no grok binary"} {
+		_, err := r.Resolve(context.Background(), relWith(t, map[string]HarnessEntry{"grok-build": {Version: ver}}))
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("version %s: got %v want %q", ver, err, want)
 		}
 	}
 }

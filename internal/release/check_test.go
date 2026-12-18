@@ -26,6 +26,7 @@ func (a rawAdapter) Meta() harness.Meta {
 		"claude-code": {Binary: "claude", Installer: harness.InstallerClaudeNative},
 		"codex":       {Binary: "codex", Installer: harness.InstallerNPM, NPMPackage: "@openai/codex"},
 		"gemini-cli":  {Binary: "gemini", Installer: harness.InstallerNPM, NPMPackage: "@google/gemini-cli"},
+		"grok-build":  {Binary: "grok", Installer: harness.InstallerGrokDownload},
 	}[a.name]
 }
 func (a rawAdapter) Render(*policy.Profile, harness.Context) ([]harness.File, []string, error) {
@@ -33,7 +34,7 @@ func (a rawAdapter) Render(*policy.Profile, harness.Context) ([]harness.File, []
 }
 
 func init() {
-	for _, n := range []string{"claude-code", "codex", "gemini-cli"} {
+	for _, n := range []string{"claude-code", "codex", "gemini-cli", "grok-build"} {
 		harness.Register(rawAdapter{n})
 	}
 }
