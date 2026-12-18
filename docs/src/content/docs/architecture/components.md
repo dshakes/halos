@@ -84,7 +84,7 @@ Halos ships six binaries from `cmd/`. Two more surfaces run inside one of them o
   - `registry`, `org`, `ring` or `ringEndpoint`
   - `pubkey` / `pubkeys` / `revokedKeys`
   - `interval` (default `15m`, [`cmd/halod/config.go:233-242`](https://github.com/dshakes/halos/blob/main/cmd/halod/config.go#L233-L242))
-  - `reportURL`, `deviceTokenFile`, `subject`, `maxBundleBytes`, `allowShellInstall` (default false)
+  - `reportURL`, `deviceTokenFile`, `subject`, `maxBundleBytes`, `verifyMCPTools` (default false), `allowShellInstall` (default false)
   - `killSwitch.{url,pubkey,interval}` (interval default `60s`, [`cmd/halod/config.go:70-71`](https://github.com/dshakes/halos/blob/main/cmd/halod/config.go#L70-L71))
   - Flags: `--config`, `--state`, `--install` (default true), `--log-level` ([`cmd/halod/main.go:77-82`](https://github.com/dshakes/halos/blob/main/cmd/halod/main.go#L77-L82)).
 - **Ports:** none. halod makes outbound calls only.

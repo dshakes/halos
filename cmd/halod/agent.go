@@ -27,6 +27,7 @@ import (
 	"github.com/dshakes/halos/internal/bundle"
 	"github.com/dshakes/halos/internal/fsutil"
 	"github.com/dshakes/halos/internal/gateway"
+	"github.com/dshakes/halos/internal/mcppin"
 	"github.com/dshakes/halos/internal/policy"
 	"github.com/dshakes/halos/internal/release"
 )
@@ -76,6 +77,10 @@ type Status struct {
 	// release's registry does not approve for this device, or approves at
 	// another URL or version (ADR-0029), each with a fix hint.
 	MCPDrift []policy.MCPFinding `json:"mcpDrift,omitempty"`
+	// MCPToolDrift lists pinned remote MCP servers whose live tools are not
+	// the ones locked in the release, or that could not be checked (ADR-0044;
+	// only with verifyMCPTools).
+	MCPToolDrift []MCPToolFinding `json:"mcpToolDrift,omitempty"`
 }
 
 // State is persisted to state.json between runs.
@@ -126,6 +131,10 @@ type Agent struct {
 	// posture (ADR-0032) checks of per-user settings; nil = looked up from
 	// the system, "" skips them.
 	Home func(user string) string
+	// MCPList lists a remote MCP server's tools for the tool check (nil =
+	// mcppin.List without credentials).
+	MCPList  func(ctx context.Context, s policy.MCPServer) (*mcppin.Listing, error)
+	mcpTools mcpToolCache
 	// Open returns the registry source for Cfg.Registry.
 	Open func(ctx context.Context) (oras.ReadOnlyTarget, error)
 	// Log receives diagnostics (stderr JSON in production); nil = slog.Default().
@@ -474,6 +483,7 @@ func (a *Agent) apply(ctx context.Context, st *Status, prev State, ring, subject
 		st.Unit = unit.Name
 	}
 	st.MCPDrift = a.mcpDrift(rel, unit)
+	st.MCPToolDrift = a.mcpToolDrift(ctx, rel, unit)
 	// A toggle flip or unit change rewrites files without a new release: not drift.
 	sameRelease := prev.Digest == rel.Digest && slices.Equal(prev.Status.Toggles, st.Toggles) && prev.Status.Unit == st.Unit
 	owned := map[string]bool{}

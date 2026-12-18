@@ -352,6 +352,7 @@ text{font-family:ui-sans-serif,-apple-system,Inter,'Segoe UI',sans-serif}
 <circle class="fa" cx="775.5" cy="669.5" r="3"/>
 <circle class="fa" cx="478.5" cy="669.5" r="3"/>
 <circle class="fa" cx="709.5" cy="669.5" r="3"/>
+<circle class="fa" cx="566.5" cy="669.5" r="3"/>
 <circle class="fa" cx="390.5" cy="669.5" r="3"/>
 <circle class="fa" cx="720.5" cy="669.5" r="3"/>
 <circle class="fa" cx="698.5" cy="669.5" r="3"/>
@@ -510,6 +511,6 @@ text{font-family:ui-sans-serif,-apple-system,Inter,'Segoe UI',sans-serif}
 <circle class="fa" cx="808.5" cy="845.5" r="3"/>
 <circle class="fa" cx="753.5" cy="845.5" r="3"/>
 <circle class="ft" cx="973.5" cy="856.5" r="3"/>
-<text class="s" x="24" y="896">72 packages, 267 import edges, 14 layers (shaded bands alternate by layer).</text>
+<text class="s" x="24" y="896">72 packages, 268 import edges, 14 layers (shaded bands alternate by layer).</text>
 <text class="xs" x="24" y="914">Gold dots: a binary under cmd/ importing an internal package.</text>
 </svg>

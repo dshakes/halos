@@ -109,4 +109,4 @@ The digest ties the entry to that definition: when the tool changes it is scanne
 
 ## 5. Releases and devices
 
-`halo release build` includes the lock in the bundle when a pinned server is in the release, so the release signature covers it (`manifest.mcpToolLock`, `mcpServers[].toolPin`). `halod` does not yet check tool definitions on devices: that needs a decision on whether the agent may start a stdio server or call authenticated remote servers ([ADR-0044](/halos/adr/0044-mcp-tool-pinning/)).
+`halo release build` includes the lock in the bundle when a pinned server is in the release, so the release signature covers it (`manifest.mcpToolLock`, `mcpServers[].toolPin`). With `verifyMCPTools: true` in the device config, `halod` lists each pinned remote server the device gets (no credentials, at most every 6 hours per release), compares the answer with that lock and reports `mcpToolDrift` in its status: `changed` with the tool names and fields, or `unchecked` with the reason. It never starts a stdio server and has no credentials, so stdio servers and servers that need authorization are reported `unchecked`; the CI check above still covers those.
