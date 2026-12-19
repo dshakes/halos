@@ -167,7 +167,7 @@ One text-only prompt was sent through `halo run --json` in `plan` mode on one ma
 |---|---|---|
 | Claude Code | 2.1.348 | Worked: `session.start`, `message`, `result` with usage and cost; exit 0 |
 | Codex | 0.179.0 | Worked: `message` and `result` with usage; exit 0 (5 s). With 0.142.5 the same model was refused as unsupported, so keep Codex current |
-| Gemini CLI | 0.74.1 | No answer. In an untrusted folder it exits 55 before any model call. In a trusted one, a personal Google login is refused: Google no longer supports Gemini Code Assist for individuals in this client. Use a Gemini API key or a Google Cloud project (Vertex AI) |
+| Gemini CLI | 0.74.1 | Worked with a Gemini API key in a trusted folder: `session.start`, `message`, `result` with usage; exit 0 (3 s). In an untrusted folder it exits 55 before any model call, and a personal Google login is refused (Google no longer supports Gemini Code Assist for individuals in this client): use an API key or a Google Cloud project (Vertex AI) |
 | Gemini CLI | 0.26.0 | Not run: refuses `--approval-mode=plan` unless `experimental.plan` is set |
 
 What this showed:
