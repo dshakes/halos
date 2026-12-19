@@ -63,6 +63,17 @@ func fakeAgent(scenario string) int {
 		}
 		fmt.Println(`"}]}}`)
 		fmt.Println(`{"type":"result","subtype":"success","result":"after the big line"}`)
+	case "policy": // gemini: report the --policy file it was given, as a gemini result
+		var path, body string
+		for _, a := range os.Args[1:] {
+			if p, ok := strings.CutPrefix(a, "--policy="); ok {
+				path = p
+				b, _ := os.ReadFile(p)
+				body = string(b)
+			}
+		}
+		fmt.Printf("{\"type\":\"message\",\"role\":\"assistant\",\"content\":%q}\n", path+"\n"+body)
+		fmt.Println(`{"type":"result","status":"success"}`)
 	case "args": // plain agents: stdout is the answer
 		fmt.Println(strings.Join(os.Args[1:], "\n"))
 	}
@@ -292,6 +303,24 @@ func TestRunStdinAndCwd(t *testing.T) {
 	}
 	if want := "stdin=hello there wd=" + dir; res.Text != want {
 		t.Errorf("text %q, want %q", res.Text, want)
+	}
+}
+
+// Gemini's plan mode gets a policy file that removes exit_plan_mode: it exists
+// while the agent runs, holds the rule, and is gone afterwards.
+func TestRunGeminiPlanPolicy(t *testing.T) {
+	installFake(t, "gemini", "policy", nil)
+	var c collected
+	res, err := Run(context.Background(), base("gemini", func(o *Options) { o.Permission = PermPlan }), c.sink, &bytes.Buffer{})
+	if err != nil || !*res.OK {
+		t.Fatalf("%+v %v", res, err)
+	}
+	path, body, _ := strings.Cut(res.Text, "\n")
+	if path == "" || strings.Contains(path, TmpDir) || !strings.Contains(body, `toolName = "exit_plan_mode"`) || !strings.Contains(body, `decision = "deny"`) {
+		t.Fatalf("policy path %q body %q", path, body)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("policy file %s still exists after the run: %v", path, err)
 	}
 }
 

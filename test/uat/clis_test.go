@@ -17,7 +17,7 @@ import (
 func TestCLIs(t *testing.T) {
 	e := cliSetup(t)
 	versions := map[string]string{}
-	for h, cmd := range map[string]string{"claude-code": "claude --version", "codex": "codex --version", "gemini-cli": "gemini --version", "copilot": "copilot --version | head -1"} {
+	for h, cmd := range map[string]string{"claude-code": "claude --version", "codex": "codex --version", "gemini-cli": "gemini --version", "copilot": "copilot --version | head -1", "grok-build": "grok --version"} {
 		versions[h], _ = e.sh(cmd + " 2>&1")
 	}
 	defer writeReport(t, e, versions)
@@ -39,17 +39,20 @@ func testInstall(t *testing.T, e *cliEnv, versions map[string]string) {
 		got = got[strings.LastIndex(got, "\n")+1:] // gemini prints an OTEL exporter notice first
 		check(t, h, "Feature installs pinned version", strings.HasPrefix(got, want), fmt.Sprintf("`--version` = %q, pin %s", got, e.pins[h]), "")
 	}
+	// grok --version output is not documented: the pin must appear in it.
+	got := strings.TrimSpace(versions["grok-build"])
+	check(t, "grok-build", "halod installs the hashed binary", strings.Contains(got, e.pins["grok-build"]), fmt.Sprintf("`grok --version` = %q, pin %s", got, e.pins["grok-build"]), "")
 	byHarness := map[string][]string{}
 	for p := range e.rendered {
 		h := map[string]string{"/etc/profile.d/halos-gemini.sh": "gemini-cli", "/etc/profile.d/halos-codex.sh": "codex",
 			"/etc/profile.d/halos-copilot-cli.sh": "copilot"}[p]
 		if h == "" {
 			h = map[string]string{"/etc/claude-code": "claude-code", "/etc/codex": "codex", "/etc/gemini-cli": "gemini-cli",
-				"/etc/github-copilot": "copilot"}[p[:strings.LastIndex(p, "/")]]
+				"/etc/github-copilot": "copilot", "/etc/grok": "grok-build"}[p[:strings.LastIndex(p, "/")]]
 		}
 		byHarness[h] = append(byHarness[h], p)
 	}
-	for _, h := range []string{"claude-code", "codex", "gemini-cli", "copilot"} {
+	for _, h := range []string{"claude-code", "codex", "gemini-cli", "copilot", "grok-build"} {
 		var bad []string
 		for _, p := range byHarness[h] {
 			if got, _ := e.sh("cat " + p); got != e.rendered[p] {

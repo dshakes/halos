@@ -13,11 +13,15 @@ func (gemini) Status() string { return StatusDocs }
 func (gemini) Command(o Options) (Command, []Unmapped, error) {
 	u := newUnmapper(o)
 	b := newArgv("gemini", "--output-format=stream-json")
+	var files map[string]string
 	switch o.perm() {
 	case PermPlan:
-		b.add("--approval-mode=plan")
-		// Gemini CLI 0.26 refuses this unless experimental.plan is set and exits
-		// before a model call (FACTS.md "Live runs"); the error event says why.
+		// Headless, Gemini CLI 0.74 approves its own exit_plan_mode and then
+		// writes files (FACTS.md "Live runs", 2026-12-18), so plan alone is not
+		// read-only. The policy file denies that tool. Gemini CLI 0.26 refuses
+		// plan unless experimental.plan is set; the error event says why.
+		b.add("--approval-mode=plan", "--policy="+TmpDir+"/"+geminiPlanPolicyFile)
+		files = map[string]string{geminiPlanPolicyFile: geminiPlanPolicy}
 	case PermEdit:
 		b.add("--approval-mode=auto_edit") // auto-approves edit tools only; yolo approves all
 	}
@@ -36,8 +40,22 @@ func (gemini) Command(o Options) (Command, []Unmapped, error) {
 	u.no(OptMaxBudgetUSD, "gemini has no spend cap")
 	u.no(OptEffort, "gemini has no reasoning-effort flag")
 	b.text("--prompt=", o.Prompt)
-	return b.command("", o.Cwd), u.out, nil
+	c := b.command("", o.Cwd)
+	c.Files = files
+	return c, u.out, nil
 }
+
+const geminiPlanPolicyFile = "halo-plan.toml"
+
+// geminiPlanPolicy removes exit_plan_mode in plan mode: a denied tool with no
+// argsPattern is not offered to the model at all (Gemini CLI policy engine).
+const geminiPlanPolicy = `[[rule]]
+toolName = "exit_plan_mode"
+decision = "deny"
+priority = 999
+modes = ["plan"]
+denyMessage = "halo run --permission plan is read-only: leaving plan mode is not allowed."
+`
 
 func (gemini) NewParser(Options) Parser { return &geminiParser{} }
 

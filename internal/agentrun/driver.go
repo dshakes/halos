@@ -19,9 +19,16 @@ type Command struct {
 	Env   []string // KEY=VALUE additions to the inherited environment
 	Stdin string   // prompt for agents that read it from stdin
 	Dir   string   // working directory, for agents with no cwd flag
+	// Files are written to a private temporary directory before the agent
+	// starts and removed after it exits; TmpDir in a non-free Args element
+	// is replaced by that directory's path.
+	Files map[string]string
 
 	free map[int]bool // Args indexes holding free text (prompt, system prompt)
 }
+
+// TmpDir stands for the directory Command.Files are written to.
+const TmpDir = "{tmp}"
 
 // argv builds Command.Args and remembers which elements are free text, which
 // the bypass guard must not read as flags or values.

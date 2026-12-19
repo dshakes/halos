@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"sync"
 	"text/tabwriter"
@@ -203,16 +205,17 @@ func (a *app) runList() error {
 }
 
 type printedCommand struct {
-	Agent    string   `json:"agent"`
-	Argv     []string `json:"argv"`
-	Dir      string   `json:"dir,omitempty"`
-	Env      []string `json:"env,omitempty"`
-	Stdin    string   `json:"stdin,omitempty"`
-	Warnings []string `json:"warnings,omitempty"`
+	Agent    string            `json:"agent"`
+	Argv     []string          `json:"argv"`
+	Dir      string            `json:"dir,omitempty"`
+	Env      []string          `json:"env,omitempty"`
+	Stdin    string            `json:"stdin,omitempty"`
+	Files    map[string]string `json:"files,omitempty"`
+	Warnings []string          `json:"warnings,omitempty"`
 }
 
 func (a *app) printCommand(agent string, c agentrun.Command, un []agentrun.Unmapped, asJSON bool) error {
-	p := printedCommand{Agent: agent, Argv: c.Args, Dir: c.Dir, Env: c.Env, Stdin: c.Stdin}
+	p := printedCommand{Agent: agent, Argv: c.Args, Dir: c.Dir, Env: c.Env, Stdin: c.Stdin, Files: c.Files}
 	for _, u := range un {
 		p.Warnings = append(p.Warnings, fmt.Sprintf("%s: option %s not applied: %s", agent, u.Option, u.Reason))
 	}
@@ -232,6 +235,9 @@ func (a *app) printCommand(agent string, c agentrun.Command, un []agentrun.Unmap
 	}
 	if p.Stdin != "" {
 		fmt.Fprintf(a.out, "stdin: the prompt (%d bytes)\n", len(p.Stdin))
+	}
+	for _, name := range slices.Sorted(maps.Keys(c.Files)) {
+		fmt.Fprintf(a.out, "file %s/%s (written to a private temp dir for the run):\n%s", agentrun.TmpDir, name, c.Files[name])
 	}
 	for _, w := range p.Warnings {
 		fmt.Fprintf(a.out, "warning: %s\n", w)

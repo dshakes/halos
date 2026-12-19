@@ -65,7 +65,7 @@ func TestCommandMapping(t *testing.T) {
 		{name: "gemini ask", o: base("gemini", nil),
 			args: []string{"gemini", "--output-format=stream-json", "--prompt=do it"}},
 		{name: "gemini plan", o: base("gemini", func(o *Options) { o.Permission = "plan" }),
-			args: []string{"gemini", "--output-format=stream-json", "--approval-mode=plan", "--prompt=do it"}},
+			args: []string{"gemini", "--output-format=stream-json", "--approval-mode=plan", "--policy={tmp}/halo-plan.toml", "--prompt=do it"}},
 		{name: "gemini edit is auto_edit, not yolo", o: base("gemini", func(o *Options) { o.Permission = "edit" }),
 			args: []string{"gemini", "--output-format=stream-json", "--approval-mode=auto_edit", "--prompt=do it"}},
 		{name: "gemini all options", o: allSet("gemini", "edit"), dir: "/w",
