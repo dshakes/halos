@@ -8,6 +8,8 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -74,7 +76,26 @@ func runProcess(ctx context.Context, d Driver, o Options, c Command, env []strin
 	if err != nil {
 		return fail(fmt.Sprintf("%s: binary %q not found on PATH: %v", d.Name(), c.Args[0], err))
 	}
-	cmd := exec.CommandContext(ctx, bin, c.Args[1:]...)
+	args := c.Args
+	if len(c.Files) > 0 {
+		dir, err := os.MkdirTemp("", "halo-run-")
+		if err != nil {
+			return fail(fmt.Sprintf("%s: temp dir: %v", d.Name(), err))
+		}
+		defer func() { _ = os.RemoveAll(dir) }() // our scratch dir; a leftover is harmless
+		for name, body := range c.Files {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+				return fail(fmt.Sprintf("%s: write %s: %v", d.Name(), name, err))
+			}
+		}
+		args = slices.Clone(c.Args)
+		for i, a := range args {
+			if !c.free[i] {
+				args[i] = strings.ReplaceAll(a, TmpDir, dir)
+			}
+		}
+	}
+	cmd := exec.CommandContext(ctx, bin, args[1:]...)
 	cmd.Dir = c.Dir
 	cmd.Env = env
 	if c.Stdin != "" {

@@ -77,7 +77,7 @@ Three modes, with the same meaning for every agent: `plan` is read only, `ask` i
 |---|---|---|---|
 | claude | `--permission-mode=plan` | no flag | `--permission-mode=acceptEdits` |
 | codex | `--sandbox=read-only` | no flag | `--sandbox=workspace-write` |
-| gemini | `--approval-mode=plan` | no flag | `--approval-mode=auto_edit` |
+| gemini | `--approval-mode=plan` plus `--policy` with a rule that denies `exit_plan_mode` | no flag | `--approval-mode=auto_edit` |
 | grok | refused (exit 2) | no flag | `--permission-mode=acceptEdits` |
 | copilot | `--mode=plan` | no flag | `--allow-tool=write` |
 | cursor | `--mode=plan` | no flag | unsupported (warns, runs as `ask`) |
@@ -85,6 +85,7 @@ Three modes, with the same meaning for every agent: `plan` is read only, `ask` i
 
 The cases that are refused or unsupported, and why:
 
+- **Gemini CLI `plan` needs a policy file.** Run headless, Gemini CLI 0.74 calls `exit_plan_mode`, approves it itself and then writes files. `halo run` writes a one-rule policy file (denying `exit_plan_mode`) to a private temp directory for the run and passes it with `--policy`; `--print-command` shows its text. Claude Code and Gemini still write their own plan notes outside the workspace (`~/.claude/plans`, `~/.gemini/tmp`).
 - **Grok Build `plan` is refused, with or without `--strict`.** Grok Build documents no headless read-only mode (`--permission-mode plan` is accepted for compatibility only). Falling back to the default would grant more than read only, so the run does not start. An unsupported `edit` only falls back to less access, so it stays a warning.
 - **Cursor CLI and OpenCode `edit` are unsupported.** The only flag that applies changes headless is `--force` (alias `--yolo`) for Cursor and `--auto` for OpenCode. Both approve more than workspace edits, so neither is used.
 - **`ask` is whatever the agent does by default.** OpenCode's default agent allows tools, so `ask` there may still edit. Codex's `ask` is its default read-only sandbox for `codex exec`.
@@ -161,7 +162,7 @@ Status is as `internal/harness/FACTS.md` records it (facts read 2026-12-15). `do
 
 ### Live runs
 
-One text-only prompt was sent through `halo run --json` in `plan` mode on one machine, on 2026-12-15 and again on 2026-12-18 after upgrading the CLIs. No tool call was exercised, so the statuses above do not change.
+One text-only prompt was sent through `halo run --json` in `plan` mode on one machine, on 2026-12-15 and again on 2026-12-18 after upgrading the CLIs. On 2026-12-18 two more prompts went to Claude Code, Codex and Gemini in `plan` mode: read a file (all three read it with one tool call and answered from it) and create a file (Claude Code and Codex refused; Gemini created it, which led to the policy file above, and refused once it was in place). The statuses above stay `docs`: one machine, a handful of prompts.
 
 | Agent | Version | Outcome |
 |---|---|---|

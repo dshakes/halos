@@ -10,6 +10,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Grok Build install artifacts: `halo release build` downloads xAI's versioned binaries for the pinned version, records each platform's SHA-256 and size in the release, and `halod` installs them like any verified binary. xAI publishes no checksum or signature, so the hash is trust on first download and the manifest carries a warning that says so. A release that pins Grok Build now fails to build when that version does not exist (before: a warning and no installer); `--no-artifacts` still builds offline.
 - `examples/mcp-pinning`: MCP tool pinning on a one-file policy repo, with its lock and a stand-in stdio server to change so `halo mcp tools verify` reports the difference.
 
+### Fixed
+
+- `halo run --agent gemini --permission plan` was not read-only: run headless, Gemini CLI 0.74 approves its own `exit_plan_mode` and then writes files. `halo run` now passes a `--policy` file (written to a private temp directory for the run, shown by `--print-command`) that denies `exit_plan_mode`. Found in a live run on 2026-12-18.
+
 ## [0.7.0] - 2026-12-16
 
 Halos is now one interface over seven coding agents: `halo run` starts any of them with one option set and one event stream, and Grok Build joins the adapters. Also new: evaluation gates with stated error rates, MCP tool pinning, and a console page for what each agent enforces. This release includes the changes prepared as 0.6.2, which was not published. Existing policies, suites and scorecards work unchanged; see Changed for `pinTools` and the new `halo run` command.

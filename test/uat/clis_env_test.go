@@ -280,6 +280,10 @@ func (e *cliEnv) policy() error {
 	// acme pins no Copilot CLI; pin the latest checked release so the adapter is exercised.
 	e.pins["copilot"] = "1.0.90"
 	hs["copilot-cli"] = map[string]any{"version": e.pins["copilot"]}
+	// acme pins no Grok Build (no gateway alias); pin the checked release so halod's
+	// install of the hashed xAI binary (release.grok) runs against the real download.
+	e.pins["grok-build"] = "1.0.112"
+	hs["grok-build"] = map[string]any{"version": e.pins["grok-build"]}
 	// acme gives codex and gemini their own aliases (harnesses.<h>.model).
 	engOut, err := yaml.Marshal(eng)
 	if err != nil {
