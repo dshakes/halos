@@ -4,6 +4,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
+`halod` can now install Grok Build from hashed vendor binaries and check pinned remote MCP servers against the signed tool lock, and `halo run` closes a gap where Gemini CLI's `plan` mode could write files. A release that pins Grok Build now downloads about 1 GB at build time and fails if the pinned version does not exist; `--no-artifacts` builds offline as before.
+
 ### Added
 
 - `halod` device-side MCP tool check (ADR-0044): with `verifyMCPTools: true`, `halod` lists each pinned remote MCP server without credentials, at most every 6 hours per release, compares the tools with the lock in the signed release and reports `mcpToolDrift` (`changed` or `unchecked`). It never starts a stdio server and does not block; default off.
