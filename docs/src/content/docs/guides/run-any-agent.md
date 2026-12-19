@@ -161,18 +161,20 @@ Status is as `internal/harness/FACTS.md` records it (facts read 2026-12-15). `do
 
 ### Live runs
 
-On 2026-12-15 one text-only prompt was sent through `halo run --json` in `plan` mode on one machine. No tool call was exercised, so the statuses above do not change.
+One text-only prompt was sent through `halo run --json` in `plan` mode on one machine, on 2026-12-15 and again on 2026-12-18 after upgrading the CLIs. No tool call was exercised, so the statuses above do not change.
 
 | Agent | Version | Outcome |
 |---|---|---|
 | Claude Code | 2.1.348 | Worked: `session.start`, `message`, `result` with usage and cost; exit 0 |
-| Codex | 0.142.5 | Stream read (`session.start`, `warning`, `error`, failing `result`); no answer, because the configured model needed a newer Codex. The success path is unconfirmed live |
-| Gemini CLI | 0.26.0 | Not run: this version refuses `--approval-mode=plan` unless `experimental.plan` is set, and the machine had no Gemini credentials |
+| Codex | 0.179.0 | Worked: `message` and `result` with usage; exit 0 (5 s). With 0.142.5 the same model was refused as unsupported, so keep Codex current |
+| Gemini CLI | 0.74.1 | No answer. In an untrusted folder it exits 55 before any model call. In a trusted one, a personal Google login is refused: Google no longer supports Gemini Code Assist for individuals in this client. Use a Gemini API key or a Google Cloud project (Vertex AI) |
+| Gemini CLI | 0.26.0 | Not run: refuses `--approval-mode=plan` unless `experimental.plan` is set |
 
 What this showed:
 
 - Codex refuses to run outside a git repository ("Not inside a trusted directory"). `halo run` does not add `--skip-git-repo-check`; run it in a repository.
 - `plan` on Gemini CLI needs a version where plan mode is on. An older one exits before any model call, so the run fails closed.
+- Gemini CLI 0.74 runs headless only in a trusted folder (exit 55 otherwise). `halo run` does not trust folders for you: trust the folder once in interactive `gemini`, or set `GEMINI_CLI_TRUST_WORKSPACE=true` for the run.
 - When an agent exits non-zero, the `error` event carries the exit status only. The agent's own explanation is on stderr, which `halo run` passes through and keeps out of the event stream; keep stderr when you run with `--json`.
 - A headless run loads the user's whole agent setup. The Claude Code run reported 48,507 input tokens and $0.78 for a four-token answer on a machine with many plugins and MCP servers.
 
