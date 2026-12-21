@@ -172,13 +172,14 @@ One text-only prompt was sent through `halo run --json` in `plan` mode on one ma
 | Gemini CLI | 0.26.0 | Not run: refuses `--approval-mode=plan` unless `experimental.plan` is set |
 | Copilot CLI | 1.0.129 | Worked (2026-12-20, `plan`): read `note.txt` and answered from it; asked to create a file, it refused and the workspace was unchanged. Plain stream: `session.start`, `message`, `result`, no tool events |
 | OpenCode | 1.19.6 | Worked (2026-12-20, `plan`): same two prompts, same outcome as Copilot CLI |
-| Cursor CLI | 2026.04.17 | Not run: not signed in (`agent login` or `CURSOR_API_KEY`) |
-| Grok Build | 1.0.112 | Not run: not signed in (`grok login` or `XAI_API_KEY`). The binary was installed from xAI's download after checking it against the SHA-256 the v0.8.0 release build recorded |
+| Cursor CLI | 2026.04.17 | Worked (2026-12-21, `plan`) once the folder was trusted: read `note.txt` and answered from it; asked to create a file, it created none (empty reply). Plain stream |
+| Grok Build | 1.0.112 | Worked (2026-12-21, `ask`; `halo run` refuses `plan` for Grok): `read_file` tool call paired with its result, correct answer, $0.02. The binary was installed from xAI's download after checking it against the SHA-256 the v0.8.0 release build recorded |
 
 What this showed:
 
 - Codex refuses to run outside a git repository ("Not inside a trusted directory"). `halo run` does not add `--skip-git-repo-check`; run it in a repository.
 - `plan` on Gemini CLI needs a version where plan mode is on. An older one exits before any model call, so the run fails closed.
+- Cursor CLI runs headless only in a trusted folder ("Workspace Trust Required", exit 1). Its only switches are `--trust` and the `--yolo`/`-f` bypass, and it has no environment variable for trust, so `halo run` adds none: run `agent` once in the folder and accept the prompt.
 - Gemini CLI 0.74 runs headless only in a trusted folder (exit 55 otherwise). `halo run` does not trust folders for you: trust the folder once in interactive `gemini`, or set `GEMINI_CLI_TRUST_WORKSPACE=true` for the run.
 - When an agent exits non-zero, the `error` event carries the exit status only. The agent's own explanation is on stderr, which `halo run` passes through and keeps out of the event stream; keep stderr when you run with `--json`.
 - A headless run loads the user's whole agent setup. The Claude Code run reported 48,507 input tokens and $0.78 for a four-token answer on a machine with many plugins and MCP servers.
