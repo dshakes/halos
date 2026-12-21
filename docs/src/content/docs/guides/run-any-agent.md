@@ -170,6 +170,10 @@ One text-only prompt was sent through `halo run --json` in `plan` mode on one ma
 | Codex | 0.179.0 | Worked: `message` and `result` with usage; exit 0 (5 s). With 0.142.5 the same model was refused as unsupported, so keep Codex current |
 | Gemini CLI | 0.74.1 | Worked with a Gemini API key in a trusted folder: `session.start`, `message`, `result` with usage; exit 0 (3 s). In an untrusted folder it exits 55 before any model call, and a personal Google login is refused (Google no longer supports Gemini Code Assist for individuals in this client): use an API key or a Google Cloud project (Vertex AI) |
 | Gemini CLI | 0.26.0 | Not run: refuses `--approval-mode=plan` unless `experimental.plan` is set |
+| Copilot CLI | 1.0.129 | Worked (2026-12-20, `plan`): read `note.txt` and answered from it; asked to create a file, it refused and the workspace was unchanged. Plain stream: `session.start`, `message`, `result`, no tool events |
+| OpenCode | 1.19.6 | Worked (2026-12-20, `plan`): same two prompts, same outcome as Copilot CLI |
+| Cursor CLI | 2026.04.17 | Not run: not signed in (`agent login` or `CURSOR_API_KEY`) |
+| Grok Build | 1.0.112 | Not run: not signed in (`grok login` or `XAI_API_KEY`). The binary was installed from xAI's download after checking it against the SHA-256 the v0.8.0 release build recorded |
 
 What this showed:
 
