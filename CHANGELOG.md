@@ -8,12 +8,16 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 - README rewritten around staged rollout; its controls table moved to the docs page Enterprise controls. New page: The path to 1.0 (scope today, feature freeze, 1.0 criteria, design partners, penetration-test scope). New `SUPPORT.md`.
 - `provider-smoke` starts a job only for providers whose secrets are set, so a green job always means the provider was tested. The Gemini default is now `gemini-flash-lite-latest`: Google refused `gemini-2.5-flash-lite` with 404 on a live run.
-- CodeQL analysis and Dependabot updates.
+- CodeQL analysis, Dependabot updates and GitHub vulnerability alerts.
 
 ### Fixed
 
 - The support policy promised 90 days of security fixes for previous 0.x minors, which the release pipeline cannot do and `SECURITY.md` contradicted. Both now say the same: while the major is 0, only the latest minor is supported.
 - Docs said `halo run` and Grok Build had never been run against a real agent; the live runs of 2026-12-15 to 2026-12-21 are now reflected.
+
+### Security
+
+- Updated npm packages with published advisories (39 alerts). Only `zod` is part of what Halos ships, in the web console, where it parses responses from your own halo-server; the rest build the console and the docs site. Halos's Go modules have no open alerts.
 
 ## [0.8.1] - 2026-12-22
 
