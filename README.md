@@ -78,7 +78,7 @@ From public docs, December 2026. [Full comparison](https://dshakes.github.io/hal
 
 ## Status
 
-[v0.8.0](https://github.com/dshakes/halos/releases/tag/v0.8.0), with a stable policy API. Linux, macOS and dev containers, four agents (Claude Code, Codex, Gemini CLI, Copilot CLI), and Anthropic and OpenAI traffic are tested in CI against the real software.
+[v0.8.1](https://github.com/dshakes/halos/releases/tag/v0.8.1), with a stable policy API. Linux, macOS and dev containers, four agents (Claude Code, Codex, Gemini CLI, Copilot CLI), and Anthropic and OpenAI traffic are tested in CI against the real software.
 
 Not yet proven in the field: MDM tenants, Bedrock, Vertex, Azure OpenAI and managed Kubernetes. There has been no third-party penetration test. [The path to 1.0](https://dshakes.github.io/halos/reference/path-to-1-0/) has the full list and the criteria.
 

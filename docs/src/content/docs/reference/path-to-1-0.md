@@ -37,6 +37,7 @@ From 0.8 until 1.0, `main` takes fixes, field proof, documentation and adapter u
 | 5 | Console login is verified on live Okta and Entra tenants | Open: needs tenants |
 | 6 | An independent firm has completed a penetration test; no open critical or high finding; summary published | Open |
 | 7 | A second maintainer can review and release | Open |
+| 8 | Release branches exist, so a previous minor can be patched | Open |
 
 ## Become a design partner
 

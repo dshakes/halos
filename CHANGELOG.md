@@ -12,8 +12,16 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Fixed
 
-- `SECURITY.md` and the security overview said older 0.x releases get no fixes; the support policy's 90-day window applies.
+- The support policy promised 90 days of security fixes for previous 0.x minors, which the release pipeline cannot do and `SECURITY.md` contradicted. Both now say the same: while the major is 0, only the latest minor is supported.
 - Docs said `halo run` and Grok Build had never been run against a real agent; the live runs of 2026-12-15 to 2026-12-21 are now reflected.
+
+## [0.8.1] - 2026-12-22
+
+A security release: update `halod` on every machine, Macs with Homebrew first.
+
+### Security
+
+- `halod` ran `<cli> --version` as root from `/usr/local/bin` and `/opt/homebrew/bin` without checking who could replace the file, so on a Mac with Homebrew a local user could run code as root. It now runs only binaries whose resolved path root alone can change. A CLI installed anywhere else reports an unknown version, with a warning; with `allowShellInstall: true`, its install command then runs again on each cycle. Affects every earlier release.
 
 ## [0.8.0] - 2026-12-18
 

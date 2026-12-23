@@ -25,22 +25,23 @@ While the major is 0, a minor release may contain a breaking change; it is calle
 
 ## Supported versions
 
-This is the commitment from `v0.1.1` on. It is a policy, not something the code enforces; it is listed here so you can hold us to it.
+It is a policy, not something the code enforces; it is listed here so you can hold us to it.
 
-- The **latest minor** receives features and fixes.
-- The **previous minor** receives security and data-loss fixes. While the major is 0, that window is **90 days** after the newer minor ships; from 1.0 it is **6 months**, or until the next minor, whichever is longer. The shorter 0.x window is honest about a young project that ships minors often.
-- Patch releases are cumulative: `1.4.3` supersedes `1.4.2` on the day it ships. We do not backport to a patch you skipped.
-- A security fix is released as a patch on every supported minor at once, with a GitHub Security Advisory.
+- **While the major is 0, only the latest minor is supported.** Fixes, security fixes included, ship as its next patch or in the next minor. To get a fix, upgrade; there are no backports. The release pipeline accepts tags on `main` only, so an older minor could not be patched.
+- **From 1.0**, the previous minor also receives security and data-loss fixes for **6 months**, or until the next minor, whichever is longer. Release branches for that are a prerequisite of 1.0.
+- Patch releases are cumulative: `1.4.3` supersedes `1.4.2` on the day it ships.
+- Every security fix has a GitHub Security Advisory.
 - `rc` builds are supported until the final tag ships, then not at all.
 - A release that could not complete publishing (for example `v0.1.0`, which has no Homebrew formula, Scoop manifest or provenance attestation) is not a supported version; the next patch is, and the CHANGELOG names the replacement.
 
+:::note[Changed on 2026-12-23]
+This page used to promise 90 days of security fixes for previous `0.x` minors. No such patch was ever released, and the pipeline could not have made one. The fix in v0.8.1 is for 0.8.x only: upgrade from any earlier version.
+:::
+
 | Version | Status | Supported until |
 |---|---|---|
-| 0.8.x | current (latest 0.8.0) | the 0.9 minor ships, then 90 days of security fixes |
-| 0.7.x | previous minor (security and data-loss fixes only) | 2027-03-20 (90 days after 0.8.0 shipped on 2026-12-20) |
-| 0.6.x | previous minor (security and data-loss fixes only) | 2027-03-16 (90 days after 0.7.0 shipped on 2026-12-16) |
-| 0.5.x | previous minor (security and data-loss fixes only) | 2027-01-31 (90 days after 0.6.0 shipped on 2026-11-02) |
-| 0.4.x | previous minor (security and data-loss fixes only) | 2027-01-30 (90 days after 0.5.0 shipped on 2026-11-01) |
+| 0.8.x | current (latest 0.8.1) | the 0.9 minor ships |
+| 0.4.x to 0.7.x | superseded: upgrade to 0.8.1 | n/a |
 | 0.3.x, 0.2.x, 0.1.x | superseded minors, no longer supported | n/a |
 | 0.1.0 | superseded by 0.1.1 (incomplete publish) | — |
 | 0.1.0-rc.1, rc.2 | prerelease | — |

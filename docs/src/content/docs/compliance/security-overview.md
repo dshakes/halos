@@ -141,7 +141,7 @@ How the code gets written and merged, stated plainly.
 ## Incident response and disclosure
 
 - Report through GitHub private vulnerability reporting. Acknowledgment within 3 business days, triage within 10, a fix or mitigation plan within 30 days (critical and high: target 7 days), then a patched release, a published advisory and a CVE request. Coordinated disclosure up to 90 days. No bug bounty ([SECURITY.md](https://github.com/dshakes/halos/blob/main/SECURITY.md)).
-- Supported versions: the latest minor, and a previous `0.x` minor for 90 days after the next one ships ([support policy](/halos/reference/support-policy/)).
+- Supported versions: the latest `0.x` minor only; older releases are not patched ([support policy](/halos/reference/support-policy/)).
 - There is no Halos-operated service, so there is no vendor-side breach of your data to notify you about. A flaw in the software is announced through the advisory channel.
 - Your incident levers in the product: kill switch, incident freeze, session, device and credential revocation, each requiring a reason and written to the audit log ([security model](/halos/concepts/security-model/#kill-switch)). The incident plan around them is yours.
 
