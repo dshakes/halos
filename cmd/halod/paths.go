@@ -178,3 +178,13 @@ func checkExe(exe string) error {
 	}
 	return nil
 }
+
+// resolveTrusted resolves p's symlinks and returns the real path if root owns it
+// and every directory above it, none of them writable by others.
+func resolveTrusted(p string) (string, error) {
+	real, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return "", err
+	}
+	return real, checkChain(real)
+}
