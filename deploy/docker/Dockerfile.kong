@@ -3,7 +3,7 @@
 # Base pinned by digest (multi-arch index); bump tag and digest together.
 # Mount kong.yml (halo gateway deck) and policy.json (halo gateway compile) at run time.
 # Read-only rootfs: run with KONG_PREFIX=/tmp/kong and a tmpfs on /tmp (verified).
-FROM kong:3.9@sha256:12972ce1ab6396083e56e7d46fce084836c98cc819344bef44a1f583ec3ab191
+FROM kong:3.9@sha256:f39e2df1b00f104c8c430f423e6753b669a901da7bb420803524dafdf6594683
 ARG TARGETPLATFORM
 COPY ${TARGETPLATFORM}/halo-kong /usr/local/bin/halo-kong
 ENV KONG_DATABASE=off \
