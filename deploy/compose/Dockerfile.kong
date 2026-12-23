@@ -6,5 +6,5 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -o /out/halo-kong ./cmd/halo-kong
 
-FROM kong:3.9@sha256:12972ce1ab6396083e56e7d46fce084836c98cc819344bef44a1f583ec3ab191
+FROM kong:3.9@sha256:f39e2df1b00f104c8c430f423e6753b669a901da7bb420803524dafdf6594683
 COPY --from=build /out/halo-kong /usr/local/bin/halo-kong
