@@ -131,7 +131,14 @@ func (a *Agent) installedVersion(ctx context.Context, name string, art release.A
 		if _, err := os.Stat(a.path(c)); err != nil {
 			continue
 		}
-		out, err := a.Run(ctx, a.path(c), "--version")
+		// halod is root: run only what root alone can replace, and run the
+		// resolved path so a link cannot be swapped after the check.
+		bin, err := resolveTrusted(a.path(c))
+		if err != nil {
+			a.log().Warn("not running a CLI that a non-root user could replace; its version is unknown", "harness", name, "path", c, "err", err)
+			continue
+		}
+		out, err := a.Run(ctx, bin, "--version")
 		if err != nil {
 			return ""
 		}
