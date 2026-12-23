@@ -160,6 +160,8 @@ export default defineConfig({
             'reference/binaries',
             'reference/harness-matrix',
             'reference/compatibility',
+            'reference/enterprise-controls',
+            'reference/path-to-1-0',
             'reference/support-policy',
             'reference/threat-model',
             'reference/comparison',

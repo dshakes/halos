@@ -9,7 +9,7 @@ A git repo of YAML documents (`Gateway`, `Profile`, `Ring`, plus optional `Exper
 
 ## Do developers need to install anything?
 
-Not by hand, in the usual setups. They keep using the vendor CLI. Config reaches the machine through a dev container Feature, a Coder or Codespaces prebuild (Coder and Codespaces: **UNVERIFIED**; CI builds the dev container and the Feature, not a real workspace), an MDM profile, or the `halod` agent that the [portal](/halos/concepts/self-service-portal/) enrolls. Developers do need a way to get a token for the gateway (an `apiKeyHelper` or equivalent that your IdP backs). See [delivery](/halos/concepts/delivery/).
+Not by hand, in the usual setups. They keep using the vendor CLI. Config reaches the machine through a dev container Feature, a Coder or Codespaces prebuild (Coder runs in CI on a real server with a docker template; Codespaces was run once by hand on 2026-11-03), an MDM profile, or the `halod` agent that the [portal](/halos/concepts/self-service-portal/) enrolls. Developers do need a way to get a token for the gateway (an `apiKeyHelper` or equivalent that your IdP backs). See [delivery](/halos/concepts/delivery/).
 
 ## Which CLIs are supported?
 
@@ -105,4 +105,4 @@ Two common reasons, both visible in the notification and the webhook event's `ki
 
 ## Is it production ready?
 
-The latest release is v0.8.0, signed, with a stable `halos.dev/v1` policy API. The components are unit-tested, and the e2e, kind (Helm) and real-CLI UAT suites run on every PR. Several integrations have not run against the real system: Jamf, Kandji and Intune on real tenants, real Codespaces and Coder, Kong Enterprise and Konnect, Bedrock, Vertex, Azure OpenAI and Gemini API accounts (fixture-tested), a managed cloud Kubernetes cluster, the GitHub PR flow against real GitHub, and a third-party penetration test. Pages label those **UNVERIFIED**; believe those labels.
+For a defined scope, with your own pilot first. Linux and macOS hosts, dev containers, the managed configuration of Claude Code, Codex, Gemini CLI and Copilot CLI, `halo-proxy` to Anthropic and OpenAI, and `halo-kong` on open-source Kong are tested in CI against the real software. Everything else is built but not proven in the field, there has been no third-party penetration test, and support is best effort with no SLA. [The path to 1.0](/halos/reference/path-to-1-0/) lists the scope, what is missing and how to help prove it.

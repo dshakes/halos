@@ -121,7 +121,7 @@ Of Halos itself:
 | Web and docs builds with `npm ci --ignore-scripts` in the release path; the npm build runs in an unprivileged job with no signing credentials | `web` job; `release.yml` |
 | Private vulnerability reporting, severity by CVSS v3.1, fix targets | [SECURITY.md](https://github.com/dshakes/halos/blob/main/SECURITY.md) |
 
-Gaps: there is **no Dependabot or Renovate configuration** in the repository, so dependency updates are manual and `govulncheck` is the detective control. Scorecard results are not published or tracked. There is no third-party penetration test.
+Dependabot proposes weekly dependency updates and CodeQL (`security-extended`) scans the Go and TypeScript code ([`dependabot.yml`](https://github.com/dshakes/halos/blob/main/.github/dependabot.yml), [`codeql.yml`](https://github.com/dshakes/halos/blob/main/.github/workflows/codeql.yml)). Gaps: Scorecard results are not published or tracked. There is no third-party penetration test.
 
 For your estate: `versionGate` and rollouts get a patched coding CLI to the fleet in stages and refuse unpinned versions ([reliable upgrades](/halos/guides/reliable-upgrades/)). Halos does not scan your hosts.
 
@@ -141,7 +141,7 @@ How the code gets written and merged, stated plainly.
 ## Incident response and disclosure
 
 - Report through GitHub private vulnerability reporting. Acknowledgment within 3 business days, triage within 10, a fix or mitigation plan within 30 days (critical and high: target 7 days), then a patched release, a published advisory and a CVE request. Coordinated disclosure up to 90 days. No bug bounty ([SECURITY.md](https://github.com/dshakes/halos/blob/main/SECURITY.md)).
-- Supported versions: the latest `0.x` release and `main`; older releases are not patched ([support policy](/halos/reference/support-policy/)).
+- Supported versions: the latest minor, and a previous `0.x` minor for 90 days after the next one ships ([support policy](/halos/reference/support-policy/)).
 - There is no Halos-operated service, so there is no vendor-side breach of your data to notify you about. A flaw in the software is announced through the advisory channel.
 - Your incident levers in the product: kill switch, incident freeze, session, device and credential revocation, each requiring a reason and written to the audit log ([security model](/halos/concepts/security-model/#kill-switch)). The incident plan around them is yours.
 
@@ -166,7 +166,6 @@ Stated so you do not have to find them.
 | Root can defeat client enforcement | Gateway gates (`posture`, `versionGate`) are the backstop; posture is `halod`'s self-report |
 | DLP is pattern-based | Misses secrets with no recognizable format; injection scoring is a tripwire, not a guarantee |
 | Single maintainer; branch protection unverified here | See [SDLC](#sdlc) |
-| No dependency-update bot | Dependencies move by hand |
 | Not validated at scale | Tested with unit tests, the compose demo, and kind, real-CLI and Kong OSS UAT suites in CI. Not validated on a real fleet, Kong Enterprise, real AWS Bedrock, or Windows fleets; release binaries are not Authenticode-signed |
 
 ## Questionnaire answers
@@ -176,7 +175,7 @@ Short answers for a SIG or CAIQ response, by domain. "N/A" means Halos is not th
 | Domain | Question (paraphrased) | Answer |
 |---|---|---|
 | Governance, risk and compliance | Independent attestation? | No. See [known gaps](#known-gaps) |
-| Application and interface security | Secure SDLC, code review, SAST, dependency scanning? | Yes, with the caveats in [SDLC](#sdlc): CI lint, race tests, fuzzing, `govulncheck`; agent plus human review; no automated dependency updates |
+| Application and interface security | Secure SDLC, code review, SAST, dependency scanning? | Yes, with the caveats in [SDLC](#sdlc): CI lint, race tests, fuzzing, `govulncheck`, CodeQL, Dependabot; agent plus human review |
 | Application and interface security | Input validation on untrusted data? | Yes. Parsers of untrusted input have fuzz targets; request bodies are size-limited; gateway fails closed. [Tests](/halos/concepts/security-model/#tests-binding-each-claim) |
 | Change control | Formal change management, approvals, rollback? | Yes for the managed fleet: PR, plan, eval, rings, human merge, quorums, freezes, rollback by re-pointing ([change governance](/halos/guides/change-governance/)). For the Halos project: PR and release gates above |
 | Cryptography, encryption and key management | Algorithms, key custody, rotation? | [Cryptography](#cryptography). Customer holds the keys (file, AWS KMS or HSM via an external signer). Rotation procedure documented. FIPS 140-3 builds on the Go Cryptographic Module; no Halos certificate |

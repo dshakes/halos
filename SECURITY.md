@@ -28,15 +28,13 @@ All advisories: <https://github.com/dshakes/halos/security/advisories>.
 
 ## Supported versions
 
-Pre-1.0 (policy API `halos.dev/v1`, stable): security fixes go to `main` and ship in the next release of the latest minor line only.
+Security fixes land on `main` first, then ship as a patch on every supported minor. The [support policy](https://dshakes.github.io/halos/reference/support-policy/) is the one source for windows and end-of-life dates; in short:
 
-| Version | Supported |
+| Version | Security fixes |
 |---|---|
-| latest `0.x` release (including its release candidates until the final is out) | yes |
-| `main` | yes (fixes land here first) |
-| older `0.x` releases | no: upgrade |
-
-From 1.0, the latest two minor lines will receive security fixes.
+| latest minor (including its release candidates until the final is out) | yes |
+| a previous `0.x` minor | for 90 days after the next minor ships |
+| anything older | no: upgrade |
 
 ## In scope
 

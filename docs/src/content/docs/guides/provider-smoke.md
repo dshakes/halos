@@ -12,8 +12,9 @@ provider it starts a real `halo-proxy` (compiled policy, one upstream) and check
 4. the gateway `/metrics`: `halo_proxy_upstream_attempts_total{provider="<kind>",outcome="ok"}` and
    `halo_proxy_requests_total{...status="200"}` both reach 2.
 
-Each provider is its own matrix entry. When its secrets are absent the gate step writes a notice and the
-rest of the job is skipped: the run stays green. Today only Anthropic and OpenAI have secrets set (scheduled runs on 2026-10-02 and 2026-10-03 passed for both); Gemini, Azure OpenAI, Bedrock and Vertex skip until their secrets are set. Everything else in CI is unaffected, because the test sits
+A `plan` job checks which providers have secrets and starts one `smoke` job for each of those. A provider
+without secrets gets no job, so a green `smoke (<provider>)` always means it was tested; the run summary lists
+the ones that were not. Today only Anthropic and OpenAI have secrets set (scheduled runs on 2026-10-02 and 2026-10-03 passed for both); Gemini, Azure OpenAI, Bedrock and Vertex are not tested nightly until their secrets are set (Gemini passed a manual run on 2026-12-22). Everything else in CI is unaffected, because the test sits
 behind the `providers` build tag and `go test ./...` never compiles it.
 
 ## Secrets
@@ -45,7 +46,7 @@ Cheapest models by default, overridable with repository **variables** (Actions, 
 |---|---|
 | `HALO_SMOKE_ANTHROPIC_MODEL` | `claude-haiku-5-5` |
 | `HALO_SMOKE_OPENAI_MODEL` | `gpt-6-luna` |
-| `HALO_SMOKE_GEMINI_MODEL` | `gemini-2.5-flash-lite` |
+| `HALO_SMOKE_GEMINI_MODEL` | `gemini-flash-lite-latest` |
 | `HALO_SMOKE_BEDROCK_MODEL` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` |
 | `HALO_SMOKE_VERTEX_MODEL` | `claude-haiku-4-5@20251001` |
 | `HALO_SMOKE_VERTEX_REGION` | `us-east5` |

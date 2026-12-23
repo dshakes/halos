@@ -6,7 +6,7 @@ description: One command, one option set and one JSON event stream for Claude Co
 Each coding agent has its own flags, permission words and output stream, so a script or CI job that calls one agent headlessly has to be rewritten for the next. `halo run` takes one set of options, starts the agent's own binary and prints one event stream (`halo.run/v1`), whichever of the seven agents runs. It is the run-side counterpart of the adapters: one policy renders each agent's settings, and one command runs them ([ADR-0043](/halos/adr/0043-unified-agent-run-interface/)).
 
 :::caution[Verification status]
-No driver has been run against a real agent with a prompt. Every status below is `docs` (confirmed on a vendor page) or `UNVERIFIED`; none is `verified`. See [Verification status](#verification-status) before relying on a driver.
+All seven agents have answered a real prompt through `halo run`, by hand, on one machine (2026-12-15 to 2026-12-21). No CI job repeats those runs, so no driver is marked `verified`. See [Verification status](#verification-status) before relying on a driver.
 :::
 
 ## First run
@@ -148,14 +148,14 @@ The same holds for vendor SDK runs where the vendor documents it. Anthropic's Ag
 
 ## Verification status
 
-Status is as `internal/harness/FACTS.md` records it (facts read 2026-12-15). `docs` means confirmed on a primary vendor source opened that day. `UNVERIFIED` means not confirmed, so the driver reads stdout as plain final text and guesses no event schema. `verified` would mean run against the real binary with a prompt: **no driver has that status, because no real agent has been run with a prompt through `halo run`.** That would spend real credentials.
+Status is as `internal/harness/FACTS.md` records it (facts read 2026-12-15). `docs` means confirmed on a primary vendor source opened that day. `UNVERIFIED` means not confirmed, so the driver reads stdout as plain final text and guesses no event schema. The status covers the flags and event schema. **No driver is marked `verified`:** all seven have answered real prompts, but by hand, on one machine, with a handful of prompts ([live runs](#live-runs)), and no CI job repeats it because that spends real credentials.
 
 | Agent | Binary | Status | What that means |
 |---|---|---|---|
-| Claude Code | `claude` | `docs` | Flags and stream read from the vendor docs and `claude --help` 2.1.348. The stream parser is the one the eval driver used in `make uat-clis` at Claude Code 2.1.280; `halo run` itself was not run with a prompt |
+| Claude Code | `claude` | `docs` | Flags and stream read from the vendor docs and `claude --help` 2.1.348. The stream parser is the one the eval driver used in `make uat-clis` at Claude Code 2.1.280 |
 | Codex | `codex` | `docs` | Flags read from the docs and `codex exec --help` 0.142.5. The stream parser is shared with the eval driver (real 0.99.0 streams are the fixtures); no cost and no turn count in the stream |
 | Gemini CLI | `gemini` | `docs` | Flags read from the docs and `gemini --help` 0.26.0 (older than the docs describe). The fixture is built from the vendor's type definitions, not captured from a run |
-| Grok Build | `grok` | `docs` | Flags and stream read from the vendor's user guide; no `grok` binary was available. The fixture holds the guide's example lines |
+| Grok Build | `grok` | `docs` | Flags and stream read from the vendor's user guide. The fixture holds the guide's example lines |
 | Copilot CLI | `copilot` | `UNVERIFIED` | Flags are in the docs, but no event schema is documented for the CLI. Stdout is the final text: `session.start`, one `message`, `result` |
 | Cursor CLI | `cursor-agent` | `UNVERIFIED` | Read from archived pages of a CLI that may have changed. Stdout is the final text |
 | OpenCode | `opencode` | `UNVERIFIED` | Only the 2.x docs were read, and `--format json` is not confirmed. Stdout is the final text |

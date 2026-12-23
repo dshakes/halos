@@ -4,6 +4,17 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+
+- README rewritten around staged rollout; its controls table moved to the docs page Enterprise controls. New page: The path to 1.0 (scope today, feature freeze, 1.0 criteria, design partners, penetration-test scope). New `SUPPORT.md`.
+- `provider-smoke` starts a job only for providers whose secrets are set, so a green job always means the provider was tested. The Gemini default is now `gemini-flash-lite-latest`: Google refused `gemini-2.5-flash-lite` with 404 on a live run.
+- CodeQL analysis and Dependabot updates.
+
+### Fixed
+
+- `SECURITY.md` and the security overview said older 0.x releases get no fixes; the support policy's 90-day window applies.
+- Docs said `halo run` and Grok Build had never been run against a real agent; the live runs of 2026-12-15 to 2026-12-21 are now reflected.
+
 ## [0.8.0] - 2026-12-18
 
 `halod` can now install Grok Build from hashed vendor binaries and check pinned remote MCP servers against the signed tool lock, and `halo run` closes a gap where Gemini CLI's `plan` mode could write files. A release that pins Grok Build now downloads about 1 GB at build time and fails if the pinned version does not exist; `--no-artifacts` builds offline as before.

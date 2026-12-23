@@ -10,7 +10,7 @@ The capability sets below are what `halo harnesses` prints (from each adapter's 
 
 OpenCode 1.19.3 and Cursor CLI 2026.10.19 are **not** in `make uat-clis`. Their rows come from vendor docs, from the CLIs' own source or binaries, and from one-off runs of the real binaries (a recording server as the model endpoint for OpenCode; `--version` and `--help` for Cursor, which needs a login to run an agent). `internal/harness/FACTS.md` marks each claim and lists what is still UNVERIFIED.
 
-Grok Build is also **not** in `make uat-clis`, and no `grok` binary was ever run: its column and section are read from xAI's published user guide and config source (the Grok Build section of `FACTS.md` says which), so every cell is documentation-sourced, and the gateway, permission-rule and instruction cells carry specific UNVERIFIED notes there.
+For Grok Build, `make uat-clis` checks only that `halod` installs the pinned binary (1.0.112). One prompt was also run through `halo run` by hand on 2026-12-21. No run has checked that Grok honors the managed settings: its column and section are read from xAI's published user guide and config source (the Grok Build section of `FACTS.md` says which), so every settings cell is documentation-sourced, and the gateway, permission-rule and instruction cells carry specific UNVERIFIED notes there.
 :::
 
 Legend: **Rendered** = the adapter writes the harness's native enforcement. **`halod`** = the CLI cannot enforce it, so Halos's agent installs the pinned version and reports drift. Root can stop `halod`, but on rings with `posture: enforce` the device then loses gateway access, and `versionGate: enforce` refuses CLI versions the ring does not pin (see [gateway gates](/halos/concepts/delivery/#gateway-gates)). **No** = not rendered; the adapter emits a warning in the release manifest rather than dropping the setting silently.
@@ -140,7 +140,7 @@ Fields the adapters cannot render are listed by `halo render` and `halo release 
 | MDM | macOS preference domain `ai.x.grok` (`requirements_toml_base64`) exists; **not rendered** by Halos |
 | Install | xAI publishes versioned binaries (`https://x.ai/cli/grok-<version>-<platform>`) but no checksum or signature; its install script only checks that the download runs. `halo release build` therefore downloads each platform's binary (about 200 MB each, six platforms) and records its SHA-256 and size in the release, with a manifest warning that says so. The hash is trust on first download: it proves every device installs the bytes the release build saw, not that xAI built them. `halod` then installs it like any other verified binary. Read from the install script and run against 1.0.112 on 2026-12-18; `halod` installing it on a device is not UAT-tested. |
 | Headless | `grok --output-format=streaming-messages-json --single=<prompt>` through [`halo run`](/halos/guides/run-any-agent/) |
-| Status | Read from docs and source on 2026-12-15, never run. Unconfirmed: which Grok Build release first reads each key, that a Responses request reaches the gateway at `<base_url>/responses`, and whether `[permission]` rules and `[paths]` in the requirements layer are honored |
+| Status | Settings read from docs and source on 2026-12-15; the binary was installed and answered a prompt (1.0.112), without checking these settings. Unconfirmed: which Grok Build release first reads each key, that a Responses request reaches the gateway at `<base_url>/responses`, and whether `[permission]` rules and `[paths]` in the requirements layer are honored |
 
 ## Vendor admin consoles
 
