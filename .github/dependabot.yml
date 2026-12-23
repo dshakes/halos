@@ -1,19 +1,34 @@
-# Opens PRs only; CI gates them and a human merges.
+# Opens PRs only; CI gates them and a human merges. Security updates arrive
+# separately, as soon as an advisory matches (repository setting).
+# Major versions are planned work, so they are not proposed here.
+# internal/docgen checks docs/.../architecture/tech-stack.md against these
+# versions: update that page in the same PR.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
-    schedule: {interval: weekly}
-    groups: {go: {update-types: [minor, patch]}}
+    schedule: {interval: monthly}
+    ignore: [{dependency-name: "*", update-types: ["version-update:semver-major"]}]
+    groups:
+      go:
+        # SAML and token libraries are wrapped with fixes for known gaps
+        # (internal/server/saml.go), so each gets its own PR and review.
+        exclude-patterns: ["github.com/crewjam/saml", "github.com/coreos/go-oidc*", "github.com/go-jose/*"]
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: {interval: weekly}
+    schedule: {interval: monthly}
+    ignore: [{dependency-name: "*", update-types: ["version-update:semver-major"]}]
     groups: {actions: {patterns: ["*"]}}
   - package-ecosystem: npm
     directories: [/web, /docs]
-    schedule: {interval: weekly}
-    groups: {npm: {update-types: [minor, patch]}}
+    schedule: {interval: monthly}
+    ignore: [{dependency-name: "*", update-types: ["version-update:semver-major"]}]
+    groups: {npm: {patterns: ["*"]}}
   - package-ecosystem: docker
     directories: [/deploy/docker, /deploy/compose, /deploy/compose/demo]
-    schedule: {interval: weekly}
+    schedule: {interval: monthly}
+    ignore:
+      - dependency-name: golang # moves with go.mod's toolchain, in every Dockerfile at once
+      - {dependency-name: "*", update-types: ["version-update:semver-major", "version-update:semver-minor"]}
     groups: {docker: {patterns: ["*"]}}
