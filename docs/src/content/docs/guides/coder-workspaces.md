@@ -22,8 +22,8 @@ module "halos" {
   ring             = "ring1-canary"
   pubkey_pem       = file("release.pub")
   halod_url          = "https://github.com/dshakes/halos/releases/download/v0.8.1/halod_0.8.1_linux_{arch}.tar.gz"
-  halod_sha256_amd64 = "6347095131f97f220eeae858bc72a3df3d51c0e6c7caa0a34740cafd4700dbc2"
-  halod_sha256_arm64 = "4fc0d168d1d9e665d68945c3d4d7e086672a23ca6065aa56793849237282c90f"
+  halod_sha256_amd64 = "3a6ef62b9be2b812522eca5a066541be23644dc0f4544e5fab85693bcb23ef99"
+  halod_sha256_arm64 = "40ee93f142ddff680da9ef7910cfc2deef936031ce4fb73aaa25dd8369a7f586"
   # subject = "ada@acme.example"  # default: the workspace owner's email
 }
 ```
