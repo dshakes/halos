@@ -1,0 +1,19 @@
+# Opens PRs only; CI gates them and a human merges.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: {interval: weekly}
+    groups: {go: {update-types: [minor, patch]}}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups: {actions: {patterns: ["*"]}}
+  - package-ecosystem: npm
+    directories: [/web, /docs]
+    schedule: {interval: weekly}
+    groups: {npm: {update-types: [minor, patch]}}
+  - package-ecosystem: docker
+    directories: [/deploy/docker, /deploy/compose, /deploy/compose/demo]
+    schedule: {interval: weekly}
+    groups: {docker: {patterns: ["*"]}}

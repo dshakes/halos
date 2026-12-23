@@ -24,19 +24,19 @@ All advisories: <https://github.com/dshakes/halos/security/advisories>.
 
 | Advisory | Severity | Affected | Fixed in |
 |---|---|---|---|
+| [GHSA-w9rc-qvhc-wm89](https://github.com/dshakes/halos/security/advisories/GHSA-w9rc-qvhc-wm89): `halod` ran user-replaceable CLI binaries as root | high | `halod` < 0.8.1 | 0.8.1 |
 | [GHSA-gx2h-qc6w-fg9r](https://github.com/dshakes/halos/security/advisories/GHSA-gx2h-qc6w-fg9r): Claude Code bypass-permissions lock was not applied | medium | releases built with `halo` < 0.4.0 | 0.4.0 |
 
 ## Supported versions
 
-Pre-1.0 (policy API `halos.dev/v1`, stable): security fixes go to `main` and ship in the next release of the latest minor line only.
+While the major is 0, only the latest minor is supported. Security fixes land on `main` and ship in its next release; there are no backports.
 
 | Version | Supported |
 |---|---|
-| latest `0.x` release (including its release candidates until the final is out) | yes |
-| `main` | yes (fixes land here first) |
+| latest `0.x` minor (including its release candidates until the final is out) | yes |
 | older `0.x` releases | no: upgrade |
 
-From 1.0, the latest two minor lines will receive security fixes.
+The [support policy](https://dshakes.github.io/halos/reference/support-policy/) has the end-of-life table and what changes at 1.0.
 
 ## In scope
 

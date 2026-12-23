@@ -83,9 +83,9 @@ const nodes: N[] = [
     what: 'Each harness gets a rendered managed config from one adapter. Unsupported settings warn in the release manifest; bypassPermissions and danger-full-access are never emitted.',
     how: ['halo harnesses'], status: 'make uat-clis (CI job uat-clis) drives the real CLIs; 58 PASS, 2 known environmental FAIL (no Landlock), 2 UNVERIFIED in the committed report.',
     ev: [['test/uat/CLI-REPORT.md', gh + 'test/uat/CLI-REPORT.md'], ['scripts/uat-clis.sh', gh + 'scripts/uat-clis.sh']], guide: [['Harness matrix', g('reference/harness-matrix')]] },
-  { id: 'agents2', t: 'Cursor · OpenCode · Grok', s: 'adapters, not in uat-clis', st: 'unv', x: 464, y: 620, w: 256, h: 64,
-    what: 'Adapters render managed config. Cursor renders hooks only; Grok Build is read from docs and never run; OpenCode cannot enforce an MCP allowlist and an environment variable can override its permission block.',
-    status: 'Not in make uat-clis. Rows come from vendor docs, CLI source or binaries, and one-off runs.',
+  { id: 'agents2', t: 'Cursor · OpenCode · Grok', s: 'run by hand, 2026-12', st: 'hand', x: 464, y: 620, w: 256, h: 64,
+    what: 'Adapters render managed config. Cursor renders hooks only; Grok Build settings are read from vendor docs; OpenCode cannot enforce an MCP allowlist and an environment variable can override its permission block.',
+    status: 'All three answered prompts through halo run by hand (2026-12-20, 2026-12-21). In CI, only the Grok Build install is covered. Whether each CLI honors its managed settings is UNVERIFIED for Grok Build and Cursor.',
     ev: [['Harness matrix', g('reference/harness-matrix')]], guide: [['Harness matrix', g('reference/harness-matrix')]] },
   // gateway
   { id: 'gateway', t: 'halo-proxy or halo-kong', s: 'holds the provider keys', st: 'ci', x: 40, y: 776, w: 400, h: 112,

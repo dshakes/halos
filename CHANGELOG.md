@@ -4,6 +4,17 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+
+- README rewritten around staged rollout; its controls table moved to the docs page Enterprise controls. New page: The path to 1.0 (scope today, feature freeze, 1.0 criteria, design partners, penetration-test scope). New `SUPPORT.md`.
+- `provider-smoke` starts a job only for providers whose secrets are set, so a green job always means the provider was tested. The Gemini default is now `gemini-flash-lite-latest`: Google refused `gemini-2.5-flash-lite` with 404 on a live run.
+- CodeQL analysis and Dependabot updates.
+
+### Fixed
+
+- The support policy promised 90 days of security fixes for previous 0.x minors, which the release pipeline cannot do and `SECURITY.md` contradicted. Both now say the same: while the major is 0, only the latest minor is supported.
+- Docs said `halo run` and Grok Build had never been run against a real agent; the live runs of 2026-12-15 to 2026-12-21 are now reflected.
+
 ## [0.8.1] - 2026-12-22
 
 A security release: update `halod` on every machine, Macs with Homebrew first.

@@ -79,7 +79,7 @@ func providers() []provider {
 			upstream: func(*testing.T) string {
 				return "{kind: gemini, url: https://generativelanguage.googleapis.com, credential: {env: GEMINI_API_KEY}}"
 			},
-			model: envOr("HALO_SMOKE_GEMINI_MODEL", "gemini-2.5-flash-lite"),
+			model: envOr("HALO_SMOKE_GEMINI_MODEL", "gemini-flash-lite-latest"),
 		},
 		{
 			// AZURE_OPENAI_ENDPOINT must be https://<resource>.openai.azure.com;
