@@ -4,6 +4,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-22
+
+A security release: update `halod` on every machine, Macs with Homebrew first.
+
 ### Security
 
 - `halod` ran `<cli> --version` as root from `/usr/local/bin` and `/opt/homebrew/bin` without checking who could replace the file, so on a Mac with Homebrew a local user could run code as root. It now runs only binaries whose resolved path root alone can change. A CLI installed anywhere else reports an unknown version, with a warning; with `allowShellInstall: true`, its install command then runs again on each cycle. Affects every earlier release.
